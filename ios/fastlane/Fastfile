@@ -1,0 +1,69 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Deploy to TestFlight"
+  lane :testflight do
+    setup_ci if ENV['CI']
+    
+    # Increment build number
+    increment_build_number(
+      build_number: latest_testflight_build_number + 1,
+      xcodeproj: "Runner.xcodeproj"
+    )
+
+    # Build
+    build_app(
+      scheme: "Runner",
+      workspace: "Runner.xcworkspace",
+      export_method: "app-store",
+      export_options: {
+        provisioningProfiles: {
+          "com.soundbridge.app" => "SoundBridge AppStore"
+        }
+      }
+    )
+
+    # Upload to TestFlight
+    upload_to_testflight(
+      skip_wait_for_build_processing: true,
+      api_key_path: ENV['APP_STORE_CONNECT_API_KEY_PATH'],
+    )
+  end
+
+  desc "Deploy to App Store"
+  lane :production do
+    setup_ci if ENV['CI']
+    
+    increment_build_number(
+      build_number: latest_testflight_build_number + 1,
+      xcodeproj: "Runner.xcodeproj"
+    )
+
+    build_app(
+      scheme: "Runner",
+      workspace: "Runner.xcworkspace",
+      export_method: "app-store",
+      export_options: {
+        provisioningProfiles: {
+          "com.soundbridge.app" => "SoundBridge AppStore"
+        }
+      }
+    )
+
+    upload_to_app_store(
+      submit_for_review: true,
+      automatic_release: false,
+      force: true,
+      api_key_path: ENV['APP_STORE_CONNECT_API_KEY_PATH'],
+    )
+  end
+
+  desc "Build for development"
+  lane :build do
+    build_app(
+      scheme: "Runner",
+      workspace: "Runner.xcworkspace",
+      export_method: "development",
+    )
+  end
+end
