@@ -1,0 +1,14 @@
+*.iml
+.idea/
+.vscode/
+.DS_Store
+.directory
+Thumbs.db
+
+.kilo/
+.claude/
+
+node_modules/
+.env
+.env.local
+.env.*.local
