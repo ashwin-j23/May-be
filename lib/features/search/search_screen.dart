@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../shared/widgets/optimized_image.dart';
+import '../../shared/widgets/skeleton_screen.dart';
 import '../../shared/providers/platform_providers.dart';
 import '../../core/platform/platform_adapter_factory.dart';
 
@@ -85,7 +87,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ),
       ),
       body: _isSearching
-          ? const Center(child: CircularProgressIndicator())
+          ? ListView.builder(
+              itemCount: 5,
+              itemBuilder: (context, index) => const SkeletonListTile(),
+            )
           : _results.isEmpty && _query.isNotEmpty
               ? const Center(child: Text('No results found'))
               : _results.isEmpty
@@ -97,12 +102,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         return ListTile(
                           leading: ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
-                              track.album.coverUrl,
+                            child: OptimizedNetworkImage(
+                              imageUrl: track.album.coverUrl,
                               width: 56,
                               height: 56,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
+                              errorWidget: (context, url, error) => Container(
                                 width: 56,
                                 height: 56,
                                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
