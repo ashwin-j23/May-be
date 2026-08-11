@@ -33,16 +33,42 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
 
   Future<void> _initAudioHandler() async {
     _audioHandler = await AudioFactory.getAudioHandler();
-    
-    // Listen to playback state
+
     _audioHandler?.playbackState.listen((state) {
       if (mounted) setState(() {});
+    });
+
+    _audioHandler?.mediaItem.listen((mediaItem) {
+      if (mediaItem != null && mounted) {
+        setState(() {
+          _currentTrack = UnifiedTrack(
+            id: mediaItem.id,
+            sourceId: mediaItem.id,
+            platform: Platform.values.firstWhere(
+              (p) => p.name == (mediaItem.extras?['platform'] ?? 'unknown'),
+              orElse: () => Platform.unknown,
+            ),
+            title: mediaItem.title,
+            artists: const [],
+            album: UnifiedAlbum(
+              id: mediaItem.id,
+              sourceId: mediaItem.id,
+              platform: Platform.unknown,
+              title: mediaItem.album ?? 'Unknown Album',
+              coverUrl: mediaItem.artUri?.toString() ?? '',
+              releaseDate: DateTime.now(),
+            ),
+            durationMs: mediaItem.duration?.inMilliseconds ?? 0,
+          );
+        });
+      }
     });
   }
 
   @override
   void dispose() {
     _animationController.dispose();
+    _audioHandler = null;
     super.dispose();
   }
 
