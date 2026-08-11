@@ -41,13 +41,15 @@ class _VisualizerEffectState extends ConsumerState<VisualizerEffect>
     final primaryColor = theme.primaryColor;
     final secondaryColor = theme.colorScheme.secondary;
 
-    return CustomPaint(
-      size: Size.infinite,
-      painter: AudioVisualizerPainter(
-        audioData: widget.audioData ?? _generateMockData(),
-        primaryColor: primaryColor,
-        secondaryColor: secondaryColor,
-        animation: _controller,
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: AudioVisualizerPainter(
+          audioData: widget.audioData ?? _generateMockData(),
+          primaryColor: primaryColor,
+          secondaryColor: secondaryColor,
+          animation: _controller,
+        ),
       ),
     );
   }
@@ -142,13 +144,15 @@ class _CircularVisualizerState extends ConsumerState<CircularVisualizer>
   @override
   Widget build(BuildContext context) {
     final theme = ref.watch(adaptiveThemeProvider);
-    return CustomPaint(
-      size: const Size(200, 200),
-      painter: CircularVisualizerPainter(
-        audioData: widget.audioData ?? List.generate(64, (i) => (i % 7 / 7).clamp(0.1, 1.0)),
-        primaryColor: theme.primaryColor,
-        secondaryColor: theme.colorScheme.secondary,
-        animation: _controller,
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: const Size(200, 200),
+        painter: CircularVisualizerPainter(
+          audioData: widget.audioData ?? List.generate(64, (i) => (i % 7 / 7).clamp(0.1, 1.0)),
+          primaryColor: theme.primaryColor,
+          secondaryColor: theme.colorScheme.secondary,
+          animation: _controller,
+        ),
       ),
     );
   }

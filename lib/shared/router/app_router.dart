@@ -5,9 +5,8 @@ import '../../features/home/home_screen.dart';
 import '../../features/library/library_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/player/player_screen.dart';
-import '../../features/player/mini_player.dart';
 import '../../features/settings/settings_screen.dart';
-import '../providers/player_providers.dart';
+import '../../shared/providers/shared_providers.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -17,10 +16,22 @@ final GoRouter appRouter = GoRouter(
         return MainShell(child: child);
       },
       routes: [
-        GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
-        GoRoute(path: '/library', builder: (context, state) => const LibraryScreen()),
-        GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
-        GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const HomeScreen(),
+        ),
+        GoRoute(
+          path: '/library',
+          builder: (context, state) => const LibraryScreen(),
+        ),
+        GoRoute(
+          path: '/search',
+          builder: (context, state) => const SearchScreen(),
+        ),
+        GoRoute(
+          path: '/settings',
+          builder: (context, state) => const SettingsScreen(),
+        ),
       ],
     ),
     GoRoute(
@@ -47,18 +58,18 @@ class _MainShellState extends ConsumerState<MainShell> {
   void _onItemTapped(int index) {
     setState(() => _selectedIndex = index);
     switch (index) {
-      case 0: GoRouter.of(context).go('/'); break;
-      case 1: GoRouter.of(context).go('/library'); break;
-      case 2: GoRouter.of(context).go('/search'); break;
-      case 3: GoRouter.of(context).go('/settings'); break;
-    }
-  }
-
-  void _openPlayer() {
-    final trackAsync = ref.read(currentTrackProvider);
-    final track = trackAsync.value;
-    if (track != null) {
-      GoRouter.of(context).go('/player/${track.id}');
+      case 0:
+        GoRouter.of(context).go('/');
+        break;
+      case 1:
+        GoRouter.of(context).go('/library');
+        break;
+      case 2:
+        GoRouter.of(context).go('/search');
+        break;
+      case 3:
+        GoRouter.of(context).go('/settings');
+        break;
     }
   }
 
@@ -66,20 +77,14 @@ class _MainShellState extends ConsumerState<MainShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: widget.child,
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          MiniPlayer(onTap: _openPlayer),
-          NavigationBar(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: _onItemTapped,
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-              NavigationDestination(icon: Icon(Icons.library_music), label: 'Library'),
-              NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
-              NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
-            ],
-          ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onItemTapped,
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.library_music), label: 'Library'),
+          NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
+          NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
         ],
       ),
     );
