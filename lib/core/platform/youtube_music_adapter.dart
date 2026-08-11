@@ -1,9 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:pretty_dio_logger/pretty_dio_logger.dart';
-import 'platform_adapter.dart';
 import '../../shared/models/unified.dart';
 import '../../shared/utils/metadata_normalizer.dart';
 import '../auth/token_vault.dart';
+import 'platform_adapter.dart';
 
 class YouTubeMusicAdapter implements PlatformAdapter {
   final TokenVault _vault;
@@ -16,16 +15,7 @@ class YouTubeMusicAdapter implements PlatformAdapter {
             'Content-Type': 'application/json',
             'User-Agent': 'Mozilla/5.0 (Linux; Android 10; SM-G973F) AppleWebKit/537.36',
           },
-        )) {
-    _dio.interceptors.add(PrettyDioLogger(
-      requestHeader: true,
-      requestBody: true,
-      responseHeader: false,
-      responseBody: false,
-      error: true,
-      compact: true,
-    ));
-  }
+        ));
 
   @override
   Platform get platform => Platform.youtubeMusic;
@@ -46,10 +36,112 @@ class YouTubeMusicAdapter implements PlatformAdapter {
   }
 
   @override
+  Future<UnifiedTrack> getTrackMetadata(String trackId) async {
+    final tokens = await _vault.getTokens('youtube_music');
+    if (tokens == null) throw Exception('Not authenticated');
+    await _setAccessToken(tokens.accessToken);
+
+    final response = await _dio.post('/search', data: {
+      'context': _getContext(),
+      'query': trackId,
+    });
+
+    final contents = response.data['contents']?['tabbedSearchResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['sectionListRenderer']?['contents'] as List? ?? [];
+    for (final section in contents) {
+      final items = section['musicShelfRenderer']?['contents'] as List? ?? [];
+      for (final item in items) {
+        final trackData = item['musicResponsiveListItemRenderer'];
+        if (trackData == null) continue;
+        final videoId = _extractVideoId(trackData);
+        if (videoId == trackId) {
+          return _normalizeTrackFromSearchItem(trackData)!;
+        }
+      }
+    }
+    throw Exception('Track not found');
+  }
+
+  @override
+  Future<List<UnifiedTrack>> searchTracks(String query, {int limit = 20, int offset = 0}) async {
+    final tokens = await _vault.getTokens('youtube_music');
+    if (tokens == null) throw Exception('Not authenticated');
+    await _setAccessToken(tokens.accessToken);
+
+    final response = await _dio.post('/search', data: {
+      'context': _getContext(),
+      'query': query,
+    });
+
+    final contents = response.data['contents']?['tabbedSearchResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['sectionListRenderer']?['contents'] as List? ?? [];
+    final tracks = <UnifiedTrack>[];
+    for (final section in contents) {
+      final items = section['musicShelfRenderer']?['contents'] as List? ?? [];
+      for (final item in items.take(limit)) {
+        final trackData = item['musicResponsiveListItemRenderer'];
+        if (trackData == null) continue;
+        final track = _normalizeTrackFromSearchItem(trackData);
+        if (track != null) tracks.add(track);
+      }
+    }
+    return tracks;
+  }
+
+  @override
+  Future<List<UnifiedAlbum>> searchAlbums(String query, {int limit = 20, int offset = 0}) async {
+    final tokens = await _vault.getTokens('youtube_music');
+    if (tokens == null) throw Exception('Not authenticated');
+    await _setAccessToken(tokens.accessToken);
+
+    final response = await _dio.post('/search', data: {
+      'context': _getContext(),
+      'query': query,
+      'params': 'EgWKAQIYAWoKEAMQBBAJEAo=',
+    });
+
+    final contents = response.data['contents']?['tabbedSearchResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['sectionListRenderer']?['contents'] as List? ?? [];
+    final albums = <UnifiedAlbum>[];
+    for (final section in contents) {
+      final items = section['musicShelfRenderer']?['contents'] as List? ?? [];
+      for (final item in items.take(limit)) {
+        final albumData = item['musicResponsiveListItemRenderer'];
+        if (albumData == null) continue;
+        final album = _normalizeAlbumFromSearchItem(albumData);
+        if (album != null) albums.add(album);
+      }
+    }
+    return albums;
+  }
+
+  @override
+  Future<List<UnifiedArtist>> searchArtists(String query, {int limit = 20, int offset = 0}) async {
+    final tokens = await _vault.getTokens('youtube_music');
+    if (tokens == null) throw Exception('Not authenticated');
+    await _setAccessToken(tokens.accessToken);
+
+    final response = await _dio.post('/search', data: {
+      'context': _getContext(),
+      'query': query,
+      'params': 'EgWKAQIYAWoKEAMQBBAJEAo=',
+    });
+
+    final contents = response.data['contents']?['tabbedSearchResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['sectionListRenderer']?['contents'] as List? ?? [];
+    final artists = <UnifiedArtist>[];
+    for (final section in contents) {
+      final items = section['musicShelfRenderer']?['contents'] as List? ?? [];
+      for (final item in items.take(limit)) {
+        final artistData = item['musicResponsiveListItemRenderer'];
+        if (artistData == null) continue;
+        final artist = _normalizeArtistFromSearchItem(artistData);
+        if (artist != null) artists.add(artist);
+      }
+    }
+    return artists;
+  }
+
+  @override
   Future<LibrarySummary> fetchLibrarySummary() async {
     final tokens = await _vault.getTokens('youtube_music');
     if (tokens == null) throw Exception('Not authenticated');
-
     await _setAccessToken(tokens.accessToken);
 
     final playlists = await fetchPlaylists(limit: 1);
@@ -66,7 +158,6 @@ class YouTubeMusicAdapter implements PlatformAdapter {
   Future<List<UnifiedPlaylist>> fetchPlaylists({int limit = 50, int offset = 0}) async {
     final tokens = await _vault.getTokens('youtube_music');
     if (tokens == null) throw Exception('Not authenticated');
-
     await _setAccessToken(tokens.accessToken);
 
     final response = await _dio.post('/browse', data: {
@@ -107,7 +198,6 @@ class YouTubeMusicAdapter implements PlatformAdapter {
   Future<List<UnifiedTrack>> fetchPlaylistTracks(String playlistId) async {
     final tokens = await _vault.getTokens('youtube_music');
     if (tokens == null) throw Exception('Not authenticated');
-
     await _setAccessToken(tokens.accessToken);
 
     final response = await _dio.post('/browse', data: {
@@ -144,34 +234,102 @@ class YouTubeMusicAdapter implements PlatformAdapter {
 
   @override
   Future<List<UnifiedTrack>> fetchSavedTracks({int limit = 50, int offset = 0}) async {
-    return [];
+    final tokens = await _vault.getTokens('youtube_music');
+    if (tokens == null) throw Exception('Not authenticated');
+    await _setAccessToken(tokens.accessToken);
+
+    final response = await _dio.post('/browse', data: {
+      'context': _getContext(),
+      'browseId': 'FEmusic_liked_playlist',
+    });
+
+    final contents = response.data['contents']?['singleColumnBrowseResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['sectionListRenderer']?['contents'];
+    if (contents == null) return [];
+
+    final tracks = <UnifiedTrack>[];
+    for (final section in contents) {
+      final items = section['musicPlaylistShelfRenderer']?['contents'] ?? 
+                    section['musicShelfRenderer']?['contents'] ?? [];
+      for (final item in items) {
+        final trackData = item['musicPlaylistRenderer'] ?? item['musicTwoRowItemRenderer'];
+        if (trackData == null) continue;
+        
+        tracks.add(MetadataNormalizer.normalizeYTMResponse({
+          'videoDetails': {
+            'videoId': trackData['videoId'] ?? '',
+            'title': trackData['title']?['simpleText'] ?? trackData['title']?['runs']?[0]?['text'] ?? '',
+            'author': trackData['artist']?['simpleText'] ?? trackData['artist']?['runs']?[0]?['text'] ?? '',
+            'channelId': trackData['artistId'] ?? '',
+            'lengthSeconds': trackData['duration']?['simpleText'] ?? '0',
+            'thumbnail': trackData['thumbnails'] ?? [],
+          }
+        }));
+      }
+    }
+
+    return tracks;
   }
 
   @override
   Future<List<UnifiedAlbum>> fetchSavedAlbums({int limit = 50, int offset = 0}) async {
-    return [];
+    final tokens = await _vault.getTokens('youtube_music');
+    if (tokens == null) throw Exception('Not authenticated');
+    await _setAccessToken(tokens.accessToken);
+
+    final response = await _dio.post('/browse', data: {
+      'context': _getContext(),
+      'browseId': 'FEmusic_library_albums',
+    });
+
+    final contents = response.data['contents']?['singleColumnBrowseResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['sectionListRenderer']?['contents'];
+    if (contents == null) return [];
+
+    final albums = <UnifiedAlbum>[];
+    for (final section in contents) {
+      final items = section['musicShelfRenderer']?['contents'] ?? [];
+      for (final item in items) {
+        final albumData = item['musicTwoRowItemRenderer'];
+        if (albumData == null) continue;
+        final album = _normalizeAlbumFromSearchItem(albumData);
+        if (album != null) albums.add(album);
+      }
+    }
+
+    return albums;
   }
 
   @override
   Future<List<UnifiedArtist>> fetchFollowedArtists({int limit = 50, int offset = 0}) async {
-    return [];
-  }
+    final tokens = await _vault.getTokens('youtube_music');
+    if (tokens == null) throw Exception('Not authenticated');
+    await _setAccessToken(tokens.accessToken);
 
-  @override
-  Future<List<UnifiedTrack>> fetchRecentlyPlayed({int limit = 20}) async {
-    return [];
-  }
+    final response = await _dio.post('/browse', data: {
+      'context': _getContext(),
+      'browseId': 'FEmusic_library_artists',
+    });
 
-  @override
-  Future<List<UnifiedTrack>> fetchRecommendations({int limit = 20, List<String>? seedTrackIds}) async {
-    return [];
+    final contents = response.data['contents']?['singleColumnBrowseResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['sectionListRenderer']?['contents'];
+    if (contents == null) return [];
+
+    final artists = <UnifiedArtist>[];
+    for (final section in contents) {
+      final items = section['musicShelfRenderer']?['contents'] ?? [];
+      for (final item in items) {
+        final artistData = item['musicTwoRowItemRenderer'];
+        if (artistData == null) continue;
+        final artist = _normalizeArtistFromSearchItem(artistData);
+        if (artist != null) artists.add(artist);
+      }
+    }
+
+    return artists;
   }
 
   @override
   Future<StreamConfig> getStreamUrl(UnifiedTrack track, AudioQuality preferredQuality) async {
     final tokens = await _vault.getTokens('youtube_music');
     if (tokens == null) throw Exception('Not authenticated');
-
     await _setAccessToken(tokens.accessToken);
 
     final response = await _dio.post('/player', data: {
@@ -194,7 +352,7 @@ class YouTubeMusicAdapter implements PlatformAdapter {
       return StreamConfig(
         url: best['url'] as String,
         bitrate: best['bitrate'] as int? ?? 256,
-        format: best['mimeType']?.toString().contains('mp4') == true ? AudioFormat.mp4.name : AudioFormat.aac.name,
+        format: (best['mimeType']?.toString().contains('mp4') == true ? AudioFormat.mp4 : AudioFormat.aac).name,
         expiresAt: DateTime.now().add(const Duration(hours: 1)),
       );
     }
@@ -216,5 +374,107 @@ class YouTubeMusicAdapter implements PlatformAdapter {
         'gl': 'US',
       },
     };
+  }
+
+  String? _extractVideoId(Map<String, dynamic> item) {
+    final flexColumns = item['flexColumns'] as List?;
+    if (flexColumns == null || flexColumns.isEmpty) return null;
+    final runs = flexColumns.first['musicResponsiveListItemFixedColumnRenderer']?['text']?['runs'] as List?;
+    if (runs == null || runs.isEmpty) return null;
+    final navEndpoint = runs.first['navigationEndpoint'] as Map?;
+    return navEndpoint?['watchEndpoint']?['videoId'] as String?;
+  }
+
+  UnifiedTrack? _normalizeTrackFromSearchItem(Map<String, dynamic> item) {
+    final flexColumns = item['flexColumns'] as List?;
+    if (flexColumns == null || flexColumns.isEmpty) return null;
+
+    final videoId = _extractVideoId(item);
+    final titleRuns = item['title']?['runs'] as List? ?? [];
+    final title = titleRuns.map((r) => r['text']).join('');
+
+    final subtitleRuns = item['subtitle']?['runs'] as List? ?? [];
+    final author = subtitleRuns.isNotEmpty ? subtitleRuns.first['text'] : '';
+
+    final thumbnails = item['thumbnails']?['thumbnails'] as List? ?? [];
+    final thumbnailUrl = thumbnails.isNotEmpty ? thumbnails.last['url'] : '';
+
+    final durationText = item['length']?['simpleText'] as String? ?? '0';
+    final durationMs = int.tryParse(durationText) ?? 0;
+
+    if (videoId == null || videoId.isEmpty) return null;
+
+    return UnifiedTrack(
+      id: videoId,
+      sourceId: videoId,
+      platform: Platform.youtubeMusic,
+      title: title,
+      artists: [UnifiedArtist(
+        id: author,
+        sourceId: author,
+        platform: Platform.youtubeMusic,
+        name: author,
+        imageUrl: null,
+        genres: [],
+      )],
+      album: UnifiedAlbum(
+        id: videoId,
+        sourceId: videoId,
+        platform: Platform.youtubeMusic,
+        title: title,
+        coverUrl: thumbnailUrl,
+        releaseDate: DateTime.now(),
+        tracks: [],
+      ),
+      durationMs: durationMs,
+      genres: [],
+      mood: [],
+      colorPalette: null,
+      bitrate: 320,
+        format: AudioFormat.mp4,
+      streamUrl: null,
+      playCount: 0,
+      lastPlayed: DateTime.now(),
+      isLocal: false,
+    );
+  }
+
+  UnifiedAlbum? _normalizeAlbumFromSearchItem(Map<String, dynamic> item) {
+    final videoId = _extractVideoId(item);
+    final titleRuns = item['title']?['runs'] as List? ?? [];
+    final title = titleRuns.map((r) => r['text']).join('');
+    final thumbnails = item['thumbnails']?['thumbnails'] as List? ?? [];
+    final thumbnailUrl = thumbnails.isNotEmpty ? thumbnails.last['url'] : '';
+
+    if (videoId == null || videoId.isEmpty) return null;
+
+    return UnifiedAlbum(
+      id: videoId,
+      sourceId: videoId,
+      platform: Platform.youtubeMusic,
+      title: title,
+      coverUrl: thumbnailUrl,
+      releaseDate: DateTime.now(),
+      tracks: [],
+    );
+  }
+
+  UnifiedArtist? _normalizeArtistFromSearchItem(Map<String, dynamic> item) {
+    final videoId = _extractVideoId(item);
+    final titleRuns = item['title']?['runs'] as List? ?? [];
+    final name = titleRuns.map((r) => r['text']).join('');
+    final thumbnails = item['thumbnails']?['thumbnails'] as List? ?? [];
+    final thumbnailUrl = thumbnails.isNotEmpty ? thumbnails.last['url'] : '';
+
+    if (videoId == null || videoId.isEmpty) return null;
+
+    return UnifiedArtist(
+      id: videoId,
+      sourceId: videoId,
+      platform: Platform.youtubeMusic,
+      name: name,
+      imageUrl: thumbnailUrl,
+      genres: [],
+    );
   }
 }

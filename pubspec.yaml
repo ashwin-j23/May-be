@@ -18,9 +18,8 @@ dependencies:
   go_router: ^14.0.0
 
   # Audio
-  just_audio: ^0.9.46
+  just_audio: ^0.9.36
   audio_service: ^0.18.14
-  just_audio_web: ^0.4.16
 
   # Authentication
   flutter_appauth: ^6.0.0
@@ -36,7 +35,6 @@ dependencies:
   pretty_dio_logger: ^1.4.0
 
   # UI & Theming
-  material_color_utilities: ^0.13.0
   cached_network_image: ^3.3.1
 
   # Utilities
@@ -44,7 +42,6 @@ dependencies:
   crypto: ^3.0.5
   url_launcher: ^6.3.0
   permission_handler: ^11.3.1
-  logger: ^2.4.0
 
   # Background Tasks
   workmanager: ^0.5.2
@@ -56,16 +53,12 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-    driver: test/driver/app_driver.dart
   flutter_lints: ^4.0.0
   build_runner: ^2.4.9
-  riverpod_generator: ^2.3.2
-  isar_generator: ^3.1.0
-  custom_lint: ^0.5.11
+  riverpod_generator: ^2.4.0
 
 flutter:
   uses-material-design: true
   assets:
     - assets/images/
     - assets/themes/
-  generate: false
