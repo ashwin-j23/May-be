@@ -15,4 +15,7 @@ abstract class PlatformAdapter {
 
   Future<StreamConfig> getStreamUrl(UnifiedTrack track, AudioQuality preferredQuality);
   Future<AudioFeatures?> getAudioFeatures(String trackId);
+
+  Future<List<UnifiedTrack>> search(String query, {int limit = 20, int offset = 0});
+  Future<List<String>> searchSuggestions(String query, {int limit = 5});
 }
