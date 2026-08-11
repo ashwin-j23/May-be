@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:audio_service/audio_service.dart';
-import '../../core/audio/audio_handler.dart';
-import '../../core/audio/audio_factory.dart';
-import '../../core/theme/adaptive_theme_provider.dart';
-import '../../core/theme/visualizer_effect.dart';
-import '../../shared/models/unified.dart';
+import 'package:go_router/go_router.dart';
+import 'package:soundbridge/core/audio/audio_handler.dart';
+import 'package:soundbridge/core/audio/audio_factory.dart';
+import 'package:soundbridge/core/theme/adaptive_theme_provider.dart';
+import 'package:soundbridge/core/theme/visualizer_effect.dart';
+import 'package:soundbridge/shared/providers/player_providers.dart';
+import 'queue_sheet.dart';
 
 class PlayerScreen extends ConsumerStatefulWidget {
   final String trackId;
@@ -15,11 +16,13 @@ class PlayerScreen extends ConsumerStatefulWidget {
   ConsumerState<PlayerScreen> createState() => _PlayerScreenState();
 }
 
-class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerProviderStateMixin {
+class _PlayerScreenState extends ConsumerState<PlayerScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
   SoundBridgeAudioHandler? _audioHandler;
-  UnifiedTrack? _currentTrack;
   bool _isExpanded = false;
+  bool _isLoading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -32,12 +35,31 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
   }
 
   Future<void> _initAudioHandler() async {
-    _audioHandler = await AudioFactory.getAudioHandler();
-    
-    // Listen to playback state
-    _audioHandler?.playbackState.listen((state) {
-      if (mounted) setState(() {});
-    });
+    try {
+      _audioHandler = await AudioFactory.getAudioHandler();
+      _audioHandler?.playbackState.listen((state) {
+        if (mounted) setState(() {});
+      });
+
+      if (widget.trackId.isNotEmpty) {
+        final queue = ref.read(queueProvider).valueOrNull ?? [];
+        final index = queue.indexWhere((t) => t.id == widget.trackId);
+        if (index >= 0 && index < queue.length) {
+          await _audioHandler!.setQueueFromTracks(queue);
+          await _audioHandler!.skipToQueueItem(index);
+          await _audioHandler!.play();
+        }
+      }
+
+      setState(() {
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'Failed to initialize audio player';
+        _isLoading = false;
+      });
+    }
   }
 
   @override
@@ -60,31 +82,90 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final theme = ref.watch(adaptiveThemeProvider);
-    final playbackState = _audioHandler?.playbackState.value;
-    final isPlaying = playbackState?.playing ?? false;
-    final position = playbackState?.updatePosition ?? Duration.zero;
-    final duration = playbackState?.bufferedPosition ?? Duration.zero;
-    final progress = duration.inMilliseconds > 0 
-        ? position.inMilliseconds / duration.inMilliseconds 
+    final currentTheme = theme.currentTheme;
+    final currentTrackAsync = ref.watch(currentTrackProvider);
+    final isPlaying = ref.watch(isPlayingProvider);
+    final positionAsync = ref.watch(positionProvider);
+    final durationAsync = ref.watch(durationProvider);
+    final shuffleEnabled = ref.watch(shuffleModeProvider);
+    final repeatMode = ref.watch(repeatModeProvider);
+
+    if (_isLoading) {
+      return Scaffold(
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                currentTheme.scaffoldBackgroundColor,
+                currentTheme.colorScheme.surface,
+              ],
+            ),
+          ),
+          child: const Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+
+    if (_errorMessage != null) {
+      return Scaffold(
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                currentTheme.scaffoldBackgroundColor,
+                currentTheme.colorScheme.surface,
+              ],
+            ),
+          ),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, size: 64, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text(_errorMessage!, textAlign: TextAlign.center),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () => _initAudioHandler(),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final position = positionAsync.value ?? Duration.zero;
+    final duration = durationAsync.value ?? Duration.zero;
+    final progress = duration.inMilliseconds > 0
+        ? (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0)
         : 0.0;
 
+    final currentTrack = currentTrackAsync.value;
+
     return Scaffold(
-      body: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
+      body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              theme.scaffoldBackgroundColor,
-              theme.colorScheme.surface,
+              currentTheme.scaffoldBackgroundColor,
+              currentTheme.colorScheme.surface,
             ],
           ),
         ),
         child: SafeArea(
           child: Column(
             children: [
-              // App Bar
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
@@ -102,15 +183,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                 ),
               ),
 
-              // Album Art & Track Info
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 32),
                   child: Column(
                     children: [
                       const SizedBox(height: 20),
-                      
-                      // Album Art with Visualizer
+
                       GestureDetector(
                         onTap: _toggleExpanded,
                         child: AnimatedContainer(
@@ -121,30 +200,34 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
-                              // Album Art
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(16),
-                                child: Image.network(
-                                  _currentTrack?.album.coverUrl ?? 'https://via.placeholder.com/300',
-                                  width: _isExpanded ? 300 : 250,
-                                  height: _isExpanded ? 300 : 250,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
-                                    width: _isExpanded ? 300 : 250,
-                                    height: _isExpanded ? 300 : 250,
-                                    color: theme.colorScheme.surfaceContainerHighest,
-                                    child: const Icon(Icons.music_note, size: 64),
-                                  ),
-                                ),
+                                child: currentTrack != null
+                                    ? Image.network(
+                                        currentTrack.album.coverUrl,
+                                        width: _isExpanded ? 300 : 250,
+                                        height: _isExpanded ? 300 : 250,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Container(
+                                          width: _isExpanded ? 300 : 250,
+                                          height: _isExpanded ? 300 : 250,
+                                          color: currentTheme.colorScheme.surfaceContainerHighest,
+                                          child: const Icon(Icons.music_note, size: 64),
+                                        ),
+                                      )
+                                    : Container(
+                                        width: _isExpanded ? 300 : 250,
+                                        height: _isExpanded ? 300 : 250,
+                                        color: currentTheme.colorScheme.surfaceContainerHighest,
+                                        child: const Icon(Icons.music_note, size: 64),
+                                      ),
                               ),
-                              
-                              // Visualizer overlay when playing
                               if (isPlaying && _isExpanded)
                                 Positioned.fill(
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(16),
                                     child: VisualizerEffect(
-                                      animationSpeed: ref.read(adaptiveThemeProvider)._animationSpeed,
+                                      animationSpeed: theme.animationSpeed,
                                     ),
                                   ),
                                 ),
@@ -155,36 +238,50 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
 
                       const SizedBox(height: 24),
 
-                      // Track Info
-                      Text(
-                        _currentTrack?.title ?? 'Unknown Track',
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
+                      if (currentTrack != null) ...[
+                        Text(
+                          currentTrack.title,
+                          style: currentTheme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        _currentTrack?.artistNames ?? 'Unknown Artist',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                        const SizedBox(height: 8),
+                        Text(
+                          currentTrack.artistNames,
+                          style: currentTheme.textTheme.titleMedium?.copyWith(
+                            color: currentTheme.colorScheme.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _currentTrack?.album.title ?? 'Unknown Album',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                        const SizedBox(height: 4),
+                        Text(
+                          currentTrack.album.title,
+                          style: currentTheme.textTheme.bodyMedium?.copyWith(
+                            color: currentTheme.colorScheme.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        textAlign: TextAlign.center,
-                      ),
+                      ] else
+                        Column(
+                          children: [
+                            Text(
+                              'No track selected',
+                              style: currentTheme.textTheme.headlineSmall,
+                            ),
+                            const SizedBox(height: 16),
+                            ElevatedButton.icon(
+                              onPressed: () => GoRouter.of(context).pop(),
+                              icon: const Icon(Icons.arrow_back),
+                              label: const Text('Go Back'),
+                            ),
+                          ],
+                        ),
 
                       const SizedBox(height: 32),
 
-                      // Progress Bar
                       Column(
                         children: [
                           SliderTheme(
@@ -192,8 +289,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                               trackHeight: 4,
                               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
                               activeTrackColor: theme.primaryColor,
-                              inactiveTrackColor: theme.colorScheme.outline,
+                              inactiveTrackColor: currentTheme.colorScheme.outline,
                               thumbColor: theme.primaryColor,
+                              overlayColor: theme.primaryColor.withValues(alpha: 0.2),
                             ),
                             child: Slider(
                               value: progress.clamp(0.0, 1.0),
@@ -209,14 +307,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  _formatDuration(position),
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                                Text(
-                                  _formatDuration(duration),
-                                  style: theme.textTheme.bodySmall,
-                                ),
+                                Text(_formatDuration(position), style: currentTheme.textTheme.bodySmall),
+                                Text(_formatDuration(duration), style: currentTheme.textTheme.bodySmall),
                               ],
                             ),
                           ),
@@ -225,25 +317,24 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
 
                       const SizedBox(height: 32),
 
-                      // Playback Controls
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // Shuffle
                           IconButton(
-                            icon: const Icon(Icons.shuffle),
-                            color: theme.colorScheme.onSurfaceVariant,
-                            onPressed: () {},
+                            icon: Icon(
+                              shuffleEnabled ? Icons.shuffle : Icons.shuffle,
+                              color: shuffleEnabled ? theme.primaryColor : currentTheme.colorScheme.onSurfaceVariant,
+                            ),
+                            onPressed: () {
+                              ref.read(shuffleModeProvider.notifier).state = !shuffleEnabled;
+                              _audioHandler?.setShuffleEnabled(!shuffleEnabled);
+                            },
                           ),
-                          
-                          // Previous
                           IconButton(
                             icon: const Icon(Icons.skip_previous, size: 36),
                             color: theme.primaryColor,
                             onPressed: () => _audioHandler?.skipToPrevious(),
                           ),
-                          
-                          // Play/Pause
                           Container(
                             margin: const EdgeInsets.symmetric(horizontal: 24),
                             decoration: BoxDecoration(
@@ -251,7 +342,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                               color: theme.primaryColor,
                               boxShadow: [
                                 BoxShadow(
-                                  color: theme.primaryColor.withOpacity(0.4),
+                                  color: theme.primaryColor.withValues(alpha: 0.4),
                                   blurRadius: 20,
                                   spreadRadius: 5,
                                 ),
@@ -261,7 +352,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                               icon: Icon(
                                 isPlaying ? Icons.pause : Icons.play_arrow,
                                 size: 36,
-                                color: theme.colorScheme.onPrimary,
+                                color: currentTheme.colorScheme.onPrimary,
                               ),
                               onPressed: () {
                                 if (isPlaying) {
@@ -272,41 +363,54 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                               },
                             ),
                           ),
-                          
-                          // Next
                           IconButton(
                             icon: const Icon(Icons.skip_next, size: 36),
                             color: theme.primaryColor,
                             onPressed: () => _audioHandler?.skipToNext(),
                           ),
-                          
-                          // Repeat
                           IconButton(
-                            icon: const Icon(Icons.repeat),
-                            color: theme.colorScheme.onSurfaceVariant,
-                            onPressed: () {},
+                            icon: Icon(
+                              repeatMode == PlayerRepeatMode.off ? Icons.repeat : Icons.repeat_one,
+                              color: repeatMode == PlayerRepeatMode.off
+                                  ? currentTheme.colorScheme.onSurfaceVariant
+                                  : theme.primaryColor,
+                            ),
+                            onPressed: () {
+                              final next = PlayerRepeatMode.values[(repeatMode.index + 1) % PlayerRepeatMode.values.length];
+                              ref.read(repeatModeProvider.notifier).state = next;
+                              _audioHandler?.setRepeatMode(next);
+                            },
                           ),
                         ],
                       ),
 
                       const SizedBox(height: 24),
 
-                      // Additional Controls
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           IconButton(
                             icon: const Icon(Icons.queue_music),
-                            onPressed: () {},
+                            color: currentTheme.colorScheme.onSurfaceVariant,
+                            onPressed: () {
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (context) => const QueueSheet(),
+                              );
+                            },
                           ),
                           const SizedBox(width: 24),
                           IconButton(
                             icon: const Icon(Icons.equalizer),
+                            color: currentTheme.colorScheme.onSurfaceVariant,
                             onPressed: () {},
                           ),
                           const SizedBox(width: 24),
                           IconButton(
                             icon: const Icon(Icons.volume_up),
+                            color: currentTheme.colorScheme.onSurfaceVariant,
                             onPressed: () {},
                           ),
                         ],

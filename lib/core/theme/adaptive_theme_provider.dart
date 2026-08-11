@@ -15,6 +15,9 @@ class AdaptiveThemeNotifier extends ChangeNotifier {
   double _animationSpeed = 1.0;
 
   ThemeData get currentTheme => _currentTheme;
+  Color get primaryColor => _primaryColor;
+  Color get secondaryColor => _secondaryColor;
+  double get animationSpeed => _animationSpeed;
 
   Future<void> applyTrackTheme(UnifiedTrack track) async {
     try {

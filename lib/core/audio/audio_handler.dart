@@ -1,13 +1,16 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
-import '../../shared/models/unified.dart';
+import 'package:soundbridge/shared/models/unified.dart';
+
+enum PlayerRepeatMode { off, one, all }
 
 class SoundBridgeAudioHandler extends BaseAudioHandler {
   final AudioPlayer _player = AudioPlayer();
   final ConcatenatingAudioSource _playlist = ConcatenatingAudioSource(children: []);
   final BehaviorSubject<List<UnifiedTrack>> _queueSubject = BehaviorSubject.seeded([]);
   final BehaviorSubject<int> _currentIndexSubject = BehaviorSubject.seeded(-1);
+  final BehaviorSubject<UnifiedTrack?> _currentTrackSubject = BehaviorSubject.seeded(null);
 
   SoundBridgeAudioHandler() {
     _setupPlayer();
@@ -15,17 +18,27 @@ class SoundBridgeAudioHandler extends BaseAudioHandler {
 
   void _setupPlayer() {
     _player.playbackEventStream.map(_transformEvent).pipe(playbackState);
-    
+
     _player.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed) {
         _player.seekToNext();
+      }
+    });
+
+    _player.currentIndexStream.listen((index) {
+      _currentIndexSubject.add(index);
+      final queue = _queueSubject.value;
+      if (index >= 0 && index < queue.length) {
+        _currentTrackSubject.add(queue[index]);
+      } else {
+        _currentTrackSubject.add(null);
       }
     });
   }
 
   PlaybackState _transformEvent(PlaybackEvent event) {
     return PlaybackState(
-      controls: [
+      controls: const [
         MediaControl.pause,
         MediaControl.stop,
         MediaControl.skipToNext,
@@ -91,6 +104,7 @@ class SoundBridgeAudioHandler extends BaseAudioHandler {
       extras: {'stream_url': track.streamUrl ?? ''},
     )).toList();
 
+    _queueSubject.add(tracks);
     await setQueue(mediaItems);
   }
 
@@ -98,4 +112,41 @@ class SoundBridgeAudioHandler extends BaseAudioHandler {
   Stream<Duration> get positionStream => _player.positionStream;
   Stream<Duration?> get durationStream => _player.durationStream;
   Stream<PlaybackEvent> get playbackEventStream => _player.playbackEventStream;
+  Stream<List<UnifiedTrack>> get queueStream => _queueSubject.stream;
+  Stream<int> get currentIndexStream => _currentIndexSubject.stream;
+  Stream<UnifiedTrack?> get currentTrackStream => _currentTrackSubject.stream;
+
+  PlayerRepeatMode get repeatMode {
+    final loopMode = _player.loopMode;
+    switch (loopMode) {
+      case LoopMode.off:
+        return PlayerRepeatMode.off;
+      case LoopMode.one:
+        return PlayerRepeatMode.one;
+      case LoopMode.all:
+        return PlayerRepeatMode.all;
+      default:
+        return PlayerRepeatMode.off;
+    }
+  }
+
+  Future<void> setRepeatMode(PlayerRepeatMode mode) async {
+    switch (mode) {
+      case PlayerRepeatMode.off:
+        await _player.setLoopMode(LoopMode.off);
+        break;
+      case PlayerRepeatMode.one:
+        await _player.setLoopMode(LoopMode.one);
+        break;
+      case PlayerRepeatMode.all:
+        await _player.setLoopMode(LoopMode.all);
+        break;
+    }
+  }
+
+  bool get shuffleEnabled => _player.shuffleModeEnabled;
+
+  Future<void> setShuffleEnabled(bool enabled) async {
+    await _player.setShuffleModeEnabled(enabled);
+  }
 }
