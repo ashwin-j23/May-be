@@ -25,6 +25,10 @@ dependencies:
   # Authentication
   flutter_appauth: ^6.0.0
   flutter_secure_storage: ^9.2.2
+  local_auth: ^2.3.0
+
+  # App Info
+  package_info_plus: ^8.0.0
 
   # Local Database
   isar: ^3.1.0
