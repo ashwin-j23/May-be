@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'search_providers.dart';
 import '../../shared/models/unified.dart';
-import '../../core/platform/platform_adapter_factory.dart';
-import '../../shared/providers/platform_providers.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -84,7 +82,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final query = ref.watch(searchQueryProvider);
     final recentSearches = ref.watch(recentSearchesProvider);
     final selectedPlatforms = ref.watch(selectedPlatformsProvider);
@@ -221,7 +219,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             Icon(
               Icons.search,
               size: 64,
-              color: Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.5),
+              color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 16),
             Text(
@@ -378,7 +376,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               Icon(
                 Icons.search_off,
                 size: 64,
-                color: Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.5),
+                color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
               ),
               const SizedBox(height: 16),
               Text(
@@ -423,7 +421,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           Icon(
             Icons.wifi_off_rounded,
             size: 64,
-            color: Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.5),
+            color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
           ),
           const SizedBox(height: 16),
           Text(
@@ -490,7 +488,7 @@ class _PlatformFilterChips extends StatelessWidget {
               ),
               selected: isSelected,
               onSelected: (_) => onToggle(p),
-              selectedColor: color.withOpacity(0.2),
+              selectedColor: color.withValues(alpha: 0.2),
               checkmarkColor: color,
               showCheckmark: true,
               labelStyle: TextStyle(
@@ -522,19 +520,46 @@ class _RecentSearchChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ActionChip(
-      label: Text(query),
-      onPressed: onTap,
-      avatar: Icon(
-        Icons.history,
-        size: 16,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(20),
       ),
-      deleteIcon: const Icon(Icons.close, size: 16),
-      onDeleted: onDelete,
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-      labelStyle: TextStyle(
-        color: Theme.of(context).colorScheme.onSurface,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: Icon(
+              Icons.history,
+              size: 16,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            onPressed: onTap,
+            padding: const EdgeInsets.only(left: 8),
+            constraints: const BoxConstraints(),
+            visualDensity: VisualDensity.compact,
+          ),
+          InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(20),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Text(
+                query,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.close, size: 16),
+            onPressed: onDelete,
+            padding: const EdgeInsets.only(right: 8),
+            constraints: const BoxConstraints(),
+            visualDensity: VisualDensity.compact,
+          ),
+        ],
       ),
     );
   }
@@ -622,13 +647,13 @@ class _PlatformBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _platformColor(platform);
+    final color = _platformColor(context, platform);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: color.withOpacity(0.3), width: 0.5),
+        border: Border.all(color: color.withValues(alpha: 0.3), width: 0.5),
       ),
       child: Text(
         _platformName(platform),
@@ -641,7 +666,7 @@ class _PlatformBadge extends StatelessWidget {
     );
   }
 
-  Color _platformColor(Platform platform) {
+  static Color _platformColor(BuildContext context, Platform platform) {
     switch (platform) {
       case Platform.spotify:
         return const Color(0xFF1DB954);
@@ -654,7 +679,7 @@ class _PlatformBadge extends StatelessWidget {
     }
   }
 
-  String _platformName(Platform platform) {
+  static String _platformName(Platform platform) {
     switch (platform) {
       case Platform.spotify:
         return 'Spotify';

@@ -1,9 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:uuid/uuid.dart';
-import '../../shared/constants/platforms.dart';
 import '../../shared/models/unified.dart';
 import '../../shared/utils/logger.dart';
 import '../auth/token_vault.dart';
+import 'platform_adapter.dart';
 
 class AppleMusicAdapter implements PlatformAdapter {
   final TokenVault _vault;
@@ -252,7 +253,7 @@ class AppleMusicAdapter implements PlatformAdapter {
     return StreamConfig(
       url: 'applemusic://${track.sourceId}',
       bitrate: 256,
-      format: AudioFormat.aac,
+      format: AudioFormat.aac.name,
       expiresAt: DateTime.now().add(const Duration(hours: 6)),
     );
   }

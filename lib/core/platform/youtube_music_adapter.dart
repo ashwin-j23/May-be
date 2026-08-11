@@ -1,10 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:uuid/uuid.dart';
-import '../../shared/constants/platforms.dart';
 import '../../shared/models/unified.dart';
 import '../../shared/utils/metadata_normalizer.dart';
 import '../../shared/utils/logger.dart';
 import '../auth/token_vault.dart';
+import 'platform_adapter.dart';
 
 class YouTubeMusicAdapter implements PlatformAdapter {
   final TokenVault _vault;
@@ -186,7 +187,7 @@ class YouTubeMusicAdapter implements PlatformAdapter {
       return StreamConfig(
         url: best['url'] as String,
         bitrate: best['bitrate'] as int? ?? 256,
-        format: best['mimeType']?.toString().contains('mp4') == true ? AudioFormat.mp4 : AudioFormat.aac,
+        format: best['mimeType']?.toString().contains('mp4') == true ? AudioFormat.mp4.name : AudioFormat.aac.name,
         expiresAt: DateTime.now().add(const Duration(hours: 1)),
       );
     }

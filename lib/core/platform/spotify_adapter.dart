@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
-import '../../shared/constants/platforms.dart';
 import '../../shared/models/unified.dart';
 import '../../shared/utils/metadata_normalizer.dart';
 import '../../shared/utils/logger.dart';
@@ -218,7 +217,7 @@ class SpotifyAdapter implements PlatformAdapter {
         return StreamConfig(
           url: cdnUrls.first as String,
           bitrate: 320,
-          format: AudioFormat.mp3,
+          format: AudioFormat.mp3.name,
           expiresAt: DateTime.now().add(const Duration(hours: 1)),
         );
       }
@@ -238,7 +237,7 @@ class SpotifyAdapter implements PlatformAdapter {
     return StreamConfig(
       url: streamUrl,
       bitrate: 320,
-      format: AudioFormat.mp3,
+      format: AudioFormat.mp3.name,
       expiresAt: DateTime.now().add(const Duration(hours: 1)),
     );
   }
