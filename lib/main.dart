@@ -24,7 +24,7 @@ class SoundBridgeApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(goRouterProvider);
-    final theme = ref.watch(adaptiveThemeProvider);
+    final theme = ref.watch(adaptiveThemeProvider).currentTheme;
 
     return MaterialApp.router(
       title: 'SoundBridge',
