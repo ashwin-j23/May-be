@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
-import '../../shared/constants/platforms.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:uuid/uuid.dart';
+import 'platform_adapter.dart';
 import '../../shared/models/unified.dart';
 import '../auth/token_vault.dart';
 
@@ -241,6 +243,16 @@ class AppleMusicAdapter implements PlatformAdapter {
   }
 
   @override
+  Future<List<UnifiedTrack>> fetchRecentlyPlayed({int limit = 20}) async {
+    return [];
+  }
+
+  @override
+  Future<List<UnifiedTrack>> fetchRecommendations({int limit = 20, List<String>? seedTrackIds}) async {
+    return [];
+  }
+
+  @override
   Future<StreamConfig> getStreamUrl(UnifiedTrack track, AudioQuality preferredQuality) async {
     if (_developerToken == null) throw Exception('Developer token not set');
     
@@ -249,7 +261,7 @@ class AppleMusicAdapter implements PlatformAdapter {
     return StreamConfig(
       url: 'applemusic://${track.sourceId}',
       bitrate: 256,
-      format: AudioFormat.aac,
+      format: AudioFormat.aac.name,
       expiresAt: DateTime.now().add(const Duration(hours: 6)),
     );
   }

@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
-import '../../shared/constants/platforms.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'platform_adapter.dart';
 import '../../shared/models/unified.dart';
+import '../../shared/utils/metadata_normalizer.dart';
 import '../auth/token_vault.dart';
 
 class YouTubeMusicAdapter implements PlatformAdapter {
@@ -156,6 +158,16 @@ class YouTubeMusicAdapter implements PlatformAdapter {
   }
 
   @override
+  Future<List<UnifiedTrack>> fetchRecentlyPlayed({int limit = 20}) async {
+    return [];
+  }
+
+  @override
+  Future<List<UnifiedTrack>> fetchRecommendations({int limit = 20, List<String>? seedTrackIds}) async {
+    return [];
+  }
+
+  @override
   Future<StreamConfig> getStreamUrl(UnifiedTrack track, AudioQuality preferredQuality) async {
     final tokens = await _vault.getTokens('youtube_music');
     if (tokens == null) throw Exception('Not authenticated');
@@ -182,7 +194,7 @@ class YouTubeMusicAdapter implements PlatformAdapter {
       return StreamConfig(
         url: best['url'] as String,
         bitrate: best['bitrate'] as int? ?? 256,
-        format: best['mimeType']?.toString().contains('mp4') == true ? AudioFormat.mp4 : AudioFormat.aac,
+        format: best['mimeType']?.toString().contains('mp4') == true ? AudioFormat.mp4.name : AudioFormat.aac.name,
         expiresAt: DateTime.now().add(const Duration(hours: 1)),
       );
     }

@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
-import '../../shared/constants/platforms.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'platform_adapter.dart';
 import '../../shared/models/unified.dart';
+import '../../shared/utils/metadata_normalizer.dart';
 import '../auth/token_vault.dart';
 
 class SpotifyAdapter implements PlatformAdapter {
@@ -214,7 +216,7 @@ class SpotifyAdapter implements PlatformAdapter {
         return StreamConfig(
           url: cdnUrls.first as String,
           bitrate: 320,
-          format: AudioFormat.mp3,
+          format: AudioFormat.mp3.name,
           expiresAt: DateTime.now().add(const Duration(hours: 1)),
         );
       }
@@ -234,9 +236,53 @@ class SpotifyAdapter implements PlatformAdapter {
     return StreamConfig(
       url: streamUrl,
       bitrate: 320,
-      format: AudioFormat.mp3,
+      format: AudioFormat.mp3.name,
       expiresAt: DateTime.now().add(const Duration(hours: 1)),
     );
+  }
+
+  @override
+  Future<List<UnifiedTrack>> fetchRecentlyPlayed({int limit = 20}) async {
+    final tokens = await _vault.getTokens('spotify');
+    if (tokens == null) throw Exception('Not authenticated');
+
+    await _setAccessToken(tokens.accessToken);
+
+    final response = await _dio.get('/me/player/recently-played', queryParameters: {
+      'limit': limit,
+    });
+
+    final items = response.data['items'] as List? ?? [];
+    return items.map((item) {
+      final track = item['track'];
+      final playedAt = DateTime.tryParse(item['played_at'] ?? '') ?? DateTime.now();
+      final normalized = MetadataNormalizer.normalizeSpotifyTrack(track);
+      return normalized.copyWith(lastPlayed: playedAt);
+    }).toList();
+  }
+
+  @override
+  Future<List<UnifiedTrack>> fetchRecommendations({int limit = 20, List<String>? seedTrackIds}) async {
+    final tokens = await _vault.getTokens('spotify');
+    if (tokens == null) throw Exception('Not authenticated');
+
+    await _setAccessToken(tokens.accessToken);
+
+    if (seedTrackIds == null || seedTrackIds.isEmpty) {
+      final savedTracks = await fetchSavedTracks(limit: 5);
+      seedTrackIds = savedTracks.map((t) => t.sourceId).toList();
+    }
+
+    if (seedTrackIds.isEmpty) return [];
+
+    final seedParam = seedTrackIds.take(5).join(',');
+    final response = await _dio.get('/recommendations', queryParameters: {
+      'seed_tracks': seedParam,
+      'limit': limit,
+    });
+
+    final tracks = response.data['tracks'] as List? ?? [];
+    return tracks.map((track) => MetadataNormalizer.normalizeSpotifyTrack(track)).toList();
   }
 
   @override
