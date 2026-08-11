@@ -1,30 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/splash/splash_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/library/library_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/player/player_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../shared/theme/app_transitions.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   routes: [
+    GoRoute(
+      path: '/',
+      builder: (context, state) => const SplashScreen(),
+    ),
     ShellRoute(
       builder: (context, state, child) {
         return MainShell(child: child);
       },
       routes: [
-        GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
-        GoRoute(path: '/library', builder: (context, state) => const LibraryScreen()),
-        GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
-        GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+        GoRoute(
+          path: '/home',
+          builder: (context, state) => const HomeScreen(),
+        ),
+        GoRoute(
+          path: '/library',
+          builder: (context, state) => const LibraryScreen(),
+        ),
+        GoRoute(
+          path: '/search',
+          builder: (context, state) => const SearchScreen(),
+        ),
+        GoRoute(
+          path: '/settings',
+          builder: (context, state) => const SettingsScreen(),
+        ),
       ],
     ),
     GoRoute(
       path: '/player/:trackId',
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final trackId = state.pathParameters['trackId']!;
-        return PlayerScreen(trackId: trackId);
+        return MaterialPage(child: PlayerScreen(trackId: trackId));
       },
     ),
   ],
@@ -44,7 +62,7 @@ class _MainShellState extends State<MainShell> {
   void _onItemTapped(int index) {
     setState(() => _selectedIndex = index);
     switch (index) {
-      case 0: GoRouter.of(context).go('/'); break;
+      case 0: GoRouter.of(context).go('/home'); break;
       case 1: GoRouter.of(context).go('/library'); break;
       case 2: GoRouter.of(context).go('/search'); break;
       case 3: GoRouter.of(context).go('/settings'); break;

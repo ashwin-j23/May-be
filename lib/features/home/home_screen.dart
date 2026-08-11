@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../shared/widgets/optimized_image.dart';
+import '../../shared/widgets/skeleton_screen.dart';
 import '../../shared/providers/platform_providers.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -76,7 +79,15 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const Row(
+                  children: [
+                    Expanded(child: ShimmerSkeleton(width: 100, height: 80)),
+                    SizedBox(width: 12),
+                    Expanded(child: ShimmerSkeleton(width: 100, height: 80)),
+                    SizedBox(width: 12),
+                    Expanded(child: ShimmerSkeleton(width: 100, height: 80)),
+                  ],
+                ),
                 error: (e, _) => Text('Error: $e'),
               ),
               const SizedBox(height: 32),
@@ -119,12 +130,12 @@ class HomeScreen extends ConsumerWidget {
                       return ListTile(
                         leading: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: Image.network(
-                            playlist.coverUrl,
+                          child: OptimizedNetworkImage(
+                            imageUrl: playlist.coverUrl,
                             width: 56,
                             height: 56,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stack) => Container(
+                            errorWidget: (context, url, error) => Container(
                               width: 56,
                               height: 56,
                               color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -135,13 +146,17 @@ class HomeScreen extends ConsumerWidget {
                         title: Text(playlist.name),
                         subtitle: Text('${playlist.trackCount} tracks'),
                         onTap: () {
-                          // Navigate to playlist detail
                         },
                       );
                     },
                   );
                 },
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 5,
+                  itemBuilder: (context, index) => const SkeletonListTile(),
+                ),
                 error: (e, _) => Text('Error: $e'),
               ),
             ],

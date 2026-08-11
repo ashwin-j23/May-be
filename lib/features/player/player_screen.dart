@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:audio_service/audio_service.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/audio/audio_handler.dart';
 import '../../core/audio/audio_factory.dart';
 import '../../core/theme/adaptive_theme_provider.dart';
 import '../../core/theme/visualizer_effect.dart';
 import '../../shared/models/unified.dart';
+import '../../shared/utils/image_precache.dart';
+import '../../shared/widgets/optimized_image.dart';
 
 class PlayerScreen extends ConsumerStatefulWidget {
   final String trackId;
@@ -31,13 +35,49 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
     _initAudioHandler();
   }
 
+  Future<void> _precacheAlbumArt(String? coverUrl) async {
+    if (coverUrl == null || coverUrl.isEmpty) return;
+    await precacheNetworkImage(context, coverUrl);
+  }
+
   Future<void> _initAudioHandler() async {
     _audioHandler = await AudioFactory.getAudioHandler();
-    
-    // Listen to playback state
+
+    final currentTrack = _audioHandler?.mediaItem.value;
+    if (currentTrack != null) {
+      await _precacheAlbumArt(currentTrack.artUri?.toString());
+    }
+
     _audioHandler?.playbackState.listen((state) {
       if (mounted) setState(() {});
     });
+
+    _audioHandler?.mediaItem.listen((item) {
+      if (mounted && item != null) {
+        _precacheAlbumArt(item.artUri?.toString());
+        setState(() => _currentTrack = _convertMediaItem(item));
+      }
+    });
+  }
+
+  UnifiedTrack? _convertMediaItem(MediaItem item) {
+    return UnifiedTrack(
+      id: item.id,
+      sourceId: item.id,
+      platform: Platform.spotify,
+      title: item.title,
+      artists: [],
+      album: UnifiedAlbum(
+        id: item.id,
+        sourceId: item.id,
+        platform: Platform.spotify,
+        title: item.album ?? '',
+        coverUrl: item.artUri?.toString() ?? 'https://via.placeholder.com/300',
+        releaseDate: DateTime.now(),
+      ),
+      durationMs: item.duration?.inMilliseconds ?? 0,
+      lastPlayed: DateTime.now(),
+    );
   }
 
   @override
@@ -64,8 +104,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
     final isPlaying = playbackState?.playing ?? false;
     final position = playbackState?.updatePosition ?? Duration.zero;
     final duration = playbackState?.bufferedPosition ?? Duration.zero;
-    final progress = duration.inMilliseconds > 0 
-        ? position.inMilliseconds / duration.inMilliseconds 
+    final progress = duration.inMilliseconds > 0
+        ? position.inMilliseconds / duration.inMilliseconds
         : 0.0;
 
     return Scaffold(
@@ -110,33 +150,33 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                     children: [
                       const SizedBox(height: 20),
                       
-                      // Album Art with Visualizer
-                      GestureDetector(
-                        onTap: _toggleExpanded,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                          width: _isExpanded ? 300 : 250,
-                          height: _isExpanded ? 300 : 250,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              // Album Art
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(16),
-                                child: Image.network(
-                                  _currentTrack?.album.coverUrl ?? 'https://via.placeholder.com/300',
-                                  width: _isExpanded ? 300 : 250,
-                                  height: _isExpanded ? 300 : 250,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
-                                    width: _isExpanded ? 300 : 250,
-                                    height: _isExpanded ? 300 : 250,
-                                    color: theme.colorScheme.surfaceContainerHighest,
-                                    child: const Icon(Icons.music_note, size: 64),
-                                  ),
-                                ),
-                              ),
+                       // Album Art with Visualizer
+                       GestureDetector(
+                         onTap: _toggleExpanded,
+                         child: AnimatedContainer(
+                           duration: const Duration(milliseconds: 300),
+                           curve: Curves.easeInOut,
+                           width: _isExpanded ? 300 : 250,
+                           height: _isExpanded ? 300 : 250,
+                           child: Stack(
+                             alignment: Alignment.center,
+                             children: [
+                               // Album Art
+                               ClipRRect(
+                                 borderRadius: BorderRadius.circular(16),
+                                 child: OptimizedNetworkImage(
+                                   imageUrl: _currentTrack?.album.coverUrl ?? 'https://via.placeholder.com/300',
+                                   width: _isExpanded ? 300 : 250,
+                                   height: _isExpanded ? 300 : 250,
+                                   fit: BoxFit.cover,
+                                   errorWidget: (context, url, error) => Container(
+                                     width: _isExpanded ? 300 : 250,
+                                     height: _isExpanded ? 300 : 250,
+                                     color: theme.colorScheme.surfaceContainerHighest,
+                                     child: const Icon(Icons.music_note, size: 64),
+                                   ),
+                                 ),
+                               ),
                               
                               // Visualizer overlay when playing
                               if (isPlaying && _isExpanded)
