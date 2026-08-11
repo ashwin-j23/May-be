@@ -65,6 +65,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
   @override
   void dispose() {
     _animationController.dispose();
+    _audioHandler = null;
     super.dispose();
   }
 
