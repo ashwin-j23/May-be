@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: maybe
+      POSTGRES_PASSWORD: maybe_password
+      POSTGRES_DB: maybe
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maybe -d maybe"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://maybe:maybe_password@postgres:5432/maybe?schema=public"
+      JWT_SECRET: "change-me-in-production-use-a-long-random-string"
+      NODE_ENV: production
+      LOG_LEVEL: info
+      PORT: 3000
+      HOST: 0.0.0.0
+      PATREON_CLIENT_ID: ""
+      PATREON_CLIENT_SECRET: ""
+      PATREON_WEBHOOK_SECRET: ""
+      GITHUB_WEBHOOK_SECRET: ""
+      OPENCOLLECTIVE_WEBHOOK_SECRET: ""
+      POSTHOG_API_KEY: ""
+      POSTHOG_HOST: "https://app.posthog.com"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - /app/dist
+
+volumes:
+  postgres_data:
