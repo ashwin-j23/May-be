@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-echo "=== Building SoundBridge for Deployment ==="
+echo "=== Building May~be for Deployment ==="
 
 # Ensure Flutter is available
 FLUTTER="/home/aj/Ashwin200423/flutter/bin/flutter"
@@ -20,4 +20,4 @@ echo "Building for Linux..."
 $FLUTTER build linux --release
 
 echo "=== Build Complete ==="
-echo "Binary location: build/linux/x64/release/bundle/soundbridge"
+echo "Binary location: build/linux/x64/release/bundle/maybe"

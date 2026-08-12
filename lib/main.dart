@@ -14,13 +14,13 @@ void main() async {
 
   runApp(
     const ProviderScope(
-      child: SoundBridgeApp(),
+      child: MayBeApp(),
     ),
   );
 }
 
-class SoundBridgeApp extends ConsumerWidget {
-  const SoundBridgeApp({super.key});
+class MayBeApp extends ConsumerWidget {
+  const MayBeApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +28,7 @@ class SoundBridgeApp extends ConsumerWidget {
     final theme = ref.watch(adaptiveThemeProvider).currentTheme;
 
     return MaterialApp.router(
-      title: 'SoundBridge',
+      title: 'May~be',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
