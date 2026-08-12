@@ -48,12 +48,20 @@ class LibraryScreen extends ConsumerWidget {
   }
 }
 
-class _PlaylistsTab extends ConsumerWidget with AutomaticKeepAliveClientMixin {
+class _PlaylistsTab extends ConsumerStatefulWidget {
+  const _PlaylistsTab();
+
+  @override
+  ConsumerState<_PlaylistsTab> createState() => _PlaylistsTabState();
+}
+
+class _PlaylistsTabState extends ConsumerState<_PlaylistsTab> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    super.build(context);
     final playlistsAsync = ref.watch(playlistsProvider(0));
     
     return playlistsAsync.when(
@@ -100,12 +108,20 @@ class _PlaylistsTab extends ConsumerWidget with AutomaticKeepAliveClientMixin {
   }
 }
 
-class _TracksTab extends ConsumerWidget with AutomaticKeepAliveClientMixin {
+class _TracksTab extends ConsumerStatefulWidget {
+  const _TracksTab();
+
+  @override
+  ConsumerState<_TracksTab> createState() => _TracksTabState();
+}
+
+class _TracksTabState extends ConsumerState<_TracksTab> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    super.build(context);
     final tracksAsync = ref.watch(savedTracksProvider(0));
     
     return tracksAsync.when(
@@ -152,12 +168,20 @@ class _TracksTab extends ConsumerWidget with AutomaticKeepAliveClientMixin {
   }
 }
 
-class _AlbumsTab extends ConsumerWidget with AutomaticKeepAliveClientMixin {
+class _AlbumsTab extends ConsumerStatefulWidget {
+  const _AlbumsTab();
+
+  @override
+  ConsumerState<_AlbumsTab> createState() => _AlbumsTabState();
+}
+
+class _AlbumsTabState extends ConsumerState<_AlbumsTab> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    super.build(context);
     final albumsAsync = ref.watch(savedAlbumsProvider(0));
     
     return albumsAsync.when(
@@ -220,12 +244,20 @@ class _AlbumsTab extends ConsumerWidget with AutomaticKeepAliveClientMixin {
   }
 }
 
-class _ArtistsTab extends ConsumerWidget with AutomaticKeepAliveClientMixin {
+class _ArtistsTab extends ConsumerStatefulWidget {
+  const _ArtistsTab();
+
+  @override
+  ConsumerState<_ArtistsTab> createState() => _ArtistsTabState();
+}
+
+class _ArtistsTabState extends ConsumerState<_ArtistsTab> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    super.build(context);
     final artistsAsync = ref.watch(followedArtistsProvider(0));
     
     return artistsAsync.when(

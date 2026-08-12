@@ -13,38 +13,45 @@ class AnalyticsApi {
   AnalyticsApi(BackendApiClient client) : _client = client;
 
   Future<AppResult<bool>> trackEvent(AnalyticsEventPayload event) async {
-    final result = await _client.post<Map<String, dynamic>>(
-      _trackPath,
-      data: event.toJson(),
-    );
+    try {
+      final data = await _client.post<Map<String, dynamic>>(
+        _trackPath,
+        data: event.toJson(),
+      );
 
-    return result.map((data) {
       NetworkLogger.d('Analytics event tracked: ${event.eventName}');
-      return data['success'] == true;
-    });
+      return Success(data['success'] == true);
+    } catch (e, stackTrace) {
+      NetworkLogger.e('Analytics trackEvent failed', error: e, stackTrace: stackTrace);
+      return Failure(AppError.network);
+    }
   }
 
   Future<AppResult<int>> trackBatchEvents(List<BatchEventPayload> events) async {
-    final result = await _client.post<Map<String, dynamic>>(
-      _batchPath,
-      data: {'events': events.map((e) => e.toJson()).toList()},
-    );
+    try {
+      final data = await _client.post<Map<String, dynamic>>(
+        _batchPath,
+        data: {'events': events.map((e) => e.toJson()).toList()},
+      );
 
-    return result.map((data) {
       final count = data['count'] as int?;
       NetworkLogger.d('Analytics batch tracked: ${events.length} events');
-      return count ?? events.length;
-    });
+      return Success(count ?? events.length);
+    } catch (e, stackTrace) {
+      NetworkLogger.e('Analytics trackBatchEvents failed', error: e, stackTrace: stackTrace);
+      return Failure(AppError.network);
+    }
   }
 
   Future<AppResult<AnalyticsSummary>> getAnalyticsSummary() async {
-    final result = await _client.get<Map<String, dynamic>>(
-      _summaryPath,
-    );
+    try {
+      final data = await _client.get<Map<String, dynamic>>(_summaryPath);
 
-    return result.map((data) {
       NetworkLogger.d('Analytics summary fetched');
-      return AnalyticsSummary.fromJson(data);
-    });
+      return Success(AnalyticsSummary.fromJson(data));
+    } catch (e, stackTrace) {
+      NetworkLogger.e('Analytics getAnalyticsSummary failed', error: e, stackTrace: stackTrace);
+      return Failure(AppError.network);
+    }
   }
 }

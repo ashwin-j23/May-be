@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:audio_service/audio_service.dart';
 import 'audio_handler.dart';
 import 'web_audio_engine.dart';
 import 'audio_service_init.dart';
@@ -18,7 +17,6 @@ class AudioFactory {
     }
 
     _handler = SoundBridgeAudioHandler();
-    await _handler!.initialize();
     return _handler!;
   }
 

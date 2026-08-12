@@ -5,7 +5,7 @@ part 'offline_schema.g.dart';
 
 @collection
 class DownloadedTrack {
-  Id id;
+  Id id = Isar.autoIncrement;
 
   @Index()
   late String trackId;
@@ -26,6 +26,7 @@ class DownloadedTrack {
 
   late int durationMs;
 
+  @enumerated
   late AudioQuality quality;
 
   late DateTime downloadedAt;
@@ -37,7 +38,7 @@ class DownloadedTrack {
 
 @collection
 class OfflinePlaylist {
-  Id id;
+  Id id = Isar.autoIncrement;
 
   @Index()
   late String playlistId;
@@ -51,11 +52,12 @@ class OfflinePlaylist {
 
 @collection
 class QueuedChange {
-  Id id;
+  Id id = Isar.autoIncrement;
 
   @Index()
   late String changeId;
 
+  @enumerated
   late ChangeType type;
 
   late String entityType;
@@ -68,6 +70,7 @@ class QueuedChange {
 
   late int retryCount;
 
+  @enumerated
   ChangeStatus status = ChangeStatus.pending;
 }
 
@@ -76,7 +79,7 @@ enum ChangeStatus { pending, syncing, completed, failed }
 
 @collection
 class EQPreset {
-  Id id;
+  Id id = Isar.autoIncrement;
 
   @Index()
   late String genre;
@@ -88,6 +91,8 @@ class EQPreset {
 
 @collection
 class AppSettings {
+  Id id = Isar.autoIncrement;
+
   @Index(unique: true)
   late String key;
 

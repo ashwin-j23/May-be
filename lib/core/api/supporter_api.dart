@@ -13,45 +13,50 @@ class SupporterApi {
   SupporterApi(BackendApiClient client) : _client = client;
 
   Future<AppResult<SupporterStatus>> getSupporterStatus() async {
-    final result = await _client.get<Map<String, dynamic>>(
-      _statusPath,
-    );
+    try {
+      final data = await _client.get<Map<String, dynamic>>(_statusPath);
 
-    return result.map((data) {
       NetworkLogger.d('Supporter status fetched: ${data['tier']}');
-      return SupporterStatus.fromJson(data);
-    });
+      return Success(SupporterStatus.fromJson(data));
+    } catch (e, stackTrace) {
+      NetworkLogger.e('getSupporterStatus failed', error: e, stackTrace: stackTrace);
+      return Failure(AppError.network);
+    }
   }
 
   Future<AppResult<List<SupporterTier>>> getSupporterTiers() async {
-    final result = await _client.get<Map<String, dynamic>>(
-      _tiersPath,
-    );
+    try {
+      final data = await _client.get<Map<String, dynamic>>(_tiersPath);
 
-    return result.map((data) {
       final tiersJson = data['tiers'] as List<dynamic>;
       NetworkLogger.d('Supporter tiers fetched: ${tiersJson.length} tiers');
-      return tiersJson
+      return Success(tiersJson
           .map((e) => SupporterTier.fromJson(e as Map<String, dynamic>))
-          .toList();
-    });
+          .toList());
+    } catch (e, stackTrace) {
+      NetworkLogger.e('getSupporterTiers failed', error: e, stackTrace: stackTrace);
+      return Failure(AppError.network);
+    }
   }
 
   Future<AppResult<CheckoutSession>> createCheckoutSession({
     required String tier,
     String provider = 'stripe',
   }) async {
-    final result = await _client.post<Map<String, dynamic>>(
-      _checkoutPath,
-      data: {
-        'tier': tier,
-        'provider': provider,
-      },
-    );
+    try {
+      final data = await _client.post<Map<String, dynamic>>(
+        _checkoutPath,
+        data: {
+          'tier': tier,
+          'provider': provider,
+        },
+      );
 
-    return result.map((data) {
       NetworkLogger.d('Checkout session created for tier: $tier');
-      return CheckoutSession.fromJson(data);
-    });
+      return Success(CheckoutSession.fromJson(data));
+    } catch (e, stackTrace) {
+      NetworkLogger.e('createCheckoutSession failed', error: e, stackTrace: stackTrace);
+      return Failure(AppError.network);
+    }
   }
 }

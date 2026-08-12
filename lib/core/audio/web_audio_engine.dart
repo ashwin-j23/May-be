@@ -1,20 +1,17 @@
-import 'dart:html' as html;
 import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:web/web.dart' as web;
 import '../../shared/utils/logger.dart';
 
 class WebAudioEngine {
-  html.AudioContext? _audioContext;
-  html.AudioBufferSourceNode? _source;
-  html.GainNode? _gainNode;
-  html.AnalyserNode? _analyser;
-  final List<html.BiquadFilterNode> _equalizer = [];
-  html.MediaElementAudioSourceNode? _mediaSource;
-  html.MediaElementAudioDestinationNode? _mediaDestination;
-  final List<html.MediaStreamAudioDestinationNode> _streamDestinations =
-      [];
+  web.AudioContext? _audioContext;
+  web.AudioBufferSourceNode? _source;
+  web.GainNode? _gainNode;
+  web.AnalyserNode? _analyser;
+  final List<web.BiquadFilterNode> _equalizer = [];
+  web.MediaElementAudioSourceNode? _mediaSource;
 
   WebAudioEngine() {
     _initAudioContext();
@@ -22,7 +19,7 @@ class WebAudioEngine {
 
   Future<void> _initAudioContext() async {
     try {
-      _audioContext = html.AudioContext();
+      _audioContext = web.AudioContext();
       _gainNode = _audioContext!.createGain();
       _analyser = _audioContext!.createAnalyser();
       _analyser!.fftSize = 256;
@@ -34,7 +31,7 @@ class WebAudioEngine {
         _equalizer.add(filter);
       }
 
-      html.AudioNode? lastNode = _gainNode;
+      web.AudioNode? lastNode = _gainNode;
       for (final filter in _equalizer.reversed) {
         filter.connect(lastNode!);
         lastNode = filter;
@@ -55,12 +52,12 @@ class WebAudioEngine {
     try {
       stop();
 
-      final audio = html.AudioElement(url);
-      audio.crossOrigin = 'anonymous';
-      audio.preload = 'auto';
+      final audio = web.HTMLAudioElement()
+        ..src = url
+        ..crossOrigin = 'anonymous'
+        ..preload = 'auto';
 
-      _mediaSource =
-          _audioContext!.createMediaElementSource(audio);
+      _mediaSource = _audioContext!.createMediaElementSource(audio);
 
       _mediaSource!.connect(_equalizer.first);
       audio.play();
@@ -79,15 +76,15 @@ class WebAudioEngine {
     try {
       stop();
 
-      final blob = html.Blob([bytes]);
-      final url = html.Url.createObjectUrlFromBlob(blob);
+      final blob = web.Blob([bytes].toJS);
+      final url = web.URL.createObjectURL(blob);
 
-      final audio = html.AudioElement(url);
-      audio.crossOrigin = 'anonymous';
-      audio.preload = 'auto';
+      final audio = web.HTMLAudioElement()
+        ..src = url
+        ..crossOrigin = 'anonymous'
+        ..preload = 'auto';
 
-      _mediaSource =
-          _audioContext!.createMediaElementSource(audio);
+      _mediaSource = _audioContext!.createMediaElementSource(audio);
 
       _mediaSource!.connect(_equalizer.first);
       audio.play();
@@ -146,7 +143,7 @@ class WebAudioEngine {
   Future<void> dispose() async {
     stop();
     _equalizer.clear();
-    await _audioContext?.close();
+    _audioContext?.close();
     _audioContext = null;
     AudioLogger.i('Web audio engine disposed');
   }

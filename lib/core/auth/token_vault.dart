@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../shared/models/unified.dart';
 import 'biometric_auth.dart';
 
@@ -7,7 +8,12 @@ class TokenVault {
   static const _lockKey = 'sb_vault_locked';
   final FlutterSecureStorage _storage;
 
-  TokenVault(FlutterSecureStorage storage) : _storage = storage;
+  TokenVault(this._storage);
+
+  // Provider
+  static final tokenVaultProvider = Provider<TokenVault>((ref) {
+    return TokenVault(const FlutterSecureStorage());
+  });
 
   Future<void> saveTokens(String platform, TokenSet tokens) async {
     final locked = await _isLocked();

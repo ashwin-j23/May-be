@@ -184,7 +184,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(16),
                                     child: VisualizerEffect(
-                                      animationSpeed: ref.read(adaptiveThemeProvider)._animationSpeed,
+                                      animationSpeed: ref.read(adaptiveThemeProvider).animationSpeed,
                                     ),
                                   ),
                                 ),
@@ -198,7 +198,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                       // Track Info
                       Text(
                         _currentTrack?.title ?? 'Unknown Track',
-                        style: theme.textTheme.headlineMedium?.copyWith(
+                        style: theme.currentTheme.textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                         textAlign: TextAlign.center,
@@ -208,7 +208,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                       const SizedBox(height: 8),
                       Text(
                         _currentTrack?.artistNames ?? 'Unknown Artist',
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: theme.currentTheme.textTheme.titleMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                         textAlign: TextAlign.center,
@@ -216,7 +216,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                       const SizedBox(height: 4),
                       Text(
                         _currentTrack?.album.title ?? 'Unknown Album',
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                        style: theme.currentTheme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                         textAlign: TextAlign.center,
@@ -251,11 +251,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                               children: [
                                 Text(
                                   _formatDuration(position),
-                                  style: theme.textTheme.bodySmall,
+                                  style: theme.currentTheme.textTheme.bodySmall,
                                 ),
                                 Text(
                                   _formatDuration(duration),
-                                  style: theme.textTheme.bodySmall,
+                                  style: theme.currentTheme.textTheme.bodySmall,
                                 ),
                               ],
                             ),

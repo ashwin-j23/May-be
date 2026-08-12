@@ -66,7 +66,7 @@ class MetadataNormalizer {
         releaseDate: DateTime.tryParse(videoDetails['uploadDate']) ?? DateTime.now(),
         tracks: [],
       ),
-      durationMs: int.tryParse(videoDetails['lengthSeconds'] ?? '0') * 1000,
+      durationMs: (int.tryParse(videoDetails['lengthSeconds'] ?? '0') ?? 0) * 1000,
       genres: [],
       mood: [],
       colorPalette: null,

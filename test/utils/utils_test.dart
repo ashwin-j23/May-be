@@ -76,7 +76,7 @@ void main() {
     });
 
     test('removeSpecialCharacters removes non-alphanumeric', () {
-      expect(StringUtils.removeSpecialCharacters('hello!@#$%'), 'hello');
+      expect(StringUtils.removeSpecialCharacters('hello!@#\$%'), 'hello');
       expect(StringUtils.removeSpecialCharacters('hello world'), 'hello world');
     });
 

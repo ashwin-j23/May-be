@@ -31,10 +31,22 @@ class BackendFallbackAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedTrack>> searchTracks(String query, {int limit = 20, int offset = 0}) async {
+  Future<List<UnifiedTrack>> search(String query, {int limit = 20, int offset = 0}) async {
     final data = await _backend.searchTracks(query, limit: limit);
     final items = data['data'] as List? ?? [];
     return items.map((item) => _normalizeTrack(item)).toList();
+  }
+
+  @override
+  Future<List<String>> searchSuggestions(String query, {int limit = 5}) async {
+    final data = await _backend.searchTracks(query, limit: limit);
+    final items = data['data'] as List? ?? [];
+    return items.map((item) => item['title']?.toString() ?? '').where((s) => s.isNotEmpty).toList();
+  }
+
+  @override
+  Future<List<UnifiedTrack>> searchTracks(String query, {int limit = 20, int offset = 0}) async {
+    return search(query, limit: limit, offset: offset);
   }
 
   @override
