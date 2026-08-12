@@ -14,22 +14,28 @@ class PrefetchBuffer {
 
   final Map<String, Uint8List> _bufferCache = {};
   final Map<String, DateTime> _cacheTimestamps = {};
-  final AudioPlayer _player;
+  AudioPlayer? _player;
   final Dio _dio;
   final Duration _cacheMaxAge = const Duration(minutes: 5);
 
   StreamSubscription<PlaybackEvent>? _prefetchSubscription;
 
-  PrefetchBuffer(this._player, [Dio? dio])
+  PrefetchBuffer([Dio? dio])
       : _dio = dio ?? Dio(BaseOptions(
           connectTimeout: const Duration(seconds: 5),
           receiveTimeout: const Duration(seconds: 10),
         )) {
+    // Player will be attached later
+  }
+
+  void attach(AudioPlayer player) {
+    _player = player;
     _setupPrefetch();
   }
 
   void _setupPrefetch() {
-    _prefetchSubscription = _player.playbackEventStream.listen(
+    if (_player == null) return;
+    _prefetchSubscription = _player!.playbackEventStream.listen(
       (event) {
         _maybePrefetchNext(event);
       },
@@ -41,23 +47,25 @@ class PrefetchBuffer {
   }
 
   void _maybePrefetchNext(PlaybackEvent event) {
+    if (_player == null) return;
     final currentIndex = event.currentIndex;
-    final queue = _player.audioSource
-            is ConcatenatingAudioSource
-        ? (_player.audioSource as ConcatenatingAudioSource).children
-        : null;
+    final queue = _player!.audioSource;
+    final children = switch (queue) {
+      ConcatenatingAudioSource() => queue.children,
+      _ => <AudioSource>[],
+    };
 
-    if (queue == null || currentIndex < 0) return;
+    if (children.isEmpty || currentIndex == null || currentIndex < 0) return;
 
     final duration = event.duration;
-    final position = event.currentPosition;
+    final position = event.updatePosition;
 
     if (duration == null || position == null) return;
 
     final progress = position.inMilliseconds / duration.inMilliseconds;
 
     if (progress >= _prefetchThreshold) {
-      _prefetchNextTracks(queue, currentIndex);
+      _prefetchNextTracks(children, currentIndex);
     }
   }
 
@@ -99,13 +107,10 @@ class PrefetchBuffer {
         options: Options(responseType: ResponseType.stream),
       );
 
-      final data = Uint8List(_bufferSizeBytes);
       final bytesReceived = <int>[];
-      int totalBytes = 0;
 
       await response.data.stream.forEach((chunk) {
         bytesReceived.addAll(chunk);
-        totalBytes += chunk.length;
       });
 
       if (bytesReceived.isNotEmpty) {
@@ -117,12 +122,11 @@ class PrefetchBuffer {
         AudioLogger.d(
             'Prefetched ${buffer.length} bytes for $url');
       }
-    } on DioException catch (e, stackTrace) {
-      AudioLogger.w('Prefetch failed for $url',
-          error: e, stackTrace: stackTrace);
-    } catch (e, stackTrace) {
+    } on DioException catch (e) {
+      AudioLogger.w('Prefetch failed for $url', error: e);
+    } catch (e) {
       AudioLogger.e('Prefetch error for $url',
-          error: e, stackTrace: stackTrace);
+          error: e);
     }
   }
 
@@ -141,12 +145,12 @@ class PrefetchBuffer {
 
       AudioLogger.d(
           'Preloaded ${bytes.length} bytes for $nextTrackUrl');
-    } on DioException catch (e, stackTrace) {
+    } on DioException catch (e) {
       AudioLogger.w('Preload failed for $nextTrackUrl',
-          error: e, stackTrace: stackTrace);
-    } catch (e, stackTrace) {
+          error: e);
+    } catch (e) {
       AudioLogger.e('Preload error for $nextTrackUrl',
-          error: e, stackTrace: stackTrace);
+          error: e);
     }
   }
 

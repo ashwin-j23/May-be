@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../models/platform.dart';
-import '../../constants/app_dimensions.dart';
-import '../../constants/app_colors.dart';
+import '../models/platform.dart';
+import '../constants/app_dimensions.dart';
+import '../constants/app_colors.dart';
 
 class PlatformIcon extends StatelessWidget {
   final Platform platform;

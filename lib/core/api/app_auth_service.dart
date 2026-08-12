@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:soundbridge/shared/utils/logger.dart';
 import 'package:soundbridge/shared/utils/result.dart';
 import 'backend_api_client.dart';
 import 'app_auth_token_provider.dart';
@@ -18,17 +19,20 @@ class AppAuthService {
   AppAuthService(this._client, this._tokenProvider);
 
   Future<AppResult<ChallengeResponse>> startRegistration(String username) async {
-    final result = await _client.post<Map<String, dynamic>>(
-      _registerStartPath,
-      data: {'username': username},
-    );
+    try {
+      final data = await _client.post<Map<String, dynamic>>(
+        _registerStartPath,
+        data: {'username': username},
+      );
 
-    return result.map((data) {
-      return ChallengeResponse(
+      return Success(ChallengeResponse(
         challenge: data['challenge'] as String,
         userId: data['userId'] as String?,
-      );
-    });
+      ));
+    } catch (e, stackTrace) {
+      NetworkLogger.e('startRegistration failed', error: e, stackTrace: stackTrace);
+      return Failure(AppError.network);
+    }
   }
 
   Future<AppResult<AppToken>> completeRegistration({
@@ -36,34 +40,40 @@ class AppAuthService {
     required Map<String, dynamic> credential,
     required String challenge,
   }) async {
-    final result = await _client.post<Map<String, dynamic>>(
-      _registerCompletePath,
-      data: {
-        'username': username,
-        'credential': credential,
-        'challenge': challenge,
-      },
-    );
+    try {
+      final data = await _client.post<Map<String, dynamic>>(
+        _registerCompletePath,
+        data: {
+          'username': username,
+          'credential': credential,
+          'challenge': challenge,
+        },
+      );
 
-    return result.map((data) {
       final token = AppToken.fromJson(data);
       unawaited(_tokenProvider.saveAppToken(token.token));
-      return token;
-    });
+      return Success(token);
+    } catch (e, stackTrace) {
+      NetworkLogger.e('completeRegistration failed', error: e, stackTrace: stackTrace);
+      return Failure(AppError.network);
+    }
   }
 
   Future<AppResult<ChallengeResponse>> startLogin(String username) async {
-    final result = await _client.post<Map<String, dynamic>>(
-      _loginStartPath,
-      data: {'username': username},
-    );
+    try {
+      final data = await _client.post<Map<String, dynamic>>(
+        _loginStartPath,
+        data: {'username': username},
+      );
 
-    return result.map((data) {
-      return ChallengeResponse(
+      return Success(ChallengeResponse(
         challenge: data['challenge'] as String,
         userId: null,
-      );
-    });
+      ));
+    } catch (e, stackTrace) {
+      NetworkLogger.e('startLogin failed', error: e, stackTrace: stackTrace);
+      return Failure(AppError.network);
+    }
   }
 
   Future<AppResult<AppToken>> completeLogin({
@@ -71,30 +81,34 @@ class AppAuthService {
     required Map<String, dynamic> credential,
     required String challenge,
   }) async {
-    final result = await _client.post<Map<String, dynamic>>(
-      _loginCompletePath,
-      data: {
-        'username': username,
-        'credential': credential,
-        'challenge': challenge,
-      },
-    );
+    try {
+      final data = await _client.post<Map<String, dynamic>>(
+        _loginCompletePath,
+        data: {
+          'username': username,
+          'credential': credential,
+          'challenge': challenge,
+        },
+      );
 
-    return result.map((data) {
       final token = AppToken.fromJson(data);
       unawaited(_tokenProvider.saveAppToken(token.token));
-      return token;
-    });
+      return Success(token);
+    } catch (e, stackTrace) {
+      NetworkLogger.e('completeLogin failed', error: e, stackTrace: stackTrace);
+      return Failure(AppError.network);
+    }
   }
 
   Future<AppResult<User>> verifyToken() async {
-    final result = await _client.post<Map<String, dynamic>>(
-      _verifyPath,
-    );
+    try {
+      final data = await _client.post<Map<String, dynamic>>(_verifyPath);
 
-    return result.map((data) {
-      return User.fromJson(data['user'] as Map<String, dynamic>);
-    });
+      return Success(User.fromJson(data['user'] as Map<String, dynamic>));
+    } catch (e, stackTrace) {
+      NetworkLogger.e('verifyToken failed', error: e, stackTrace: stackTrace);
+      return Failure(AppError.authExpired);
+    }
   }
 
   Future<void> logout() async {

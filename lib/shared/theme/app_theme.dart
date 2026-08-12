@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_transitions.dart';
 
 class AppTheme {
   static ThemeData get lightTheme {
@@ -9,7 +10,7 @@ class AppTheme {
         brightness: Brightness.light,
       ),
       scaffoldBackgroundColor: const Color(0xFFFAFAFA),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -19,10 +20,10 @@ class AppTheme {
           ),
         ),
       ),
-      pageTransitionsTheme: const PageTransitionsTheme(
+      pageTransitionsTheme: PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: SlidePageTransition(),
-          TargetPlatform.iOS: SlidePageTransition(),
+          TargetPlatform.android: const SlidePageTransition(),
+          TargetPlatform.iOS: const SlidePageTransition(),
         },
       ),
       appBarTheme: AppBarTheme(
@@ -54,20 +55,20 @@ class AppTheme {
         brightness: Brightness.dark,
       ),
       scaffoldBackgroundColor: const Color(0xFF121212),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: Colors.white.withOpacity(0.05),
+            color: Colors.white,
             width: 1,
           ),
         ),
       ),
-      pageTransitionsTheme: const PageTransitionsTheme(
+      pageTransitionsTheme: PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: SlidePageTransition(),
-          TargetPlatform.iOS: SlidePageTransition(),
+          TargetPlatform.android: const SlidePageTransition(),
+          TargetPlatform.iOS: const SlidePageTransition(),
         },
       ),
       appBarTheme: AppBarTheme(

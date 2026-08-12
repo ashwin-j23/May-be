@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: soundbridge
+    env: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true

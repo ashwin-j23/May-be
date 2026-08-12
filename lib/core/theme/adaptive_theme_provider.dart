@@ -17,6 +17,8 @@ class AdaptiveThemeNotifier extends ChangeNotifier {
   ThemeData get currentTheme => _currentTheme;
   Color get primaryColor => _primaryColor;
   Color get secondaryColor => _secondaryColor;
+  ColorScheme get colorScheme => _currentTheme.colorScheme;
+  Color get scaffoldBackgroundColor => _currentTheme.scaffoldBackgroundColor;
   double get animationSpeed => _animationSpeed;
 
   Future<void> applyTrackTheme(UnifiedTrack track) async {
@@ -39,7 +41,7 @@ class AdaptiveThemeNotifier extends ChangeNotifier {
           brightness: brightness,
         ),
         scaffoldBackgroundColor: palette.background,
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           color: palette.surface,
           elevation: 4,
         ),
@@ -62,14 +64,14 @@ class AdaptiveThemeNotifier extends ChangeNotifier {
     _primaryColor = Colors.blue;
     _secondaryColor = Colors.purple;
     _animationSpeed = 1.0;
-    
+
     _currentTheme = ThemeData(
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.blue,
         brightness: Brightness.light,
       ),
     );
-    
+
     notifyListeners();
   }
 }
@@ -81,6 +83,7 @@ class _FadeTransitionBuilder extends PageTransitionsBuilder {
   @override
   Widget buildTransitions<T>(
     PageRoute<T> route,
+    BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,

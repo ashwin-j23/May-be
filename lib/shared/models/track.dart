@@ -4,6 +4,7 @@ import 'color_palette.dart';
 import 'artist.dart';
 import 'album.dart';
 import 'mood.dart';
+import 'audio_features.dart';
 
 class UnifiedTrack {
   final String id;
@@ -81,4 +82,5 @@ class UnifiedTrack {
   }
 
   String get artistNames => artists.map((a) => a.name).join(', ');
+  AudioFeatures? get audioFeatures => null;
 }

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../models/track.dart';
-import '../../constants/app_dimensions.dart';
-import '../../constants/app_colors.dart';
-import '../../utils/date_formatter.dart';
+import '../models/track.dart';
+import '../constants/app_dimensions.dart';
+import 'album_art.dart';
+import 'platform_icon.dart';
+import '../utils/date_formatter.dart';
 
 class SongTile extends StatelessWidget {
   final UnifiedTrack track;

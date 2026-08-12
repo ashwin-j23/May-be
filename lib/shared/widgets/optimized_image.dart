@@ -8,7 +8,7 @@ class OptimizedNetworkImage extends StatelessWidget {
   final BoxFit fit;
   final BorderRadius? borderRadius;
   final Widget? placeholder;
-  final Widget? errorWidget;
+  final Widget Function(BuildContext, String, dynamic)? errorWidget;
   final Duration fadeInDuration;
 
   const OptimizedNetworkImage({
@@ -38,8 +38,9 @@ class OptimizedNetworkImage extends StatelessWidget {
       maxHeightDiskCache: 800,
       placeholder: (context, url) => placeholder ??
           _defaultPlaceholder(context),
-      errorWidget: (context, url, error) => errorWidget ??
-          _defaultErrorWidget(context),
+      errorWidget: (context, url, error) => errorWidget != null
+          ? errorWidget!(context, url, error)
+          : _defaultErrorWidget(context),
     );
 
     if (borderRadius != null) {

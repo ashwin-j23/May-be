@@ -4,9 +4,11 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../shared/constants/app_config.dart';
-import '../models/unified.dart';
+import '../../shared/models/token_set.dart' as models;
+import '../../shared/models/unified.dart';
 import 'token_vault.dart';
 
 class SpotifyAuthResult {
@@ -62,10 +64,7 @@ class SpotifyAuthService {
           authorizationEndpoint: _authorizationEndpoint,
           tokenEndpoint: _tokenEndpoint,
         ),
-        scopes: _scopes,
-        codeVerifier: codeVerifier,
-        codeChallenge: codeChallenge,
-        codeChallengeMethod: 'S256',
+        scopes: _scopes
       );
 
       final result = await _appAuth.authorizeAndExchangeCode(request);
@@ -76,7 +75,7 @@ class SpotifyAuthService {
 
       final expiresAt = _computeExpiry(result.accessTokenExpirationDateTime);
 
-      final tokenSet = TokenSet(
+      final tokenSet = models.TokenSet(
         accessToken: result.accessToken!,
         refreshToken: result.refreshToken,
         expiresAt: expiresAt,
@@ -138,7 +137,7 @@ class SpotifyAuthService {
 
       final expiresAt = _computeExpiry(result!.accessTokenExpirationDateTime);
 
-      final tokenSet = TokenSet(
+      final tokenSet = models.TokenSet(
         accessToken: result.accessToken!,
         refreshToken: result.refreshToken ?? refreshToken,
         expiresAt: expiresAt,
@@ -170,11 +169,11 @@ class SpotifyAuthService {
 
   Future<String> _generateCodeChallenge(String verifier) async {
     final bytes = utf8.encode(verifier);
-    final digest = await sha256.convert(bytes).digest();
-    return base64Url.encode(digest).replaceAll('=', '');
+    final digest = await sha256.convert(bytes);
+    return base64Url.encode(digest.bytes).replaceAll('=', '');
   }
 
-  void _logAuthSuccess(TokenSet tokens) {
+  void _logAuthSuccess(models.TokenSet tokens) {
     final mask = (s) => s.length > 8 ? '${s.substring(0, 8)}...' : s;
     debugPrint('Spotify auth success: access=${mask(tokens.accessToken)}, refresh=${mask(tokens.refreshToken ?? '')}');
   }

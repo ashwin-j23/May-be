@@ -33,7 +33,7 @@ class QualitySelector {
     AudioQuality preferredQuality = AudioQuality.lossless,
   }) async {
     try {
-      final adapter = await _adapterFactory.getAdapter(track.platform);
+      final adapter = PlatformAdapterFactory.getAdapter(track.platform);
       if (adapter == null) {
         AudioLogger.w('No adapter found for ${track.platform}');
         return _fallbackStreamConfig(track);

@@ -28,9 +28,9 @@ class PlaybackQualityScreen extends ConsumerWidget {
   const PlaybackQualityScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final settings = context.watch(playbackQualityProvider);
+    final settings = ref.watch(playbackQualityProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Playback Quality')),
@@ -52,7 +52,7 @@ class PlaybackQualityScreen extends ConsumerWidget {
                       DropdownMenuItem(value: 'medium', child: Text('Medium (128kbps)')),
                     ],
                     onChanged: (v) {
-                      if (v != null) context.read(playbackQualityProvider.notifier).update('streamingQuality', v);
+                      if (v != null) ref.read(playbackQualityProvider.notifier).update('streamingQuality', v);
                     },
                   ),
                 ),
@@ -68,7 +68,7 @@ class PlaybackQualityScreen extends ConsumerWidget {
                       DropdownMenuItem(value: 'high', child: Text('High (256kbps)')),
                     ],
                     onChanged: (v) {
-                      if (v != null) context.read(playbackQualityProvider.notifier).update('downloadQuality', v);
+                      if (v != null) ref.read(playbackQualityProvider.notifier).update('downloadQuality', v);
                     },
                   ),
                 ),
@@ -86,7 +86,7 @@ class PlaybackQualityScreen extends ConsumerWidget {
                   subtitle: const Text('Seamless transitions between tracks in an album'),
                   secondary: const Icon(Icons.album_outlined),
                   value: settings['gaplessPlayback'] as bool,
-                  onChanged: (v) => context.read(playbackQualityProvider.notifier).update('gaplessPlayback', v),
+                  onChanged: (v) => ref.read(playbackQualityProvider.notifier).update('gaplessPlayback', v),
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
@@ -94,7 +94,7 @@ class PlaybackQualityScreen extends ConsumerWidget {
                   subtitle: Text('${settings['crossfadeDuration']} second crossfade between tracks'),
                   secondary: const Icon(Icons.gradient),
                   value: settings['crossfade'] as bool,
-                  onChanged: (v) => context.read(playbackQualityProvider.notifier).update('crossfade', v),
+                  onChanged: (v) => ref.read(playbackQualityProvider.notifier).update('crossfade', v),
                 ),
                 if (settings['crossfade'] as bool)
                   Padding(
@@ -110,7 +110,7 @@ class PlaybackQualityScreen extends ConsumerWidget {
                             max: 12,
                             divisions: 11,
                             label: '${settings['crossfadeDuration']}s',
-                            onChanged: (v) => context.read(playbackQualityProvider.notifier).update('crossfadeDuration', v.round()),
+                            onChanged: (v) => ref.read(playbackQualityProvider.notifier).update('crossfadeDuration', v.round()),
                           ),
                         ),
                       ],
@@ -130,7 +130,7 @@ class PlaybackQualityScreen extends ConsumerWidget {
                   subtitle: const Text('Normalize volume across all tracks'),
                   secondary: const Icon(Icons.volume_up_outlined),
                   value: settings['audioNormalization'] as bool,
-                  onChanged: (v) => context.read(playbackQualityProvider.notifier).update('audioNormalization', v),
+                  onChanged: (v) => ref.read(playbackQualityProvider.notifier).update('audioNormalization', v),
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
@@ -138,7 +138,7 @@ class PlaybackQualityScreen extends ConsumerWidget {
                   subtitle: const Text('Match loudness to target level'),
                   secondary: const Icon(Icons.surround_sound_outlined),
                   value: settings['volumeNormalization'] as bool,
-                  onChanged: (v) => context.read(playbackQualityProvider.notifier).update('volumeNormalization', v),
+                  onChanged: (v) => ref.read(playbackQualityProvider.notifier).update('volumeNormalization', v),
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
@@ -146,7 +146,7 @@ class PlaybackQualityScreen extends ConsumerWidget {
                   subtitle: const Text('Skip silent sections in tracks'),
                   secondary: const Icon(Icons.hearing_disabled_outlined),
                   value: settings['skipSilence'] as bool,
-                  onChanged: (v) => context.read(playbackQualityProvider.notifier).update('skipSilence', v),
+                  onChanged: (v) => ref.read(playbackQualityProvider.notifier).update('skipSilence', v),
                 ),
               ],
             ),
@@ -165,7 +165,7 @@ class PlaybackQualityScreen extends ConsumerWidget {
                 max: 120,
                 divisions: 22,
                 label: '${settings['bufferDuration']}s',
-                onChanged: (v) => context.read(playbackQualityProvider.notifier).update('bufferDuration', v.round()),
+                onChanged: (v) => ref.read(playbackQualityProvider.notifier).update('bufferDuration', v.round()),
               ),
             ),
           ),

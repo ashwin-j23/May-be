@@ -36,24 +36,12 @@ class SoundBridgeApp extends ConsumerWidget {
           seedColor: theme.primaryColor,
           brightness: Brightness.light,
         ),
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: SlidePageTransition(),
-            TargetPlatform.iOS: SlidePageTransition(),
-          },
-        ),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
           seedColor: theme.primaryColor,
           brightness: Brightness.dark,
-        ),
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: SlidePageTransition(),
-            TargetPlatform.iOS: SlidePageTransition(),
-          },
         ),
       ),
       routerConfig: router,

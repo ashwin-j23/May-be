@@ -95,7 +95,7 @@ class PlatformAdapterFactory {
 
   static Future<UnifiedTrack?> searchTrackAcrossAll(String query) async {
     for (final adapter in _adapters.values) {
-      final results = await adapter.searchTracks(query, limit: 1);
+      final results = await adapter.search(query, limit: 1);
       if (results.isNotEmpty) return results.first;
     }
     return null;
