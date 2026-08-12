@@ -4,7 +4,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:flutter/foundation.dart';
-import 'package:soundbridge/shared/models/unified.dart';
+import 'package:maybe/shared/models/unified.dart';
 import '../../shared/utils/logger.dart';
 import '../../shared/utils/result.dart';
 import 'prefetch_buffer.dart';

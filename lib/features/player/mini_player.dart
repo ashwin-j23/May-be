@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:soundbridge/core/theme/adaptive_theme_provider.dart';
-import 'package:soundbridge/shared/providers/player_providers.dart';
+import 'package:maybe/core/theme/adaptive_theme_provider.dart';
+import 'package:maybe/shared/providers/player_providers.dart';
 
 class MiniPlayer extends ConsumerWidget {
   final VoidCallback onTap;

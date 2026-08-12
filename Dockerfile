@@ -31,9 +31,9 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy built app from build stage
-COPY --from=build /app/build/linux/x64/release/bundle /app/soundbridge
+COPY --from=build /app/build/linux/x64/release/bundle /app/maybe
 
-WORKDIR /app/soundbridge
+WORKDIR /app/maybe
 
 # Run the app
-CMD ["./soundbridge"]
+CMD ["./maybe"]

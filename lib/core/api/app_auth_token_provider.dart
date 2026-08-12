@@ -1,5 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:soundbridge/shared/utils/logger.dart';
+import 'package:maybe/shared/utils/logger.dart';
 
 class AppAuthTokenProvider {
   static const _storageKey = 'sb_app_token';

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:soundbridge/shared/utils/logger.dart';
-import 'package:soundbridge/shared/utils/result.dart';
+import 'package:maybe/shared/utils/logger.dart';
+import 'package:maybe/shared/utils/result.dart';
 import 'backend_api_client.dart';
 import 'app_auth_token_provider.dart';
 import 'models.dart';
