@@ -302,4 +302,35 @@ class SpotifyAdapter implements PlatformAdapter {
       return [];
     }
   }
+
+  @override
+  Future<List<UnifiedTrack>> fetchRecentlyPlayed() async {
+    final tokens = await _vault.getTokens('spotify');
+    if (tokens == null) throw Exception('Not authenticated');
+
+    await _setAccessToken(tokens.accessToken);
+
+    final response = await _dio.get('/me/player/recently-played', queryParameters: {
+      'limit': 20,
+    });
+
+    final items = response.data['items'] as List;
+    return items.map((item) => MetadataNormalizer.normalizeSpotifyTrack(item['track'])).toList();
+  }
+
+  @override
+  Future<List<UnifiedTrack>> fetchRecommendations() async {
+    final tokens = await _vault.getTokens('spotify');
+    if (tokens == null) throw Exception('Not authenticated');
+
+    await _setAccessToken(tokens.accessToken);
+
+    final response = await _dio.get('/recommendations', queryParameters: {
+      'limit': 20,
+      'seed_genres': 'pop',
+    });
+
+    final tracks = response.data['tracks'] as List;
+    return tracks.map((track) => MetadataNormalizer.normalizeSpotifyTrack(track)).toList();
+  }
 }

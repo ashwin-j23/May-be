@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../models/unified.dart';
+import '../../shared/models/unified.dart';
 
 final searchQueryProvider = StateProvider<String>((ref) => '');
 

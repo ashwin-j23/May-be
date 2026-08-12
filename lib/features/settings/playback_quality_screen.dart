@@ -158,7 +158,7 @@ class PlaybackQualityScreen extends ConsumerWidget {
             child: ListTile(
               title: const Text('Playback Buffer'),
               subtitle: Text('${settings['bufferDuration']} seconds ahead'),
-              leading: const Icon(Icons.buffer_outlined),
+              leading: const Icon(Icons.storage),
               trailing: Slider(
                 value: (settings['bufferDuration'] as num).toDouble(),
                 min: 10,

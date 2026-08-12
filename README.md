@@ -1,4 +1,4 @@
-# SoundBridge
+# May~be
 
 A cross-platform music aggregator that unifies streaming from Spotify, YouTube Music, and Apple Music through user-authenticated OAuth 2.0 flows. The app acts as a client-side aggregator: metadata and audio streams are fetched directly from source platforms using the user's own authenticated session, eliminating middleman API injection and preserving the user's native subscription quality.
 
@@ -28,7 +28,7 @@ A cross-platform music aggregator that unifies streaming from Spotify, YouTube M
                              │
                              ▼
 ┌──────────────────────────────────────────────────────────────────┐
-│                      SoundBridge Application                      │
+│                      May~be Application                      │
 │  ┌──────────────┐  ┌──────────────┐  ┌────────────────────────┐  │
 │  │ Auth Module  │  │ Audio Engine │  │ Adaptive Theme Engine  │  │
 │  │ • PKCE flows │  │ • just_audio │  │ • Color extraction     │  │
@@ -205,7 +205,7 @@ The project uses GitHub Actions for continuous integration and deployment:
 
 ## Monetization
 
-SoundBridge is completely free and ad-free. Revenue comes from voluntary support:
+May~be is completely free and ad-free. Revenue comes from voluntary support:
 
 | Tier | Price | Benefits |
 |------|-------|----------|

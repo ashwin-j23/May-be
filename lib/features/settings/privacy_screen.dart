@@ -42,7 +42,7 @@ class PrivacyScreen extends ConsumerWidget {
                 ListTile(
                   title: const Text('Listening Activity'),
                   subtitle: const Text('Let friends see what you are listening to'),
-                  secondary: const Icon(Icons.public_outlined),
+                  leading: const Icon(Icons.public_outlined),
                   trailing: Switch(
                     value: settings['shareListeningActivity'] as bool,
                     onChanged: (v) => ref.read(privacyProvider.notifier).update('shareListeningActivity', v),

@@ -10,8 +10,7 @@ final appAuthTokenProvider = Provider<AppAuthTokenProvider>((ref) {
 });
 
 final backendApiClientProvider = Provider<BackendApiClient>((ref) {
-  final tokenProvider = ref.watch(appAuthTokenProvider);
-  return BackendApiClient(tokenProvider: tokenProvider);
+  return BackendApiClient();
 });
 
 final analyticsApiProvider = Provider<AnalyticsApi>((ref) {

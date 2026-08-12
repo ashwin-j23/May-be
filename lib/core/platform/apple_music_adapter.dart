@@ -344,4 +344,14 @@ class AppleMusicAdapter implements PlatformAdapter {
       return [];
     }
   }
+
+  @override
+  Future<List<UnifiedTrack>> fetchRecentlyPlayed() async {
+    return [];
+  }
+
+  @override
+  Future<List<UnifiedTrack>> fetchRecommendations() async {
+    return [];
+  }
 }

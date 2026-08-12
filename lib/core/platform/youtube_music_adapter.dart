@@ -354,4 +354,14 @@ class YouTubeMusicAdapter implements PlatformAdapter {
       },
     };
   }
+
+  @override
+  Future<List<UnifiedTrack>> fetchRecentlyPlayed() async {
+    return [];
+  }
+
+  @override
+  Future<List<UnifiedTrack>> fetchRecommendations() async {
+    return [];
+  }
 }

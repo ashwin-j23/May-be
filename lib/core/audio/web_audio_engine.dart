@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'dart:async';
+import 'dart:js_interop';
 
 import 'package:flutter/foundation.dart';
 import 'package:web/web.dart' as web;
@@ -76,7 +77,7 @@ class WebAudioEngine {
     try {
       stop();
 
-      final blob = web.Blob([bytes].toJS);
+      final blob = web.Blob([bytes.toJS].toJS);
       final url = web.URL.createObjectURL(blob);
 
       final audio = web.HTMLAudioElement()
@@ -133,7 +134,7 @@ class WebAudioEngine {
     if (_analyser == null) return Uint8List(0);
 
     final dataArray = Uint8List(_analyser!.frequencyBinCount);
-    _analyser!.getByteFrequencyData(dataArray);
+    _analyser!.getByteFrequencyData(dataArray.toJS);
     return dataArray;
   }
 
