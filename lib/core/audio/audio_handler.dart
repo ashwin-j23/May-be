@@ -35,10 +35,16 @@ class SoundBridgeAudioHandler extends BaseAudioHandler {
   }
 
   Future<void> _init() async {
-    await _configurePlayer();
+    _configurePlayer();
     _listenToPlayer();
     AudioLogger.i('SoundBridgeAudioHandler initialized');
   }
+
+  Stream<List<UnifiedTrack>> get queueStream => _queueSubject.stream;
+  Stream<int> get currentIndexStream => _currentIndexSubject.stream;
+  Stream<UnifiedTrack?> get currentTrackStream => _currentTrackSubject.stream;
+  Stream<Duration> get positionStream => _player.positionStream;
+  Stream<Duration?> get durationStream => _player.durationStream;
 
   void _configurePlayer() {
     try {

@@ -1,8 +1,8 @@
-# SoundBridge — System Architecture
+# May~be — System Architecture
 
 ## 1. Overview
 
-SoundBridge is a cross-platform music aggregator (Web, iOS, Android) that unifies streaming from third-party services (Spotify, YouTube Music, Apple Music) through user-authenticated OAuth 2.0 flows. The app acts as a client-side aggregator: metadata and audio streams are fetched directly from source platforms using the user's own authenticated session, eliminating middleman API injection and preserving the user's native subscription quality.
+May~be is a cross-platform music aggregator (Web, iOS, Android) that unifies streaming from third-party services (Spotify, YouTube Music, Apple Music) through user-authenticated OAuth 2.0 flows. The app acts as a client-side aggregator: metadata and audio streams are fetched directly from source platforms using the user's own authenticated session, eliminating middleman API injection and preserving the user's native subscription quality.
 
 ## 2. Design Principles
 
@@ -28,7 +28,7 @@ SoundBridge is a cross-platform music aggregator (Web, iOS, Android) that unifie
                              │
                              ▼
 ┌──────────────────────────────────────────────────────────────────┐
-│                      SoundBridge Application                      │
+│                      May~be Application                      │
 │  ┌──────────────┐  ┌──────────────┐  ┌────────────────────────┐  │
 │  │ Auth Module  │  │ Audio Engine │  │ Adaptive Theme Engine  │  │
 │  │ • PKCE flows │  │ • just_audio │  │ • Color extraction     │  │

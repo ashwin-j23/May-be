@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../models/unified.dart';
+import '../../shared/models/unified.dart';
 import '../../core/audio/audio_factory.dart';
+import '../../core/audio/audio_handler.dart';
 
 final currentTrackProvider = StateProvider<UnifiedTrack?>((ref) => null);
 

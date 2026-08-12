@@ -18,4 +18,6 @@ abstract class PlatformAdapter {
 
   Future<List<UnifiedTrack>> search(String query, {int limit = 20, int offset = 0});
   Future<List<String>> searchSuggestions(String query, {int limit = 5});
+  Future<List<UnifiedTrack>> fetchRecentlyPlayed();
+  Future<List<UnifiedTrack>> fetchRecommendations();
 }

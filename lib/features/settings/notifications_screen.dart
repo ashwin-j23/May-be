@@ -42,7 +42,7 @@ class NotificationsScreen extends ConsumerWidget {
                 ListTile(
                   title: const Text('Push Notifications'),
                   subtitle: const Text('Receive notifications on this device'),
-                  secondary: const Icon(Icons.notifications_active_outlined),
+                  leading: const Icon(Icons.notifications_active_outlined),
                   trailing: Switch(
                     value: settings['pushEnabled'] as bool,
                     onChanged: (v) => ref.read(notificationsProvider.notifier).update('pushEnabled', v),
