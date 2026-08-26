@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:flutter/foundation.dart';
 import '../../shared/models/unified.dart';
 import '../../shared/utils/metadata_normalizer.dart';
 import '../../shared/utils/logger.dart';
@@ -23,6 +24,25 @@ class SpotifyAdapter implements PlatformAdapter {
       error: true,
       compact: true,
     ));
+  }
+
+  String get _appPlatform {
+    final platform = defaultTargetPlatform;
+    if (kIsWeb) return 'Web';
+    switch (platform) {
+      case TargetPlatform.android:
+        return 'Android';
+      case TargetPlatform.iOS:
+        return 'iOS';
+      case TargetPlatform.macOS:
+        return 'macOS';
+      case TargetPlatform.windows:
+        return 'Windows';
+      case TargetPlatform.linux:
+        return 'Linux';
+      default:
+        return 'Unknown';
+    }
   }
 
   @override
@@ -217,7 +237,7 @@ class SpotifyAdapter implements PlatformAdapter {
         spclientUrl,
         options: Options(headers: {
           'Authorization': 'Bearer ${tokens.accessToken}',
-          'App-Platform': 'iOS',
+          'App-Platform': _appPlatform,
         }),
       );
 

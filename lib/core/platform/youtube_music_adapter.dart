@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:uuid/uuid.dart';
+import 'package:flutter/foundation.dart';
 import '../../shared/models/unified.dart';
 import '../../shared/utils/metadata_normalizer.dart';
 import '../../shared/utils/logger.dart';
@@ -17,7 +18,7 @@ class YouTubeMusicAdapter implements PlatformAdapter {
             baseUrl: 'https://music.youtube.com/youtubei/v1',
             headers: {
               'Content-Type': 'application/json',
-              'User-Agent': 'Mozilla/5.0 (Linux; Android 10; SM-G973F) AppleWebKit/537.36',
+              'User-Agent': _userAgent,
             },
           )) {
     _dio.interceptors.add(PrettyDioLogger(
@@ -28,6 +29,27 @@ class YouTubeMusicAdapter implements PlatformAdapter {
       error: true,
       compact: true,
     ));
+  }
+
+  static String get _userAgent {
+    final platform = defaultTargetPlatform;
+    if (kIsWeb) {
+      return 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+    }
+    switch (platform) {
+      case TargetPlatform.android:
+        return 'Mozilla/5.0 (Linux; Android 10; SM-G973F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
+      case TargetPlatform.iOS:
+        return 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1';
+      case TargetPlatform.macOS:
+        return 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+      case TargetPlatform.windows:
+        return 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+      case TargetPlatform.linux:
+        return 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+      default:
+        return 'Mozilla/5.0 (compatible; May~be/1.0)';
+    }
   }
 
   @override
