@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/models/unified.dart';
+import 'package:maybe/shared/models/unified.dart';
 
 void main() {
   group('UnifiedTrack', () {

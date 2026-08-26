@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/models/unified.dart';
-import 'package:soundbridge/shared/utils/metadata_normalizer.dart';
+import 'package:maybe/shared/models/unified.dart';
+import 'package:maybe/shared/utils/metadata_normalizer.dart';
 
 void main() {
   group('MetadataNormalizer', () {

@@ -60,7 +60,7 @@ class PrefetchBuffer {
     final duration = event.duration;
     final position = event.updatePosition;
 
-    if (duration == null || position == null) return;
+    if (duration == null) return;
 
     final progress = position.inMilliseconds / duration.inMilliseconds;
 

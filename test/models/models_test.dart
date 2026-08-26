@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/models/track.dart';
-import 'package:soundbridge/shared/models/platform.dart';
-import 'package:soundbridge/shared/models/album.dart';
-import 'package:soundbridge/shared/models/playlist.dart';
-import 'package:soundbridge/shared/models/color_palette.dart';
+import 'package:maybe/shared/models/track.dart';
+import 'package:maybe/shared/models/platform.dart';
+import 'package:maybe/shared/models/album.dart';
+import 'package:maybe/shared/models/playlist.dart';
+import 'package:maybe/shared/models/color_palette.dart';
 import 'package:flutter/material.dart';
 
 void main() {

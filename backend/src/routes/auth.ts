@@ -58,7 +58,7 @@ export function registerAuthRoutes(fastify: FastifyInstance, prisma: PrismaClien
     });
 
     // Generate app token
-    const token = generateAppToken(user.id, user.username);
+    const token = await generateAppToken(user.id, user.username);
 
     return {
       token,
@@ -117,7 +117,7 @@ export function registerAuthRoutes(fastify: FastifyInstance, prisma: PrismaClien
       return reply.status(401).send({ error: 'Invalid passkey authentication' });
     }
 
-    const token = generateAppToken(user.id, user.username);
+    const token = await generateAppToken(user.id, user.username);
 
     return {
       token,
@@ -137,7 +137,7 @@ export function registerAuthRoutes(fastify: FastifyInstance, prisma: PrismaClien
       }
 
       const token = authHeader.slice(7);
-      const payload = verifyAppToken(token);
+      const payload = await verifyAppToken(token);
       
       if (!payload) {
         return reply.status(401).send({ error: 'Invalid or expired token' });

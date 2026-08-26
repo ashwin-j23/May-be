@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/core/audio/web_audio_engine.dart';
+import 'package:maybe/core/audio/web_audio_engine.dart';
 
 void main() {
   group('WebAudioEngine', () {

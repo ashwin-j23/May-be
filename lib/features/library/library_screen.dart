@@ -286,7 +286,7 @@ class _ArtistsTabState extends ConsumerState<_ArtistsTab> with AutomaticKeepAliv
                       child: Text(artist.name[0]),
                     ),
               title: Text(artist.name),
-              subtitle: Text('${artist.genres.join(', ')}'),
+              subtitle: Text(artist.genres.join(', ')),
             );
           },
         );

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:isar/isar.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:flutter/foundation.dart';
 import '../../shared/models/unified.dart';
 import 'offline_schema.dart';
 
@@ -23,7 +24,8 @@ class DownloadManager {
   DownloadManager(this.isar);
 
   Future<void> enqueue(UnifiedTrack track, AudioQuality quality) async {
-    // Check if already downloaded
+    if (kIsWeb) return;
+
     if (await isar.downloadedTracks.filter().trackIdEqualTo(track.id).findFirst() != null) {
       return;
     }
@@ -40,7 +42,7 @@ class DownloadManager {
   }
 
   Future<void> _processQueue() async {
-    if (_isProcessing || _queue.isEmpty || _activeDownloads >= _maxConcurrent) return;
+    if (kIsWeb || _isProcessing || _queue.isEmpty || _activeDownloads >= _maxConcurrent) return;
 
     _isProcessing = true;
     final task = _queue.removeAt(0);
@@ -49,7 +51,6 @@ class DownloadManager {
     _progressSubject.add(DownloadProgress(task.track.id, 0.0, DownloadStatus.started));
 
     try {
-      // Get stream URL from the appropriate platform adapter
       final streamUrl = await _getStreamUrl(task.track, task.quality);
       if (streamUrl == null) throw Exception('No stream URL available');
 
@@ -74,7 +75,6 @@ class DownloadManager {
       await sink.flush();
       await sink.close();
 
-      // Save metadata to Isar
       await isar.writeTxn(() async {
         await isar.downloadedTracks.put(DownloadedTrack()
           ..trackId = task.track.id
@@ -104,12 +104,14 @@ class DownloadManager {
   }
 
   Future<void> downloadPlaylist(String playlistId, List<UnifiedTrack> tracks, AudioQuality quality) async {
+    if (kIsWeb) return;
     for (final track in tracks) {
       await enqueue(track, quality);
     }
   }
 
   Future<void> deleteDownload(String trackId) async {
+    if (kIsWeb) return;
     final track = await isar.downloadedTracks.filter().trackIdEqualTo(trackId).findFirst();
     if (track != null) {
       final file = File(track.filePath);
@@ -123,24 +125,29 @@ class DownloadManager {
   }
 
   Future<void> deletePlaylistDownloads(List<String> trackIds) async {
+    if (kIsWeb) return;
     for (final trackId in trackIds) {
       await deleteDownload(trackId);
     }
   }
 
   Future<List<DownloadedTrack>> getAllDownloads() async {
+    if (kIsWeb) return [];
     return await isar.downloadedTracks.where().findAll();
   }
 
   Future<List<DownloadedTrack>> getDownloadsByPlatform(String platform) async {
+    if (kIsWeb) return [];
     return await isar.downloadedTracks.filter().platformEqualTo(platform).findAll();
   }
 
   Future<int> _calculateUsedSpace() async {
+    if (kIsWeb) return 0;
     return await isar.downloadedTracks.where().fileSizeBytesProperty().sum() ?? 0;
   }
 
   Future<void> _freeSpace(int requiredBytes) async {
+    if (kIsWeb) return;
     final tracks = await isar.downloadedTracks.where().sortByPlayCount().findAll();
 
     var freed = 0;
@@ -159,8 +166,6 @@ class DownloadManager {
   }
 
   Future<String?> _getStreamUrl(UnifiedTrack track, AudioQuality quality) async {
-    // This would integrate with PlatformAdapterFactory to get the actual stream URL
-    // For now, return the track's streamUrl if available
     return track.streamUrl;
   }
 
@@ -171,6 +176,7 @@ class DownloadManager {
   }
 
   Future<String> _getLocalFilePath(UnifiedTrack track) async {
+    if (kIsWeb) throw UnsupportedError('File paths not supported on web');
     final dir = await getApplicationDocumentsDirectory();
     final platformDir = Directory('${dir.path}/downloads/${track.platform.name}');
     await platformDir.create(recursive: true);

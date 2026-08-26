@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:soundbridge/shared/router/app_router.dart';
-import 'package:soundbridge/features/home/home_screen.dart';
-import 'package:soundbridge/features/library/library_screen.dart';
-import 'package:soundbridge/features/search/search_screen.dart';
-import 'package:soundbridge/features/settings/settings_screen.dart';
+import 'package:maybe/shared/router/app_router.dart';
+import 'package:maybe/features/home/home_screen.dart';
+import 'package:maybe/features/library/library_screen.dart';
+import 'package:maybe/features/search/search_screen.dart';
+import 'package:maybe/features/settings/settings_screen.dart';
 
 void main() {
   group('App Integration', () {

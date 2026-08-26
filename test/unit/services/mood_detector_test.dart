@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/models/unified.dart';
-import 'package:soundbridge/core/theme/mood_detector.dart';
+import 'package:maybe/shared/models/unified.dart';
+import 'package:maybe/core/theme/mood_detector.dart';
 
 void main() {
   group('MoodDetector', () {

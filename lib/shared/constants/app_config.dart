@@ -27,7 +27,7 @@ class AppConfig {
 
   static const development = AppConfig(
     appName: 'SoundBridge Dev',
-    baseUrl: 'https://api-staging.soundbridge.app',
+    baseUrl: 'https://api-staging.maybe.app',
     spotifyClientId: 'DEV_SPOTIFY_CLIENT_ID',
     ytmClientId: 'DEV_YTM_CLIENT_ID',
     appleDeveloperToken: 'DEV_APPLE_DEVELOPER_TOKEN',
@@ -40,7 +40,7 @@ class AppConfig {
 
   static const staging = AppConfig(
     appName: 'SoundBridge Staging',
-    baseUrl: 'https://api-staging.soundbridge.app',
+    baseUrl: 'https://api-staging.maybe.app',
     spotifyClientId: 'STAGING_SPOTIFY_CLIENT_ID',
     ytmClientId: 'STAGING_YTM_CLIENT_ID',
     appleDeveloperToken: 'STAGING_APPLE_DEVELOPER_TOKEN',
@@ -53,7 +53,7 @@ class AppConfig {
 
   static const production = AppConfig(
     appName: 'SoundBridge',
-    baseUrl: 'https://api.soundbridge.app',
+    baseUrl: 'https://api.maybe.app',
     spotifyClientId: 'PROD_SPOTIFY_CLIENT_ID',
     ytmClientId: 'PROD_YTM_CLIENT_ID',
     appleDeveloperToken: 'PROD_APPLE_DEVELOPER_TOKEN',

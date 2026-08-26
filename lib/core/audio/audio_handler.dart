@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:flutter/foundation.dart';
 import 'package:maybe/shared/models/unified.dart';
 import '../../shared/utils/logger.dart';
-import '../../shared/utils/result.dart';
 import 'prefetch_buffer.dart';
 import 'quality_selector.dart';
 import 'gapless_player.dart';
@@ -14,7 +12,15 @@ import 'gapless_player.dart';
 enum PlayerRepeatMode { off, one, all }
 
 class SoundBridgeAudioHandler extends BaseAudioHandler {
+  static SoundBridgeAudioHandler? _instance;
+
+  static SoundBridgeAudioHandler get instance {
+    _instance ??= SoundBridgeAudioHandler._();
+    return _instance!;
+  }
+
   final AudioPlayer _player = AudioPlayer();
+  AudioPlayer get player => _player;
   final BehaviorSubject<List<UnifiedTrack>> _queueSubject =
       BehaviorSubject.seeded([]);
   final BehaviorSubject<int> _currentIndexSubject =
@@ -28,11 +34,13 @@ class SoundBridgeAudioHandler extends BaseAudioHandler {
   StreamSubscription<void>? _eventSubscription;
   StreamSubscription<void>? _stateSubscription;
 
-  SoundBridgeAudioHandler() {
+  SoundBridgeAudioHandler._() {
     _gaplessPlayer = GaplessPlayer();
     _prefetchBuffer = PrefetchBuffer();
     _init();
   }
+
+  factory SoundBridgeAudioHandler() => instance;
 
   Future<void> _init() async {
     _configurePlayer();

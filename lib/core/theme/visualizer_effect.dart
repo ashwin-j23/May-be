@@ -1,7 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'dart:ui' as ui;
 import 'adaptive_theme_provider.dart';
 
 class VisualizerEffect extends ConsumerStatefulWidget {
@@ -91,7 +90,7 @@ class AudioVisualizerPainter extends CustomPainter {
       // Animated glow effect
       final glowRadius = barHeight * 0.3;
       final glowPaint = Paint()
-        ..color = primaryColor.withOpacity(0.3)
+        ..color = primaryColor.withValues(alpha: 0.3)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowRadius);
 
       canvas.drawRect(

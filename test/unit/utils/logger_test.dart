@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/utils/logger.dart';
+import 'package:maybe/shared/utils/logger.dart';
 
 void main() {
   group('AppLogger', () {

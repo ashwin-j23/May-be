@@ -5,15 +5,15 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>SoundBridge</string>
+    <string>May~be</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
-    <string>com.soundbridge.app</string>
+    <string>com.maybe.app</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>SoundBridge</string>
+    <string>May~be</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -46,6 +46,7 @@
     <array>
         <string>audio</string>
         <string>fetch</string>
+        <string>processing</string>
     </array>
     <key>NSAppTransportSecurity</key>
     <dict>
@@ -57,36 +58,26 @@
             <dict>
                 <key>NSIncludesSubdomains</key>
                 <true/>
-                <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
-                <false/>
             </dict>
             <key>youtube.com</key>
             <dict>
                 <key>NSIncludesSubdomains</key>
                 <true/>
-                <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
-                <false/>
             </dict>
             <key>apple.com</key>
             <dict>
                 <key>NSIncludesSubdomains</key>
                 <true/>
-                <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
-                <false/>
             </dict>
             <key>googlevideo.com</key>
             <dict>
                 <key>NSIncludesSubdomains</key>
                 <true/>
-                <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
-                <false/>
             </dict>
             <key>mzstatic.com</key>
             <dict>
                 <key>NSIncludesSubdomains</key>
                 <true/>
-                <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
-                <false/>
             </dict>
         </dict>
     </dict>
@@ -100,20 +91,18 @@
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>com.soundbridge.app</string>
+            <string>com.maybe.app</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>soundbridge</string>
+                <string>maybe</string>
             </array>
         </dict>
     </array>
+    <key>NSAppleMusicUsageDescription</key>
+    <string>May~be needs access to Apple Music to sync your library and stream music.</string>
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
-    <key>UIApplicationExitsOnSuspend</key>
-    <false/>
     <key>UIPrerenderedIcon</key>
-    <true/>
-    <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
 </dict>
 </plist>

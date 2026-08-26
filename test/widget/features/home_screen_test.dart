@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:soundbridge/shared/providers/platform_providers.dart';
-import 'package:soundbridge/features/home/home_screen.dart';
+import 'package:maybe/shared/providers/platform_providers.dart';
+import 'package:maybe/features/home/home_screen.dart';
 
 void main() {
   testWidgets('HomeScreen shows greeting based on time of day', (tester) async {

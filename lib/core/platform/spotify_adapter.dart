@@ -50,15 +50,24 @@ class SpotifyAdapter implements PlatformAdapter {
 
     await _setAccessToken(tokens.accessToken);
 
-    final playlists = await fetchPlaylists(limit: 1);
-    final savedTracks = await _dio.get('/me/tracks', queryParameters: {'limit': 1});
+    final playlistsResponse = await _dio.get('/me/playlists', queryParameters: {'limit': 1});
+    final totalPlaylists = playlistsResponse.data['total'] ?? 0;
+
+    final savedTracksResponse = await _dio.get('/me/tracks', queryParameters: {'limit': 1});
+    final totalTracks = savedTracksResponse.data['total'] ?? 0;
+
+    final savedAlbumsResponse = await _dio.get('/me/albums', queryParameters: {'limit': 1});
+    final totalAlbums = savedAlbumsResponse.data['total'] ?? 0;
+
+    final artistsResponse = await _dio.get('/me/following', queryParameters: {'type': 'artist', 'limit': 1});
+    final totalArtists = artistsResponse.data['artists']?['total'] ?? 0;
 
     return LibrarySummary(
       platform: Platform.spotify,
-      totalPlaylists: playlists.length,
-      totalTracks: savedTracks.data['total'],
-      totalArtists: 0,
-      totalAlbums: 0,
+      totalPlaylists: totalPlaylists,
+      totalTracks: totalTracks,
+      totalAlbums: totalAlbums,
+      totalArtists: totalArtists,
     );
   }
 

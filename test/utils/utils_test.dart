@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/utils/date_formatter.dart';
-import 'package:soundbridge/shared/utils/string_utils.dart';
+import 'package:maybe/shared/utils/date_formatter.dart';
+import 'package:maybe/shared/utils/string_utils.dart';
 
 void main() {
   group('DateFormatter', () {

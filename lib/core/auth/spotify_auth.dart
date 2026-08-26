@@ -26,7 +26,7 @@ class SpotifyAuthResult {
 
 class SpotifyAuthService {
   static String get _clientId => AppConfig.current.spotifyClientId;
-  static const String _redirectUri = 'soundbridge://callback/spotify';
+  static const String _redirectUri = 'maybe://callback/spotify';
   static const List<String> _scopes = [
     'user-read-private',
     'user-read-email',
@@ -169,12 +169,12 @@ class SpotifyAuthService {
 
   Future<String> _generateCodeChallenge(String verifier) async {
     final bytes = utf8.encode(verifier);
-    final digest = await sha256.convert(bytes);
+    final digest = sha256.convert(bytes);
     return base64Url.encode(digest.bytes).replaceAll('=', '');
   }
 
   void _logAuthSuccess(models.TokenSet tokens) {
-    final mask = (s) => s.length > 8 ? '${s.substring(0, 8)}...' : s;
+    mask(s) => s.length > 8 ? '${s.substring(0, 8)}...' : s;
     debugPrint('Spotify auth success: access=${mask(tokens.accessToken)}, refresh=${mask(tokens.refreshToken ?? '')}');
   }
 }

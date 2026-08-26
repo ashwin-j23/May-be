@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/auth/spotify_auth.dart';
+import '../../core/auth/token_vault.dart';
 import '../../shared/providers/platform_providers.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/core/audio/gapless_player.dart';
+import 'package:maybe/core/audio/gapless_player.dart';
 
 void main() {
   group('GaplessPlayer', () {

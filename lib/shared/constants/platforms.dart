@@ -2,7 +2,7 @@ class PlatformConfig {
   static const spotify = PlatformSpec(
     id: 'spotify',
     name: 'Spotify',
-    authRedirectUri: 'soundbridge://callback/spotify',
+    authRedirectUri: 'maybe://callback/spotify',
     clientId: 'YOUR_SPOTIFY_CLIENT_ID',
     scopes: [
       'user-read-private',
@@ -17,7 +17,7 @@ class PlatformConfig {
   static const youtubeMusic = PlatformSpec(
     id: 'youtube_music',
     name: 'YouTube Music',
-    authRedirectUri: 'soundbridge://callback/youtube_music',
+    authRedirectUri: 'maybe://callback/youtube_music',
     clientId: 'YOUR_YTM_CLIENT_ID',
     scopes: ['https://www.googleapis.com/auth/youtube.readonly'],
   );
@@ -25,7 +25,7 @@ class PlatformConfig {
   static const appleMusic = PlatformSpec(
     id: 'apple_music',
     name: 'Apple Music',
-    authRedirectUri: 'soundbridge://callback/apple_music',
+    authRedirectUri: 'maybe://callback/apple_music',
     developerToken: 'YOUR_APPLE_DEVELOPER_TOKEN',
     teamId: 'YOUR_TEAM_ID',
     keyId: 'YOUR_KEY_ID',

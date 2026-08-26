@@ -6,7 +6,7 @@ Future<void> initAudioService() async {
   final config = AudioServiceConfig(
     androidNotificationChannelId: kIsWeb
         ? ''
-        : 'com.soundbridge.channel.audio',
+        : 'com.maybe.app.channel.audio',
     androidNotificationChannelName:
         kIsWeb ? '' : 'SoundBridge Playback',
     androidNotificationOngoing: true,

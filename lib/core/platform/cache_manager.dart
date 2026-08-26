@@ -1,4 +1,3 @@
-import 'dart:collection';
 
 class CacheEntry<T> {
   final T value;
@@ -14,7 +13,7 @@ class CacheManager {
   factory CacheManager() => _instance;
   CacheManager._internal();
 
-  final Map<String, CacheEntry> _cache = LinkedHashMap<String, CacheEntry>();
+  final Map<String, CacheEntry> _cache = <String, CacheEntry>{};
 
   T? get<T>(String key) {
     final entry = _cache[key];

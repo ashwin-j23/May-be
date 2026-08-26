@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/core/storage/offline_schema.dart';
+import 'package:maybe/core/storage/offline_schema.dart';
 
 void main() {
   group('OfflineSchema', () {

@@ -24,19 +24,19 @@ class TokenVault {
     }
 
     await _storage.write(
-      key: '${_prefix}${platform}_access',
+      key: '$_prefix${platform}_access',
       value: tokens.accessToken,
     );
 
     if (tokens.refreshToken != null) {
       await _storage.write(
-        key: '${_prefix}${platform}_refresh',
+        key: '$_prefix${platform}_refresh',
         value: tokens.refreshToken!,
       );
     }
 
     await _storage.write(
-      key: '${_prefix}${platform}_expires',
+      key: '$_prefix${platform}_expires',
       value: tokens.expiresAt.toIso8601String(),
     );
   }
@@ -50,9 +50,9 @@ class TokenVault {
       if (!authenticated) return null;
     }
 
-    final access = await _storage.read(key: '${_prefix}${platform}_access');
-    final refresh = await _storage.read(key: '${_prefix}${platform}_refresh');
-    final expiresStr = await _storage.read(key: '${_prefix}${platform}_expires');
+    final access = await _storage.read(key: '$_prefix${platform}_access');
+    final refresh = await _storage.read(key: '$_prefix${platform}_refresh');
+    final expiresStr = await _storage.read(key: '$_prefix${platform}_expires');
 
     if (access == null || expiresStr == null) return null;
 
@@ -71,9 +71,9 @@ class TokenVault {
       );
       if (!authenticated) return;
     }
-    await _storage.delete(key: '${_prefix}${platform}_access');
-    await _storage.delete(key: '${_prefix}${platform}_refresh');
-    await _storage.delete(key: '${_prefix}${platform}_expires');
+    await _storage.delete(key: '$_prefix${platform}_access');
+    await _storage.delete(key: '$_prefix${platform}_refresh');
+    await _storage.delete(key: '$_prefix${platform}_expires');
   }
 
   Future<void> clearAll() async {

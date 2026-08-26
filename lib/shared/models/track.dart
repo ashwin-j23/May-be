@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'platform.dart';
 import 'color_palette.dart';
 import 'artist.dart';

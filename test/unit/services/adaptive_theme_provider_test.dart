@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/core/theme/adaptive_theme_provider.dart';
+import 'package:maybe/core/theme/adaptive_theme_provider.dart';
 
 void main() {
   group('AdaptiveThemeNotifier', () {

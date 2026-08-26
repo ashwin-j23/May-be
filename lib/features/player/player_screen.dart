@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:go_router/go_router.dart';
@@ -103,7 +102,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
     final playbackState = _audioHandler?.playbackState.value;
     final isPlaying = playbackState?.playing ?? false;
     final position = playbackState?.updatePosition ?? Duration.zero;
-    final duration = playbackState?.bufferedPosition ?? Duration.zero;
+    final duration = _audioHandler?.player.duration ?? Duration.zero;
     final progress = duration.inMilliseconds > 0
         ? position.inMilliseconds / duration.inMilliseconds
         : 0.0;
@@ -291,7 +290,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                               color: theme.primaryColor,
                               boxShadow: [
                                 BoxShadow(
-                                  color: theme.primaryColor.withOpacity(0.4),
+                                  color: theme.primaryColor.withValues(alpha: 0.4),
                                   blurRadius: 20,
                                   spreadRadius: 5,
                                 ),

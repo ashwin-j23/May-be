@@ -1,8 +1,5 @@
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
-import '../storage/offline_schema.dart';
-import '../auth/token_vault.dart';
-import '../platform/platform_adapter_factory.dart';
 
 class BackgroundTaskManager {
   static const String _tokenRefreshTask = 'token_refresh_task';
@@ -57,7 +54,7 @@ class BackgroundTaskManager {
         onStart: onStart,
         autoStart: true,
         isForegroundMode: true,
-        notificationChannelId: 'com.soundbridge.background',
+        notificationChannelId: 'com.maybe.app.background',
         initialNotificationTitle: 'SoundBridge',
         initialNotificationContent: 'Running in background',
         foregroundServiceTypes: [AndroidForegroundType.mediaPlayback],

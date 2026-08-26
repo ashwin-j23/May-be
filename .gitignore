@@ -84,3 +84,4 @@ backend/prisma/migrations/.migration_lock.toml
 *.bak
 *.tmp
 *.temp
+node_modules

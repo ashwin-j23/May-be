@@ -6,7 +6,6 @@ import '../../features/library/library_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/player/player_screen.dart';
 import '../../features/settings/settings_screen.dart';
-import '../../shared/providers/shared_providers.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',

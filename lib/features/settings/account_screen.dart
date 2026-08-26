@@ -172,7 +172,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1DB954).withOpacity(0.15),
+                      color: const Color(0xFF1DB954).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(Icons.music_note, color: Color(0xFF1DB954)),
