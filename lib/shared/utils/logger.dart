@@ -4,7 +4,6 @@ class AppLogger {
   static final _logger = Logger(
     printer: PrettyPrinter(
       methodCount: 2,
-      errorCount: 3,
       lineLength: 120,
       colors: true,
       printEmojis: true,

@@ -1,31 +1,110 @@
+import 'dart:async';
+
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
-import '../../shared/models/unified.dart';
+import 'package:flutter/foundation.dart';
+import 'package:maybe/shared/models/unified.dart';
+import '../../shared/utils/logger.dart';
+import '../../shared/utils/result.dart';
+import 'prefetch_buffer.dart';
+import 'quality_selector.dart';
+import 'gapless_player.dart';
+
+enum PlayerRepeatMode { off, one, all }
 
 class SoundBridgeAudioHandler extends BaseAudioHandler {
   final AudioPlayer _player = AudioPlayer();
-  final ConcatenatingAudioSource _playlist = ConcatenatingAudioSource(children: []);
-  final BehaviorSubject<List<UnifiedTrack>> _queueSubject = BehaviorSubject.seeded([]);
-  final BehaviorSubject<int> _currentIndexSubject = BehaviorSubject.seeded(-1);
+  final BehaviorSubject<List<UnifiedTrack>> _queueSubject =
+      BehaviorSubject.seeded([]);
+  final BehaviorSubject<int> _currentIndexSubject =
+      BehaviorSubject.seeded(-1);
+  final BehaviorSubject<UnifiedTrack?> _currentTrackSubject =
+      BehaviorSubject.seeded(null);
+  final QualitySelector _qualitySelector = QualitySelector();
+  late final GaplessPlayer _gaplessPlayer;
+  late final PrefetchBuffer _prefetchBuffer;
+
+  StreamSubscription<void>? _eventSubscription;
+  StreamSubscription<void>? _stateSubscription;
 
   SoundBridgeAudioHandler() {
-    _setupPlayer();
+    _gaplessPlayer = GaplessPlayer();
+    _prefetchBuffer = PrefetchBuffer();
+    _init();
   }
 
-  void _setupPlayer() {
-    _player.playbackEventStream.map(_transformEvent).pipe(playbackState);
-    
-    _player.playerStateStream.listen((state) {
-      if (state.processingState == ProcessingState.completed) {
-        _player.seekToNext();
+  Future<void> _init() async {
+    await _configurePlayer();
+    _listenToPlayer();
+    AudioLogger.i('SoundBridgeAudioHandler initialized');
+  }
+
+  void _configurePlayer() {
+    try {
+      _gaplessPlayer.attach(_player);
+      _prefetchBuffer.attach(_player);
+    } catch (e, stackTrace) {
+      AudioLogger.e('Player configuration failed',
+          error: e, stackTrace: stackTrace);
+    }
+  }
+
+  void _listenToPlayer() {
+    _eventSubscription = _player.playbackEventStream.listen(
+      (event) {
+        playbackState.add(_transformEvent(event));
+      },
+      onError: (e, stackTrace) {
+        AudioLogger.e('Playback event stream error',
+            error: e, stackTrace: stackTrace);
+      },
+    );
+
+    _stateSubscription = _player.playerStateStream.listen(
+      (state) {
+        if (state.processingState == ProcessingState.completed) {
+          _handleTrackCompletion();
+        }
+        _notifyPlaybackState();
+      },
+      onError: (e, stackTrace) {
+        AudioLogger.e('Player state stream error',
+            error: e, stackTrace: stackTrace);
+      },
+    );
+
+    _player.positionStream.listen((position) {
+      final currentIndex = _currentIndexSubject.value;
+      final queue = _queueSubject.value;
+      if (currentIndex >= 0 && queue.isNotEmpty) {
+        _prefetchBuffer.prefetchNextTracks(
+          queue: queue,
+          currentIndex: currentIndex,
+          count: 2,
+        );
+      }
+    });
+
+    _player.currentIndexStream.listen((index) {
+      if (index != null) {
+        _currentIndexSubject.add(index);
+        final queue = _queueSubject.value;
+        if (index >= 0 && index < queue.length) {
+          _currentTrackSubject.add(queue[index]);
+        } else {
+          _currentTrackSubject.add(null);
+        }
       }
     });
   }
 
   PlaybackState _transformEvent(PlaybackEvent event) {
+    final currentIndex = event.currentIndex;
+    final processingState = _player.processingState;
+
     return PlaybackState(
-      controls: [
+      controls: const [
         MediaControl.pause,
         MediaControl.stop,
         MediaControl.skipToNext,
@@ -35,67 +114,163 @@ class SoundBridgeAudioHandler extends BaseAudioHandler {
         MediaAction.seek,
         MediaAction.seekForward,
         MediaAction.seekBackward,
+        MediaAction.setRepeatMode,
+        MediaAction.setShuffleMode,
       },
-      androidCompactActionIndices: const [0, 1, 3],
+      androidCompactActionIndices: const [0, 2, 3],
       processingState: const {
         ProcessingState.idle: AudioProcessingState.idle,
         ProcessingState.loading: AudioProcessingState.loading,
         ProcessingState.buffering: AudioProcessingState.buffering,
         ProcessingState.ready: AudioProcessingState.ready,
         ProcessingState.completed: AudioProcessingState.completed,
-      }[_player.processingState] ?? AudioProcessingState.idle,
+      }[processingState] ?? AudioProcessingState.idle,
       playing: _player.playing,
       updatePosition: _player.position,
       bufferedPosition: _player.bufferedPosition,
       speed: _player.speed,
-      queueIndex: event.currentIndex,
+      queueIndex: currentIndex ?? 0,
+      repeatMode: _convertRepeatMode(_player.loopMode),
+      shuffleMode:
+          _player.shuffleModeEnabled ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none,
     );
+  }
+
+  AudioServiceRepeatMode _convertRepeatMode(LoopMode mode) {
+    switch (mode) {
+      case LoopMode.off:
+        return AudioServiceRepeatMode.none;
+      case LoopMode.one:
+        return AudioServiceRepeatMode.one;
+      case LoopMode.all:
+        return AudioServiceRepeatMode.all;
+    }
+  }
+
+  void _handleTrackCompletion() {
+    final queue = _queueSubject.value;
+    if (queue.isEmpty) return;
+
+    final nextIndex = _currentIndexSubject.value + 1;
+    if (nextIndex < queue.length) {
+      skipToQueueItem(nextIndex);
+    } else {
+      AudioLogger.i('Queue completed');
+      stop();
+    }
+  }
+
+  void _notifyPlaybackState() {
+    final queue = _queueSubject.value;
+    final index = _currentIndexSubject.value;
+
+    if (index >= 0 && index < queue.length) {
+      final track = queue[index];
+      final mediaItem = MediaItem(
+        id: track.id,
+        title: track.title,
+        artist: track.artistNames,
+        album: track.album.title,
+        artUri: Uri.parse(track.album.coverUrl),
+        duration: Duration(milliseconds: track.durationMs),
+        extras: {
+          'stream_url': track.streamUrl ?? '',
+          'platform': track.platform.name,
+          'bitrate': track.bitrate,
+          'format': track.format.name,
+        },
+      );
+      this.mediaItem.add(mediaItem);
+    }
   }
 
   @override
   Future<void> setQueue(List<MediaItem> mediaItems) async {
-    final sources = mediaItems.map((item) {
+    final tracks = mediaItems.map((item) {
       return AudioSource.uri(
-        Uri.parse(item.extras!['stream_url'] as String),
+        Uri.parse(item.extras?['stream_url'] as String? ?? item.id),
         tag: item,
       );
     }).toList();
 
-    await _playlist.clear();
-    await _playlist.addAll(sources);
-    await _player.setAudioSource(_playlist);
+    await _player.setAudioSource(
+      ConcatenatingAudioSource(children: tracks),
+      initialIndex: 0,
+      preload: true,
+    );
+    AudioLogger.i('Queue set: ${tracks.length} tracks');
   }
 
   @override
-  Future<void> play() => _player.play();
-  @override
-  Future<void> pause() => _player.pause();
-  @override
-  Future<void> stop() => _player.stop();
-  @override
-  Future<void> seek(Duration position) => _player.seek(position);
-  @override
-  Future<void> skipToNext() => _player.seekToNext();
-  @override
-  Future<void> skipToPrevious() => _player.seekToPrevious();
-  @override
-  Future<void> skipToQueueItem(int index) => _player.seek(Duration.zero, index: index);
-
-  Future<void> setQueueFromTracks(List<UnifiedTrack> tracks) async {
-    final mediaItems = tracks.map((track) => MediaItem(
-      id: track.id,
-      title: track.title,
-      artist: track.artistNames,
-      album: track.album.title,
-      artUri: track.album.coverUrl,
-      extras: {'stream_url': track.streamUrl ?? ''},
-    )).toList();
-
-    await setQueue(mediaItems);
+  Future<void> play() async {
+    try {
+      await _player.play();
+      AudioLogger.i('Playback started');
+    } catch (e, stackTrace) {
+      AudioLogger.e('Play failed', error: e, stackTrace: stackTrace);
+    }
   }
 
-  AudioPlayer get player => _player;
-  Stream<Duration> get positionStream => _player.positionStream;
-  Stream<Duration?> get durationStream => _player.durationStream;
-  Stream<PlaybackEvent> get playbackEventStream => _player.playbackEventStream;
+  @override
+  Future<void> pause() async {
+    try {
+      await _player.pause();
+      AudioLogger.i('Playback paused');
+    } catch (e, stackTrace) {
+      AudioLogger.e('Pause failed', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  @override
+  Future<void> stop() async {
+    try {
+      await _player.stop();
+      AudioLogger.i('Playback stopped');
+    } catch (e, stackTrace) {
+      AudioLogger.e('Stop failed', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  @override
+  Future<void> seek(Duration position) async {
+    try {
+      await _player.seek(position);
+      AudioLogger.d('Seek to $position');
+    } catch (e, stackTrace) {
+      AudioLogger.e('Seek failed', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  @override
+  Future<void> skipToNext() async {
+    try {
+      await _player.seekToNext();
+      AudioLogger.i('Skipped to next track');
+    } catch (e, stackTrace) {
+      AudioLogger.e('Skip to next failed', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  @override
+  Future<void> skipToPrevious() async {
+    try {
+      await _player.seekToPrevious();
+      AudioLogger.i('Skipped to previous track');
+    } catch (e, stackTrace) {
+      AudioLogger.e(
+          'Skip to previous failed', error: e, stackTrace: stackTrace);
+    }
+  }
+
+  @override
+  Future<void> skipToQueueItem(int index) async {
+    try {
+      await _player.seek(Duration.zero, index: index);
+      AudioLogger.i('Skipped to queue item $index');
+    } catch (e, stackTrace) {
+      AudioLogger.e('Skip to queue item failed',
+          error: e, stackTrace: stackTrace);
+    }
+  }
+
 }

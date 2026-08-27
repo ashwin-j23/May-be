@@ -14,7 +14,9 @@ class DownloadManager {
   int _activeDownloads = 0;
 
   final Isar isar;
-  final BehaviorSubject<DownloadProgress> _progressSubject = BehaviorSubject.broadcast();
+  final BehaviorSubject<DownloadProgress> _progressSubject = BehaviorSubject<DownloadProgress>.seeded(
+    DownloadProgress('', 0.0, DownloadStatus.started)
+  );
 
   Stream<DownloadProgress> get progressStream => _progressSubject.stream;
 
@@ -22,7 +24,7 @@ class DownloadManager {
 
   Future<void> enqueue(UnifiedTrack track, AudioQuality quality) async {
     // Check if already downloaded
-    if (await isar.downloadedTracks.where().trackIdEqualTo(track.id).findFirst() != null) {
+    if (await isar.downloadedTracks.filter().trackIdEqualTo(track.id).findFirst() != null) {
       return;
     }
 
@@ -74,20 +76,21 @@ class DownloadManager {
 
       // Save metadata to Isar
       await isar.writeTxn(() async {
-        await isar.downloadedTracks.put(DownloadedTrack(
-          trackId: task.track.id,
-          platform: task.track.platform.name,
-          title: task.track.title,
-          artist: task.track.artistNames,
-          album: task.track.album.title,
-          coverUrl: task.track.album.coverUrl,
-          filePath: filePath,
-          fileSizeBytes: received,
-          durationMs: task.track.durationMs,
-          quality: task.quality,
-          downloadedAt: DateTime.now(),
-          lastPlayedAt: DateTime.now(),
-        ));
+        await isar.downloadedTracks.put(DownloadedTrack()
+          ..trackId = task.track.id
+          ..platform = task.track.platform.name
+          ..title = task.track.title
+          ..artist = task.track.artistNames
+          ..album = task.track.album.title
+          ..coverUrl = task.track.album.coverUrl
+          ..filePath = filePath
+          ..fileSizeBytes = received
+          ..durationMs = task.track.durationMs
+          ..quality = task.quality
+          ..downloadedAt = DateTime.now()
+          ..lastPlayedAt = DateTime.now()
+          ..playCount = 0
+        );
       });
 
       _progressSubject.add(DownloadProgress(task.track.id, 1.0, DownloadStatus.completed));
@@ -107,7 +110,7 @@ class DownloadManager {
   }
 
   Future<void> deleteDownload(String trackId) async {
-    final track = await isar.downloadedTracks.where().trackIdEqualTo(trackId).findFirst();
+    final track = await isar.downloadedTracks.filter().trackIdEqualTo(trackId).findFirst();
     if (track != null) {
       final file = File(track.filePath);
       if (await file.exists()) {

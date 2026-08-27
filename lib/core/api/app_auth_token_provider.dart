@@ -1,13 +1,12 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:soundbridge/shared/utils/logger.dart';
+import 'package:maybe/shared/utils/logger.dart';
 
-class AppAuthTokenProvider implements AuthTokenProvider {
+class AppAuthTokenProvider {
   static const _storageKey = 'sb_app_token';
   final FlutterSecureStorage _storage;
 
   AppAuthTokenProvider(this._storage);
 
-  @override
   Future<String?> getAppToken() async {
     try {
       return await _storage.read(key: _storageKey);
@@ -17,7 +16,6 @@ class AppAuthTokenProvider implements AuthTokenProvider {
     }
   }
 
-  @override
   Future<void> clearAppToken() async {
     try {
       await _storage.delete(key: _storageKey);

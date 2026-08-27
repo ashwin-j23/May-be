@@ -43,7 +43,7 @@ export function registerAuthRoutes(fastify: FastifyInstance, prisma: PrismaClien
     const { username, credential, challenge } = schema.parse(request.body);
 
     // Verify the passkey registration
-    const verification = await verifyPasskeyRegistration(credential, challenge);
+    const verified = await verifyPasskeyRegistration(credential, challenge);
     
     if (!verified) {
       return reply.status(400).send({ error: 'Invalid passkey registration' });
@@ -58,7 +58,7 @@ export function registerAuthRoutes(fastify: FastifyInstance, prisma: PrismaClien
     });
 
     // Generate app token
-    const token = generateAppToken(user.id);
+    const token = generateAppToken(user.id, user.username);
 
     return {
       token,
@@ -117,7 +117,7 @@ export function registerAuthRoutes(fastify: FastifyInstance, prisma: PrismaClien
       return reply.status(401).send({ error: 'Invalid passkey authentication' });
     }
 
-    const token = generateAppToken(user.id);
+    const token = generateAppToken(user.id, user.username);
 
     return {
       token,
