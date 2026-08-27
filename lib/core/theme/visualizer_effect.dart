@@ -1,6 +1,8 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:ui' as ui;
+import 'adaptive_theme_provider.dart';
 
 class VisualizerEffect extends ConsumerStatefulWidget {
   final List<double>? audioData;
@@ -37,9 +39,8 @@ class _VisualizerEffectState extends ConsumerState<VisualizerEffect>
 
   @override
   Widget build(BuildContext context) {
-    final theme = ref.watch(adaptiveThemeProvider);
-    final primaryColor = theme.primaryColor;
-    final secondaryColor = theme.colorScheme.secondary;
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final secondaryColor = Theme.of(context).colorScheme.secondary;
 
     return RepaintBoundary(
       child: CustomPaint(

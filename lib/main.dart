@@ -14,21 +14,21 @@ void main() async {
 
   runApp(
     const ProviderScope(
-      child: SoundBridgeApp(),
+      child: MayBeApp(),
     ),
   );
 }
 
-class SoundBridgeApp extends ConsumerWidget {
-  const SoundBridgeApp({super.key});
+class MayBeApp extends ConsumerWidget {
+  const MayBeApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(goRouterProvider);
-    final theme = ref.watch(adaptiveThemeProvider);
+    final theme = ref.watch(adaptiveThemeProvider).currentTheme;
 
     return MaterialApp.router(
-      title: 'SoundBridge',
+      title: 'May~be',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -36,24 +36,12 @@ class SoundBridgeApp extends ConsumerWidget {
           seedColor: theme.primaryColor,
           brightness: Brightness.light,
         ),
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: SlidePageTransition(),
-            TargetPlatform.iOS: SlidePageTransition(),
-          },
-        ),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
           seedColor: theme.primaryColor,
           brightness: Brightness.dark,
-        ),
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: SlidePageTransition(),
-            TargetPlatform.iOS: SlidePageTransition(),
-          },
         ),
       ),
       routerConfig: router,

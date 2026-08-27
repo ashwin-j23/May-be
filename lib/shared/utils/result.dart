@@ -1,3 +1,5 @@
+import 'logger.dart';
+
 sealed class AppResult<T> {
   const AppResult();
 

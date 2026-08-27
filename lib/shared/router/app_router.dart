@@ -1,27 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../features/splash/splash_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/library/library_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/player/player_screen.dart';
 import '../../features/settings/settings_screen.dart';
-import '../../shared/theme/app_transitions.dart';
+import '../../shared/providers/shared_providers.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   routes: [
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const SplashScreen(),
-    ),
     ShellRoute(
       builder: (context, state, child) {
         return MainShell(child: child);
       },
       routes: [
         GoRoute(
-          path: '/home',
+          path: '/',
           builder: (context, state) => const HomeScreen(),
         ),
         GoRoute(
@@ -40,32 +36,40 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/player/:trackId',
-      pageBuilder: (context, state) {
+      builder: (context, state) {
         final trackId = state.pathParameters['trackId']!;
-        return MaterialPage(child: PlayerScreen(trackId: trackId));
+        return PlayerScreen(trackId: trackId);
       },
     ),
   ],
 );
 
-class MainShell extends StatefulWidget {
+class MainShell extends ConsumerStatefulWidget {
   final Widget child;
   const MainShell({required this.child, super.key});
 
   @override
-  State<MainShell> createState() => _MainShellState();
+  ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends ConsumerState<MainShell> {
   int _selectedIndex = 0;
 
   void _onItemTapped(int index) {
     setState(() => _selectedIndex = index);
     switch (index) {
-      case 0: GoRouter.of(context).go('/home'); break;
-      case 1: GoRouter.of(context).go('/library'); break;
-      case 2: GoRouter.of(context).go('/search'); break;
-      case 3: GoRouter.of(context).go('/settings'); break;
+      case 0:
+        GoRouter.of(context).go('/');
+        break;
+      case 1:
+        GoRouter.of(context).go('/library');
+        break;
+      case 2:
+        GoRouter.of(context).go('/search');
+        break;
+      case 3:
+        GoRouter.of(context).go('/settings');
+        break;
     }
   }
 
