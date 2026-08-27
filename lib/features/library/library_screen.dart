@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../shared/widgets/optimized_image.dart';
+import '../../shared/widgets/skeleton_screen.dart';
 import '../../shared/providers/platform_providers.dart';
 
 class LibraryScreen extends ConsumerWidget {
@@ -46,9 +48,20 @@ class LibraryScreen extends ConsumerWidget {
   }
 }
 
-class _PlaylistsTab extends ConsumerWidget {
+class _PlaylistsTab extends ConsumerStatefulWidget {
+  const _PlaylistsTab();
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_PlaylistsTab> createState() => _PlaylistsTabState();
+}
+
+class _PlaylistsTabState extends ConsumerState<_PlaylistsTab> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
     final playlistsAsync = ref.watch(playlistsProvider(0));
     
     return playlistsAsync.when(
@@ -63,12 +76,12 @@ class _PlaylistsTab extends ConsumerWidget {
             return ListTile(
               leading: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  playlist.coverUrl,
+                child: OptimizedNetworkImage(
+                  imageUrl: playlist.coverUrl,
                   width: 56,
                   height: 56,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorWidget: (context, url, error) => Container(
                     width: 56,
                     height: 56,
                     color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -86,15 +99,29 @@ class _PlaylistsTab extends ConsumerWidget {
           },
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => ListView.builder(
+        itemCount: 8,
+        itemBuilder: (context, index) => const SkeletonListTile(),
+      ),
       error: (e, _) => Center(child: Text('Error: $e')),
     );
   }
 }
 
-class _TracksTab extends ConsumerWidget {
+class _TracksTab extends ConsumerStatefulWidget {
+  const _TracksTab();
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TracksTab> createState() => _TracksTabState();
+}
+
+class _TracksTabState extends ConsumerState<_TracksTab> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
     final tracksAsync = ref.watch(savedTracksProvider(0));
     
     return tracksAsync.when(
@@ -109,12 +136,12 @@ class _TracksTab extends ConsumerWidget {
             return ListTile(
               leading: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  track.album.coverUrl,
+                child: OptimizedNetworkImage(
+                  imageUrl: track.album.coverUrl,
                   width: 56,
                   height: 56,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorWidget: (context, url, error) => Container(
                     width: 56,
                     height: 56,
                     color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -132,15 +159,29 @@ class _TracksTab extends ConsumerWidget {
           },
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => ListView.builder(
+        itemCount: 8,
+        itemBuilder: (context, index) => const SkeletonListTile(),
+      ),
       error: (e, _) => Center(child: Text('Error: $e')),
     );
   }
 }
 
-class _AlbumsTab extends ConsumerWidget {
+class _AlbumsTab extends ConsumerStatefulWidget {
+  const _AlbumsTab();
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_AlbumsTab> createState() => _AlbumsTabState();
+}
+
+class _AlbumsTabState extends ConsumerState<_AlbumsTab> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
     final albumsAsync = ref.watch(savedAlbumsProvider(0));
     
     return albumsAsync.when(
@@ -164,12 +205,12 @@ class _AlbumsTab extends ConsumerWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    album.coverUrl,
+                  child: OptimizedNetworkImage(
+                    imageUrl: album.coverUrl,
                     width: double.infinity,
                     height: 150,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorWidget: (context, url, error) => Container(
                       width: double.infinity,
                       height: 150,
                       color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -187,15 +228,36 @@ class _AlbumsTab extends ConsumerWidget {
           },
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => GridView.builder(
+        padding: const EdgeInsets.all(16),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 0.8,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
+        ),
+        itemCount: 6,
+        itemBuilder: (context, index) => const SkeletonAlbumCard(),
+      ),
       error: (e, _) => Center(child: Text('Error: $e')),
     );
   }
 }
 
-class _ArtistsTab extends ConsumerWidget {
+class _ArtistsTab extends ConsumerStatefulWidget {
+  const _ArtistsTab();
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ArtistsTab> createState() => _ArtistsTabState();
+}
+
+class _ArtistsTabState extends ConsumerState<_ArtistsTab> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
     final artistsAsync = ref.watch(followedArtistsProvider(0));
     
     return artistsAsync.when(
@@ -209,8 +271,16 @@ class _ArtistsTab extends ConsumerWidget {
             final artist = artists[index];
             return ListTile(
               leading: artist.imageUrl != null
-                  ? CircleAvatar(
-                      backgroundImage: NetworkImage(artist.imageUrl!),
+                  ? ClipOval(
+                      child: OptimizedNetworkImage(
+                        imageUrl: artist.imageUrl!,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                        errorWidget: (context, url, error) => CircleAvatar(
+                          child: Text(artist.name[0]),
+                        ),
+                      ),
                     )
                   : CircleAvatar(
                       child: Text(artist.name[0]),
@@ -221,7 +291,10 @@ class _ArtistsTab extends ConsumerWidget {
           },
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => ListView.builder(
+        itemCount: 8,
+        itemBuilder: (context, index) => const SkeletonListTile(),
+      ),
       error: (e, _) => Center(child: Text('Error: $e')),
     );
   }

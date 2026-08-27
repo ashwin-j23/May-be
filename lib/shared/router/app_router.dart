@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/library/library_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/player/player_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../shared/providers/shared_providers.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -14,10 +16,22 @@ final GoRouter appRouter = GoRouter(
         return MainShell(child: child);
       },
       routes: [
-        GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
-        GoRoute(path: '/library', builder: (context, state) => const LibraryScreen()),
-        GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
-        GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const HomeScreen(),
+        ),
+        GoRoute(
+          path: '/library',
+          builder: (context, state) => const LibraryScreen(),
+        ),
+        GoRoute(
+          path: '/search',
+          builder: (context, state) => const SearchScreen(),
+        ),
+        GoRoute(
+          path: '/settings',
+          builder: (context, state) => const SettingsScreen(),
+        ),
       ],
     ),
     GoRoute(
@@ -30,24 +44,32 @@ final GoRouter appRouter = GoRouter(
   ],
 );
 
-class MainShell extends StatefulWidget {
+class MainShell extends ConsumerStatefulWidget {
   final Widget child;
   const MainShell({required this.child, super.key});
 
   @override
-  State<MainShell> createState() => _MainShellState();
+  ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends ConsumerState<MainShell> {
   int _selectedIndex = 0;
 
   void _onItemTapped(int index) {
     setState(() => _selectedIndex = index);
     switch (index) {
-      case 0: GoRouter.of(context).go('/'); break;
-      case 1: GoRouter.of(context).go('/library'); break;
-      case 2: GoRouter.of(context).go('/search'); break;
-      case 3: GoRouter.of(context).go('/settings'); break;
+      case 0:
+        GoRouter.of(context).go('/');
+        break;
+      case 1:
+        GoRouter.of(context).go('/library');
+        break;
+      case 2:
+        GoRouter.of(context).go('/search');
+        break;
+      case 3:
+        GoRouter.of(context).go('/settings');
+        break;
     }
   }
 

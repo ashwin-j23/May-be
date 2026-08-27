@@ -32,6 +32,28 @@ class BackendApiClient {
     }
   }
 
+  // Generic HTTP methods for API clients
+  Future<T> get<T>(String path, {Map<String, dynamic>? queryParameters}) async {
+    final response = await _dio.get(path, queryParameters: queryParameters);
+    return response.data as T;
+  }
+
+  Future<T> post<T>(String path, {dynamic data, Map<String, dynamic>? queryParameters}) async {
+    final response = await _dio.post(path, data: data, queryParameters: queryParameters);
+    return response.data as T;
+  }
+
+  Future<T> put<T>(String path, {dynamic data}) async {
+    final response = await _dio.put(path, data: data);
+    return response.data as T;
+  }
+
+  Future<T> delete<T>(String path) async {
+    final response = await _dio.delete(path);
+    return response.data as T;
+  }
+
+  // Existing API methods
   Future<Map<String, dynamic>> searchTracks(String query, {Platform platform = Platform.unknown, int limit = 20}) async {
     final response = await _dio.get('/search', queryParameters: {
       'q': query,

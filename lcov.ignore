@@ -1,0 +1,19 @@
+# LCOV coverage ignore patterns
+
+# Generated files
+*.g.dart
+*.freezed.dart
+*.mocks.dart
+
+# Main entry point
+lib/main.dart
+
+# Platform-specific code
+lib/core/platform/*_adapter.dart
+
+# Third-party integration code that requires native setup
+lib/core/audio/audio_service_init.dart
+lib/core/storage/background_tasks.dart
+
+# Web-specific code
+lib/core/audio/web_audio_engine.dart
