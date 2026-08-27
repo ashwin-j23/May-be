@@ -1,62 +1,105 @@
+import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart';
 import '../../shared/models/unified.dart';
-import 'platform_adapter.dart';
+import '../../shared/utils/logger.dart';
+import '../platform/platform_adapter_factory.dart';
 
 class QualitySelector {
   static const _qualityTiers = <AudioQualityConfig>[
-    AudioQualityConfig(name: 'LOSSLESS', bitrate: 1411, formats: ['flac', 'alac']),
-    AudioQualityConfig(name: 'VERY_HIGH', bitrate: 320, formats: ['mp3', 'aac', 'mp4']),
+    AudioQualityConfig(name: 'LOSSLESS', bitrate: 1411, formats: [
+      'flac',
+      'alac'
+    ]),
+    AudioQualityConfig(name: 'VERY_HIGH', bitrate: 320, formats: [
+      'mp3',
+      'aac',
+      'mp4'
+    ]),
     AudioQualityConfig(name: 'HIGH', bitrate: 256, formats: ['aac']),
-    AudioQualityConfig(name: 'MEDIUM', bitrate: 128, formats: ['aac', 'mp3']),
+    AudioQualityConfig(name: 'MEDIUM', bitrate: 128, formats: [
+      'aac',
+      'mp3'
+    ]),
   ];
 
+  final PlatformAdapterFactory _adapterFactory;
+
+  QualitySelector([PlatformAdapterFactory? adapterFactory])
+      : _adapterFactory = adapterFactory ?? PlatformAdapterFactory();
+
   Future<StreamConfig> selectBestStream(
-    PlatformAdapter adapter,
     UnifiedTrack track,
-    UserSubscriptionTier userTier,
-    AudioQuality preferredQuality,
-  ) async {
-    final streamConfig = await adapter.getStreamUrl(track, preferredQuality);
-    
-    // If we have multiple stream options, filter by quality
-    if (streamConfig.streams != null && streamConfig.streams!.isNotEmpty) {
-      final availableStreams = streamConfig.streams!;
-
-      final tierFiltered = availableStreams.where((stream) {
-        if (userTier == UserSubscriptionTier.premium) return true;
-        return stream.bitrate <= 160;
-      }).toList();
-
-      if (tierFiltered.isEmpty) {
-        return streamConfig;
+    UserSubscriptionTier userTier, {
+    AudioQuality preferredQuality = AudioQuality.lossless,
+  }) async {
+    try {
+      final adapter = PlatformAdapterFactory.getAdapter(track.platform);
+      if (adapter == null) {
+        AudioLogger.w('No adapter found for ${track.platform}');
+        return _fallbackStreamConfig(track);
       }
 
-      tierFiltered.sort((a, b) {
-        final bitrateDiff = b.bitrate - a.bitrate;
-        if (bitrateDiff != 0) return bitrateDiff;
+      final streamConfig =
+          await adapter.getStreamUrl(track, preferredQuality);
 
-        const formatPriority = <String, int>{
-          'flac': 0,
-          'alac': 1,
-          'mp3': 2,
-          'aac': 3,
-          'mp4': 4,
-        };
+      if (streamConfig.streams != null &&
+          streamConfig.streams!.isNotEmpty) {
+        final availableStreams = streamConfig.streams!;
 
-        final aPriority = formatPriority[a.format] ?? 999;
-        final bPriority = formatPriority[b.format] ?? 999;
-        return aPriority - bPriority;
-      });
+        final tierFiltered = availableStreams.where((stream) {
+          if (userTier == UserSubscriptionTier.premium) return true;
+          return stream.bitrate <= 160;
+        }).toList();
 
-      final best = tierFiltered.first;
-      return StreamConfig(
-        url: best.url,
-        bitrate: best.bitrate,
-        format: best.format,
-        expiresAt: streamConfig.expiresAt,
-      );
+        final pool = tierFiltered.isEmpty
+            ? availableStreams
+            : tierFiltered;
+
+        pool.sort((a, b) {
+          final bitrateDiff = b.bitrate - a.bitrate;
+          if (bitrateDiff != 0) return bitrateDiff;
+
+          const formatPriority = <String, int>{
+            'flac': 0,
+            'alac': 1,
+            'mp3': 2,
+            'aac': 3,
+            'mp4': 4,
+          };
+
+          final aPriority = formatPriority[a.format] ?? 999;
+          final bPriority = formatPriority[b.format] ?? 999;
+          return aPriority - bPriority;
+        });
+
+        final best = pool.first;
+        AudioLogger.i(
+            'Selected best stream: ${best.bitrate}kbps ${best.format}');
+
+        return StreamConfig(
+          url: best.url,
+          bitrate: best.bitrate,
+          format: best.format,
+          expiresAt: streamConfig.expiresAt,
+          streams: streamConfig.streams,
+        );
+      }
+
+      return streamConfig;
+    } catch (e, stackTrace) {
+      AudioLogger.e('Quality selection failed',
+          error: e, stackTrace: stackTrace);
+      return _fallbackStreamConfig(track);
     }
+  }
 
-    return streamConfig;
+  StreamConfig _fallbackStreamConfig(UnifiedTrack track) {
+    return StreamConfig(
+      url: track.streamUrl ?? '',
+      bitrate: track.bitrate,
+      format: track.format.name,
+      expiresAt: DateTime.now().add(const Duration(hours: 1)),
+    );
   }
 
   AudioQuality getPreferredQuality(UserSubscriptionTier tier) {
@@ -66,5 +109,42 @@ class QualitySelector {
       case UserSubscriptionTier.free:
         return AudioQuality.high;
     }
+  }
+
+  Future<StreamConfig> selectBestStreamForTrack(
+    UnifiedTrack track,
+    UserSubscriptionTier tier, {
+    AudioQuality preferredQuality = AudioQuality.lossless,
+  }) async {
+    return selectBestStream(track, tier,
+        preferredQuality: preferredQuality);
+  }
+
+  Future<StreamConfig> getNextQualityStream(
+    UnifiedTrack track,
+    UserSubscriptionTier tier, {
+    required AudioQuality currentQuality,
+  }) async {
+    final qualities = [
+      AudioQuality.lossless,
+      AudioQuality.veryHigh,
+      AudioQuality.high,
+      AudioQuality.medium,
+    ];
+
+    final currentIndex = qualities.indexOf(currentQuality);
+    final nextIndex = (currentIndex + 1).clamp(0, qualities.length - 1);
+    final nextQuality = qualities[nextIndex];
+
+    return selectBestStream(track, tier,
+        preferredQuality: nextQuality);
+  }
+
+  bool isStreamUrlExpired(StreamConfig config) {
+    final now = DateTime.now();
+    final expiresAt = config.expiresAt;
+    final buffer = const Duration(minutes: 5);
+
+    return now.isAfter(expiresAt.subtract(buffer));
   }
 }

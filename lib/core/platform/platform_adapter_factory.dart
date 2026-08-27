@@ -3,11 +3,13 @@ import 'platform_adapter.dart';
 import 'spotify_adapter.dart';
 import 'youtube_music_adapter.dart';
 import 'apple_music_adapter.dart';
+import 'backend_fallback_adapter.dart';
 import '../auth/token_vault.dart';
 import '../../shared/utils/logger.dart';
 
 class PlatformAdapterFactory {
   static final Map<Platform, PlatformAdapter> _adapters = {};
+  static final Map<String, DateTime> _lastRefreshTimestamps = {};
 
   static void registerAdapter(Platform platform, PlatformAdapter adapter) {
     _adapters[platform] = adapter;
@@ -22,33 +24,28 @@ class PlatformAdapterFactory {
   }
 
   static Future<void> initializeAll(TokenVault tokenVault) async {
-    // Spotify
     final spotify = SpotifyAdapter(tokenVault);
     if (await spotify.isAuthenticated()) {
       registerAdapter(Platform.spotify, spotify);
     }
 
-    // YouTube Music
     final ytm = YouTubeMusicAdapter(tokenVault);
     if (await ytm.isAuthenticated()) {
       registerAdapter(Platform.youtubeMusic, ytm);
     }
 
-    // Apple Music
     final appleMusic = AppleMusicAdapter(tokenVault);
-    // Developer token needs to be set from config
     registerAdapter(Platform.appleMusic, appleMusic);
+
+    final backend = BackendFallbackAdapter();
+    registerAdapter(Platform.unknown, backend);
   }
 
   static Future<List<UnifiedPlaylist>> fetchAllPlaylists() async {
     final playlists = <UnifiedPlaylist>[];
     for (final adapter in _adapters.values) {
-      try {
-        final adapterPlaylists = await adapter.fetchPlaylists();
-        playlists.addAll(adapterPlaylists);
-      } catch (e) {
-        // Log error but continue with other platforms
-      }
+      final adapterPlaylists = await adapter.fetchPlaylists();
+      playlists.addAll(adapterPlaylists);
     }
     return playlists;
   }
@@ -56,12 +53,8 @@ class PlatformAdapterFactory {
   static Future<List<UnifiedTrack>> fetchAllSavedTracks() async {
     final tracks = <UnifiedTrack>[];
     for (final adapter in _adapters.values) {
-      try {
-        final adapterTracks = await adapter.fetchSavedTracks();
-        tracks.addAll(adapterTracks);
-      } catch (e) {
-        // Log error but continue
-      }
+      final adapterTracks = await adapter.fetchSavedTracks();
+      tracks.addAll(adapterTracks);
     }
     return tracks;
   }
@@ -97,5 +90,26 @@ class PlatformAdapterFactory {
       await adapter.logout();
     }
     _adapters.clear();
+    _lastRefreshTimestamps.clear();
+  }
+
+  static Future<UnifiedTrack?> searchTrackAcrossAll(String query) async {
+    for (final adapter in _adapters.values) {
+      final results = await adapter.search(query, limit: 1);
+      if (results.isNotEmpty) return results.first;
+    }
+    return null;
+  }
+
+  static void recordRefreshTimestamp(String key) {
+    _lastRefreshTimestamps[key] = DateTime.now();
+  }
+
+  static DateTime? getLastRefreshTimestamp(String key) {
+    return _lastRefreshTimestamps[key];
+  }
+
+  static Future<void> clearCache() async {
+    _lastRefreshTimestamps.clear();
   }
 }
