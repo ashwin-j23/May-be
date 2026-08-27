@@ -1,324 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import '../../shared/widgets/optimized_image.dart';
+import '../../shared/widgets/skeleton_screen.dart';
 import '../../shared/providers/platform_providers.dart';
-import '../../shared/models/unified.dart';
 
 class LibraryScreen extends ConsumerWidget {
   const LibraryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return DefaultTabController(
-      length: 4,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Library'),
-          bottom: const TabBar(
-            tabs: [
-              Tab(icon: Icon(Icons.playlist_play), text: 'Playlists'),
-              Tab(icon: Icon(Icons.favorite), text: 'Liked'),
-              Tab(icon: Icon(Icons.album), text: 'Albums'),
-              Tab(icon: Icon(Icons.person), text: 'Artists'),
-            ],
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Library'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.filter_list),
+            onPressed: () {},
           ),
-        ),
-        body: TabBarView(
-          children: [
-            _PlaylistsTab(),
-            _LikedSongsTab(),
-            _AlbumsTab(),
-            _ArtistsTab(),
-          ],
-        ),
+        ],
       ),
-    );
-  }
-}
-
-class _PlaylistsTab extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final playlistsAsync = ref.watch(playlistsProvider(0));
-
-    return playlistsAsync.when(
-      data: (playlists) {
-        if (playlists.isEmpty) {
-          return _EmptyState(
-            icon: Icons.playlist_play,
-            message: 'No playlists found. Connect a service!',
-          );
-        }
-        return ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          itemCount: playlists.length,
-          itemBuilder: (context, index) {
-            final playlist = playlists[index];
-            return _PlaylistTile(
-              playlist: playlist,
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Playlist: ${playlist.name}'),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              },
-            );
-          },
-        );
-      },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => _ErrorState(message: 'Error: $e'),
-    );
-  }
-}
-
-class _LikedSongsTab extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tracksAsync = ref.watch(likedSongsProvider(0));
-
-    return tracksAsync.when(
-      data: (tracks) {
-        if (tracks.isEmpty) {
-          return _EmptyState(
-            icon: Icons.favorite,
-            message: 'No liked songs yet. Heart some tracks!',
-          );
-        }
-        return ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          itemCount: tracks.length,
-          itemBuilder: (context, index) {
-            final track = tracks[index];
-            return _TrackTile(
-              track: track,
-              onTap: () => GoRouter.of(context).go('/player/${track.id}'),
-            );
-          },
-        );
-      },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => _ErrorState(message: 'Error: $e'),
-    );
-  }
-}
-
-class _AlbumsTab extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final albumsAsync = ref.watch(savedAlbumsProvider(0));
-
-    return albumsAsync.when(
-      data: (albums) {
-        if (albums.isEmpty) {
-          return _EmptyState(
-            icon: Icons.album,
-            message: 'No saved albums found',
-          );
-        }
-        return GridView.builder(
-          padding: const EdgeInsets.all(16),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            childAspectRatio: 0.75,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-          ),
-          itemCount: albums.length,
-          itemBuilder: (context, index) {
-            final album = albums[index];
-            return _AlbumCard(album: album);
-          },
-        );
-      },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => _ErrorState(message: 'Error: $e'),
-    );
-  }
-}
-
-class _ArtistsTab extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final artistsAsync = ref.watch(followedArtistsProvider(0));
-
-    return artistsAsync.when(
-      data: (artists) {
-        if (artists.isEmpty) {
-          return _EmptyState(
-            icon: Icons.person,
-            message: 'No followed artists yet',
-          );
-        }
-        return ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          itemCount: artists.length,
-          itemBuilder: (context, index) {
-            final artist = artists[index];
-            return _ArtistTile(artist: artist);
-          },
-        );
-      },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => _ErrorState(message: 'Error: $e'),
-    );
-  }
-}
-
-class _PlaylistTile extends StatelessWidget {
-  final UnifiedPlaylist playlist;
-  final VoidCallback onTap;
-
-  const _PlaylistTile({required this.playlist, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Image.network(
-            playlist.coverUrl,
-            width: 56,
-            height: 56,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              width: 56,
-              height: 56,
-              color: theme.colorScheme.surfaceContainerHighest,
-              child: Icon(Icons.playlist_play, color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ),
-        ),
-        title: Text(
-          playlist.name,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Text(
-          '${playlist.trackCount} tracks',
-          style: theme.textTheme.bodySmall,
-        ),
-        trailing: IconButton(
-          icon: const Icon(Icons.more_vert),
-          onPressed: () {},
-        ),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-class _TrackTile extends StatelessWidget {
-  final UnifiedTrack track;
-  final VoidCallback onTap;
-
-  const _TrackTile({required this.track, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Image.network(
-            track.album.coverUrl,
-            width: 56,
-            height: 56,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              width: 56,
-              height: 56,
-              color: theme.colorScheme.surfaceContainerHighest,
-              child: Icon(Icons.music_note, color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ),
-        ),
-        title: Text(
-          track.title,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Text(
-          track.artistNames,
-          style: theme.textTheme.bodySmall,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: IconButton(
-          icon: const Icon(Icons.play_circle_filled),
-          color: theme.colorScheme.primary,
-          onPressed: onTap,
-        ),
-      ),
-    );
-  }
-}
-
-class _AlbumCard extends StatelessWidget {
-  final UnifiedAlbum album;
-
-  const _AlbumCard({required this.album});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Album: ${album.title}'),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        },
+      body: DefaultTabController(
+        length: 4,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Image.network(
-                album.coverUrl,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  width: double.infinity,
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  child: Icon(Icons.album, color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ),
+            const TabBar(
+              tabs: [
+                Tab(icon: Icon(Icons.playlist_play), text: 'Playlists'),
+                Tab(icon: Icon(Icons.music_note), text: 'Tracks'),
+                Tab(icon: Icon(Icons.album), text: 'Albums'),
+                Tab(icon: Icon(Icons.person), text: 'Artists'),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Expanded(
+              child: TabBarView(
                 children: [
-                  Text(
-                    album.title,
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    album.tracks.isNotEmpty ? album.tracks.first.artistNames : '',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  _PlaylistsTab(),
+                  _TracksTab(),
+                  _AlbumsTab(),
+                  _ArtistsTab(),
                 ],
               ),
             ),
@@ -329,111 +48,254 @@ class _AlbumCard extends StatelessWidget {
   }
 }
 
-class _ArtistTile extends StatelessWidget {
-  final UnifiedArtist artist;
+class _PlaylistsTab extends ConsumerStatefulWidget {
+  const _PlaylistsTab();
 
-  const _ArtistTile({required this.artist});
+  @override
+  ConsumerState<_PlaylistsTab> createState() => _PlaylistsTabState();
+}
+
+class _PlaylistsTabState extends ConsumerState<_PlaylistsTab> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: CircleAvatar(
-          radius: 28,
-          backgroundImage: artist.imageUrl != null ? NetworkImage(artist.imageUrl!) : null,
-          child: artist.imageUrl == null
-              ? Text(
-                  artist.name.isNotEmpty ? artist.name[0].toUpperCase() : '?',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: theme.colorScheme.onPrimaryContainer,
-                    fontWeight: FontWeight.bold,
+    super.build(context);
+    final playlistsAsync = ref.watch(playlistsProvider(0));
+    
+    return playlistsAsync.when(
+      data: (playlists) {
+        if (playlists.isEmpty) {
+          return const Center(child: Text('No playlists found'));
+        }
+        return ListView.builder(
+          itemCount: playlists.length,
+          itemBuilder: (context, index) {
+            final playlist = playlists[index];
+            return ListTile(
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: OptimizedNetworkImage(
+                  imageUrl: playlist.coverUrl,
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                  errorWidget: (context, url, error) => Container(
+                    width: 56,
+                    height: 56,
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    child: const Icon(Icons.playlist_play),
                   ),
-                )
-              : null,
-        ),
-        title: Text(
-          artist.name,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text(
-          artist.genres.isNotEmpty ? artist.genres.join(', ') : 'Artist',
-          style: theme.textTheme.bodySmall,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        onTap: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Artist: ${artist.name}'),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        },
+                ),
+              ),
+              title: Text(playlist.name),
+              subtitle: Text('${playlist.trackCount} tracks'),
+              trailing: IconButton(
+                icon: const Icon(Icons.more_vert),
+                onPressed: () {},
+              ),
+            );
+          },
+        );
+      },
+      loading: () => ListView.builder(
+        itemCount: 8,
+        itemBuilder: (context, index) => const SkeletonListTile(),
       ),
+      error: (e, _) => Center(child: Text('Error: $e')),
     );
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  final IconData icon;
-  final String message;
+class _TracksTab extends ConsumerStatefulWidget {
+  const _TracksTab();
 
-  const _EmptyState({required this.icon, required this.message});
+  @override
+  ConsumerState<_TracksTab> createState() => _TracksTabState();
+}
+
+class _TracksTabState extends ConsumerState<_TracksTab> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 56, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+    super.build(context);
+    final tracksAsync = ref.watch(savedTracksProvider(0));
+    
+    return tracksAsync.when(
+      data: (tracks) {
+        if (tracks.isEmpty) {
+          return const Center(child: Text('No saved tracks'));
+        }
+        return ListView.builder(
+          itemCount: tracks.length,
+          itemBuilder: (context, index) {
+            final track = tracks[index];
+            return ListTile(
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: OptimizedNetworkImage(
+                  imageUrl: track.album.coverUrl,
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                  errorWidget: (context, url, error) => Container(
+                    width: 56,
+                    height: 56,
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    child: const Icon(Icons.music_note),
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
+              title: Text(track.title),
+              subtitle: Text(track.artistNames),
+              trailing: IconButton(
+                icon: const Icon(Icons.more_vert),
+                onPressed: () {},
+              ),
+            );
+          },
+        );
+      },
+      loading: () => ListView.builder(
+        itemCount: 8,
+        itemBuilder: (context, index) => const SkeletonListTile(),
       ),
+      error: (e, _) => Center(child: Text('Error: $e')),
     );
   }
 }
 
-class _ErrorState extends StatelessWidget {
-  final String message;
+class _AlbumsTab extends ConsumerStatefulWidget {
+  const _AlbumsTab();
 
-  const _ErrorState({required this.message});
+  @override
+  ConsumerState<_AlbumsTab> createState() => _AlbumsTabState();
+}
+
+class _AlbumsTabState extends ConsumerState<_AlbumsTab> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.error_outline, size: 56, color: theme.colorScheme.error),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.error,
-              ),
-            ),
-          ],
+    super.build(context);
+    final albumsAsync = ref.watch(savedAlbumsProvider(0));
+    
+    return albumsAsync.when(
+      data: (albums) {
+        if (albums.isEmpty) {
+          return const Center(child: Text('No saved albums'));
+        }
+        return GridView.builder(
+          padding: const EdgeInsets.all(16),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            childAspectRatio: 0.8,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+          ),
+          itemCount: albums.length,
+          itemBuilder: (context, index) {
+            final album = albums[index];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: OptimizedNetworkImage(
+                    imageUrl: album.coverUrl,
+                    width: double.infinity,
+                    height: 150,
+                    fit: BoxFit.cover,
+                    errorWidget: (context, url, error) => Container(
+                      width: double.infinity,
+                      height: 150,
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      child: const Icon(Icons.album),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(album.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(album.tracks.first.artistNames, 
+                     style: Theme.of(context).textTheme.bodySmall,
+                     maxLines: 1, overflow: TextOverflow.ellipsis),
+              ],
+            );
+          },
+        );
+      },
+      loading: () => GridView.builder(
+        padding: const EdgeInsets.all(16),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 0.8,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
         ),
+        itemCount: 6,
+        itemBuilder: (context, index) => const SkeletonAlbumCard(),
       ),
+      error: (e, _) => Center(child: Text('Error: $e')),
+    );
+  }
+}
+
+class _ArtistsTab extends ConsumerStatefulWidget {
+  const _ArtistsTab();
+
+  @override
+  ConsumerState<_ArtistsTab> createState() => _ArtistsTabState();
+}
+
+class _ArtistsTabState extends ConsumerState<_ArtistsTab> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final artistsAsync = ref.watch(followedArtistsProvider(0));
+    
+    return artistsAsync.when(
+      data: (artists) {
+        if (artists.isEmpty) {
+          return const Center(child: Text('No followed artists'));
+        }
+        return ListView.builder(
+          itemCount: artists.length,
+          itemBuilder: (context, index) {
+            final artist = artists[index];
+            return ListTile(
+              leading: artist.imageUrl != null
+                  ? ClipOval(
+                      child: OptimizedNetworkImage(
+                        imageUrl: artist.imageUrl!,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                        errorWidget: (context, url, error) => CircleAvatar(
+                          child: Text(artist.name[0]),
+                        ),
+                      ),
+                    )
+                  : CircleAvatar(
+                      child: Text(artist.name[0]),
+                    ),
+              title: Text(artist.name),
+              subtitle: Text('${artist.genres.join(', ')}'),
+            );
+          },
+        );
+      },
+      loading: () => ListView.builder(
+        itemCount: 8,
+        itemBuilder: (context, index) => const SkeletonListTile(),
+      ),
+      error: (e, _) => Center(child: Text('Error: $e')),
     );
   }
 }

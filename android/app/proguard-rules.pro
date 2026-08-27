@@ -1,5 +1,11 @@
 # SoundBridge ProGuard Rules
 
+# Aggressive tree shaking
+-optimizations !code/simplification/arithmetic,!code/simplification/cast,!field/*,!class/merging/*
+-optimizationpasses 5
+-allowaccessmodification
+-repackageclasses ''
+
 # Keep SoundBridge classes
 -keep class com.soundbridge.** { *; }
 -dontwarn com.soundbridge.**
@@ -97,3 +103,11 @@
 # Keep Platform Channel Standard Codec
 -keep class io.flutter.plugin.common.** { *; }
 -dontwarn io.flutter.plugin.common.**
+
+# Remove logging in release
+-assumenosideeffects class android.util.Log {
+    public static *** d(...);
+    public static *** v(...);
+    public static *** i(...);
+    public static *** w(...);
+}

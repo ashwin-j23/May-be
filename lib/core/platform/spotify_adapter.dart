@@ -1,9 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
-import 'platform_adapter.dart';
 import '../../shared/models/unified.dart';
 import '../../shared/utils/metadata_normalizer.dart';
+import '../../shared/utils/logger.dart';
 import '../auth/token_vault.dart';
+import 'platform_adapter.dart';
 
 class SpotifyAdapter implements PlatformAdapter {
   final TokenVault _vault;
@@ -11,9 +12,9 @@ class SpotifyAdapter implements PlatformAdapter {
 
   SpotifyAdapter(this._vault)
       : _dio = Dio(BaseOptions(
-          baseUrl: 'https://api.spotify.com/v1',
-          headers: {'Content-Type': 'application/json'},
-        )) {
+            baseUrl: 'https://api.spotify.com/v1',
+            headers: {'Content-Type': 'application/json'},
+          )) {
     _dio.interceptors.add(PrettyDioLogger(
       requestHeader: true,
       requestBody: true,
@@ -242,50 +243,6 @@ class SpotifyAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedTrack>> fetchRecentlyPlayed({int limit = 20}) async {
-    final tokens = await _vault.getTokens('spotify');
-    if (tokens == null) throw Exception('Not authenticated');
-
-    await _setAccessToken(tokens.accessToken);
-
-    final response = await _dio.get('/me/player/recently-played', queryParameters: {
-      'limit': limit,
-    });
-
-    final items = response.data['items'] as List? ?? [];
-    return items.map((item) {
-      final track = item['track'];
-      final playedAt = DateTime.tryParse(item['played_at'] ?? '') ?? DateTime.now();
-      final normalized = MetadataNormalizer.normalizeSpotifyTrack(track);
-      return normalized.copyWith(lastPlayed: playedAt);
-    }).toList();
-  }
-
-  @override
-  Future<List<UnifiedTrack>> fetchRecommendations({int limit = 20, List<String>? seedTrackIds}) async {
-    final tokens = await _vault.getTokens('spotify');
-    if (tokens == null) throw Exception('Not authenticated');
-
-    await _setAccessToken(tokens.accessToken);
-
-    if (seedTrackIds == null || seedTrackIds.isEmpty) {
-      final savedTracks = await fetchSavedTracks(limit: 5);
-      seedTrackIds = savedTracks.map((t) => t.sourceId).toList();
-    }
-
-    if (seedTrackIds.isEmpty) return [];
-
-    final seedParam = seedTrackIds.take(5).join(',');
-    final response = await _dio.get('/recommendations', queryParameters: {
-      'seed_tracks': seedParam,
-      'limit': limit,
-    });
-
-    final tracks = response.data['tracks'] as List? ?? [];
-    return tracks.map((track) => MetadataNormalizer.normalizeSpotifyTrack(track)).toList();
-  }
-
-  @override
   Future<AudioFeatures?> getAudioFeatures(String trackId) async {
     final tokens = await _vault.getTokens('spotify');
     if (tokens == null) return null;
@@ -303,6 +260,46 @@ class SpotifyAdapter implements PlatformAdapter {
       );
     } catch (e) {
       return null;
+    }
+  }
+
+  @override
+  Future<List<UnifiedTrack>> search(String query, {int limit = 20, int offset = 0}) async {
+    final tokens = await _vault.getTokens('spotify');
+    if (tokens == null) throw Exception('Not authenticated');
+
+    await _setAccessToken(tokens.accessToken);
+
+    final response = await _dio.get('/search', queryParameters: {
+      'q': query,
+      'type': 'track',
+      'limit': limit,
+      'offset': offset,
+    });
+
+    final items = response.data['tracks']?['items'] as List? ?? [];
+    return items.map((item) => MetadataNormalizer.normalizeSpotifyTrack(item)).toList();
+  }
+
+  @override
+  Future<List<String>> searchSuggestions(String query, {int limit = 5}) async {
+    final tokens = await _vault.getTokens('spotify');
+    if (tokens == null) return [];
+
+    await _setAccessToken(tokens.accessToken);
+
+    try {
+      final response = await _dio.get('/search', queryParameters: {
+        'q': query,
+        'type': 'track',
+        'limit': limit,
+      });
+
+      final items = response.data['tracks']?['items'] as List? ?? [];
+      return items.map<String>((item) => item['name'] as String).toList();
+    } catch (e) {
+      AppLogger.w('SpotifyAdapter', 'Failed to fetch suggestions: $e');
+      return [];
     }
   }
 }

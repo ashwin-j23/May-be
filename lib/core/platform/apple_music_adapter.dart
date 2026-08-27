@@ -1,21 +1,23 @@
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:uuid/uuid.dart';
-import 'platform_adapter.dart';
 import '../../shared/models/unified.dart';
+import '../../shared/utils/logger.dart';
 import '../auth/token_vault.dart';
+import 'platform_adapter.dart';
 
 class AppleMusicAdapter implements PlatformAdapter {
   final TokenVault _vault;
   final Dio _dio;
   String? _developerToken;
   String? _userToken;
+  final _uuid = const Uuid();
 
   AppleMusicAdapter(this._vault)
       : _dio = Dio(BaseOptions(
-          baseUrl: 'https://api.music.apple.com/v1',
-          headers: {'Content-Type': 'application/json'},
-        )) {
+            baseUrl: 'https://api.music.apple.com/v1',
+            headers: {'Content-Type': 'application/json'},
+          )) {
     _dio.interceptors.add(PrettyDioLogger(
       requestHeader: true,
       requestBody: true,
@@ -126,7 +128,7 @@ class AppleMusicAdapter implements PlatformAdapter {
     return items.map((item) {
       final attrs = item['attributes'] as Map? ?? {};
       return UnifiedTrack(
-        id: const Uuid().v4(),
+        id: _uuid.v4(),
         sourceId: item['id'],
         platform: Platform.appleMusic,
         title: attrs['name'] ?? '',
@@ -176,7 +178,7 @@ class AppleMusicAdapter implements PlatformAdapter {
     return items.map((item) {
       final attrs = item['attributes'] as Map? ?? {};
       return UnifiedTrack(
-        id: const Uuid().v4(),
+        id: _uuid.v4(),
         sourceId: item['id'],
         platform: Platform.appleMusic,
         title: attrs['name'] ?? '',
@@ -243,16 +245,6 @@ class AppleMusicAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedTrack>> fetchRecentlyPlayed({int limit = 20}) async {
-    return [];
-  }
-
-  @override
-  Future<List<UnifiedTrack>> fetchRecommendations({int limit = 20, List<String>? seedTrackIds}) async {
-    return [];
-  }
-
-  @override
   Future<StreamConfig> getStreamUrl(UnifiedTrack track, AudioQuality preferredQuality) async {
     if (_developerToken == null) throw Exception('Developer token not set');
     
@@ -269,5 +261,87 @@ class AppleMusicAdapter implements PlatformAdapter {
   @override
   Future<AudioFeatures?> getAudioFeatures(String trackId) async {
     return null;
+  }
+
+  @override
+  Future<List<UnifiedTrack>> search(String query, {int limit = 20, int offset = 0}) async {
+    if (_developerToken == null) throw Exception('Developer token not set');
+
+    await _setTokens();
+
+    final response = await _dio.get('/catalog/us/search', queryParameters: {
+      'term': query,
+      'types': 'songs',
+      'limit': limit,
+      'offset': offset,
+    });
+
+    final tracks = <UnifiedTrack>[];
+    final data = response.data['results']?['songs']?['data'] as List? ?? [];
+    
+    for (final item in data) {
+      final attrs = item['attributes'] as Map? ?? {};
+      final artwork = attrs['artwork'] as Map? ?? {};
+      
+      tracks.add(UnifiedTrack(
+        id: _uuid.v4(),
+        sourceId: item['id'],
+        platform: Platform.appleMusic,
+        title: attrs['name'] ?? '',
+        artists: [UnifiedArtist(
+          id: attrs['artistName'] ?? '',
+          sourceId: attrs['artistName'] ?? '',
+          platform: Platform.appleMusic,
+          name: attrs['artistName'] ?? '',
+          imageUrl: null,
+          genres: [],
+        )],
+        album: UnifiedAlbum(
+          id: attrs['albumName'] ?? '',
+          sourceId: attrs['albumName'] ?? '',
+          platform: Platform.appleMusic,
+          title: attrs['albumName'] ?? '',
+          coverUrl: artwork['url']?.replaceAll('{w}x{h}', '300x300') ?? '',
+          releaseDate: DateTime.tryParse(attrs['releaseDate'] ?? '') ?? DateTime.now(),
+          tracks: [],
+        ),
+        durationMs: (attrs['durationInMillis'] as num? ?? 0).toInt(),
+        genres: List<String>.from(attrs['genreNames'] ?? []),
+        mood: [],
+        colorPalette: null,
+        bitrate: 256,
+        format: AudioFormat.aac,
+        streamUrl: null,
+        playCount: 0,
+        lastPlayed: DateTime.now(),
+        isLocal: false,
+      ));
+    }
+
+    return tracks;
+  }
+
+  @override
+  Future<List<String>> searchSuggestions(String query, {int limit = 5}) async {
+    if (_developerToken == null) return [];
+
+    await _setTokens();
+
+    try {
+      final response = await _dio.get('/catalog/us/search', queryParameters: {
+        'term': query,
+        'types': 'songs',
+        'limit': limit,
+      });
+
+      final data = response.data['results']?['songs']?['data'] as List? ?? [];
+      return data.map<String>((item) {
+        final attrs = item['attributes'] as Map? ?? {};
+        return attrs['name'] as String? ?? '';
+      }).where((name) => name.isNotEmpty).toList();
+    } catch (e) {
+      AppLogger.w('AppleMusicAdapter', 'Failed to fetch suggestions: $e');
+      return [];
+    }
   }
 }
