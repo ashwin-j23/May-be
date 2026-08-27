@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:audio_service/audio_service.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/audio/audio_handler.dart';
 import '../../core/audio/audio_factory.dart';
 import '../../core/theme/adaptive_theme_provider.dart';
 import '../../core/theme/visualizer_effect.dart';
 import '../../shared/models/unified.dart';
+import '../../shared/utils/image_precache.dart';
+import '../../shared/widgets/optimized_image.dart';
 
 class PlayerScreen extends ConsumerStatefulWidget {
   final String trackId;
@@ -31,44 +35,54 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
     _initAudioHandler();
   }
 
+  Future<void> _precacheAlbumArt(String? coverUrl) async {
+    if (coverUrl == null || coverUrl.isEmpty) return;
+    await precacheNetworkImage(context, coverUrl);
+  }
+
   Future<void> _initAudioHandler() async {
     _audioHandler = await AudioFactory.getAudioHandler();
+
+    final currentTrack = _audioHandler?.mediaItem.value;
+    if (currentTrack != null) {
+      await _precacheAlbumArt(currentTrack.artUri?.toString());
+    }
 
     _audioHandler?.playbackState.listen((state) {
       if (mounted) setState(() {});
     });
 
-    _audioHandler?.mediaItem.listen((mediaItem) {
-      if (mediaItem != null && mounted) {
-        setState(() {
-          _currentTrack = UnifiedTrack(
-            id: mediaItem.id,
-            sourceId: mediaItem.id,
-            platform: Platform.values.firstWhere(
-              (p) => p.name == (mediaItem.extras?['platform'] ?? 'unknown'),
-              orElse: () => Platform.unknown,
-            ),
-            title: mediaItem.title,
-            artists: const [],
-            album: UnifiedAlbum(
-              id: mediaItem.id,
-              sourceId: mediaItem.id,
-              platform: Platform.unknown,
-              title: mediaItem.album ?? 'Unknown Album',
-              coverUrl: mediaItem.artUri?.toString() ?? '',
-              releaseDate: DateTime.now(),
-            ),
-            durationMs: mediaItem.duration?.inMilliseconds ?? 0,
-          );
-        });
+    _audioHandler?.mediaItem.listen((item) {
+      if (mounted && item != null) {
+        _precacheAlbumArt(item.artUri?.toString());
+        setState(() => _currentTrack = _convertMediaItem(item));
       }
     });
+  }
+
+  UnifiedTrack? _convertMediaItem(MediaItem item) {
+    return UnifiedTrack(
+      id: item.id,
+      sourceId: item.id,
+      platform: Platform.spotify,
+      title: item.title,
+      artists: [],
+      album: UnifiedAlbum(
+        id: item.id,
+        sourceId: item.id,
+        platform: Platform.spotify,
+        title: item.album ?? '',
+        coverUrl: item.artUri?.toString() ?? 'https://via.placeholder.com/300',
+        releaseDate: DateTime.now(),
+      ),
+      durationMs: item.duration?.inMilliseconds ?? 0,
+      lastPlayed: DateTime.now(),
+    );
   }
 
   @override
   void dispose() {
     _animationController.dispose();
-    _audioHandler = null;
     super.dispose();
   }
 
@@ -90,8 +104,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
     final isPlaying = playbackState?.playing ?? false;
     final position = playbackState?.updatePosition ?? Duration.zero;
     final duration = playbackState?.bufferedPosition ?? Duration.zero;
-    final progress = duration.inMilliseconds > 0 
-        ? position.inMilliseconds / duration.inMilliseconds 
+    final progress = duration.inMilliseconds > 0
+        ? position.inMilliseconds / duration.inMilliseconds
         : 0.0;
 
     return Scaffold(
@@ -136,33 +150,33 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                     children: [
                       const SizedBox(height: 20),
                       
-                      // Album Art with Visualizer
-                      GestureDetector(
-                        onTap: _toggleExpanded,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                          width: _isExpanded ? 300 : 250,
-                          height: _isExpanded ? 300 : 250,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              // Album Art
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(16),
-                                child: Image.network(
-                                  _currentTrack?.album.coverUrl ?? 'https://via.placeholder.com/300',
-                                  width: _isExpanded ? 300 : 250,
-                                  height: _isExpanded ? 300 : 250,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Container(
-                                    width: _isExpanded ? 300 : 250,
-                                    height: _isExpanded ? 300 : 250,
-                                    color: theme.colorScheme.surfaceContainerHighest,
-                                    child: const Icon(Icons.music_note, size: 64),
-                                  ),
-                                ),
-                              ),
+                       // Album Art with Visualizer
+                       GestureDetector(
+                         onTap: _toggleExpanded,
+                         child: AnimatedContainer(
+                           duration: const Duration(milliseconds: 300),
+                           curve: Curves.easeInOut,
+                           width: _isExpanded ? 300 : 250,
+                           height: _isExpanded ? 300 : 250,
+                           child: Stack(
+                             alignment: Alignment.center,
+                             children: [
+                               // Album Art
+                               ClipRRect(
+                                 borderRadius: BorderRadius.circular(16),
+                                 child: OptimizedNetworkImage(
+                                   imageUrl: _currentTrack?.album.coverUrl ?? 'https://via.placeholder.com/300',
+                                   width: _isExpanded ? 300 : 250,
+                                   height: _isExpanded ? 300 : 250,
+                                   fit: BoxFit.cover,
+                                   errorWidget: (context, url, error) => Container(
+                                     width: _isExpanded ? 300 : 250,
+                                     height: _isExpanded ? 300 : 250,
+                                     color: theme.colorScheme.surfaceContainerHighest,
+                                     child: const Icon(Icons.music_note, size: 64),
+                                   ),
+                                 ),
+                               ),
                               
                               // Visualizer overlay when playing
                               if (isPlaying && _isExpanded)
@@ -170,7 +184,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(16),
                                     child: VisualizerEffect(
-                                      animationSpeed: ref.read(adaptiveThemeProvider)._animationSpeed,
+                                      animationSpeed: ref.read(adaptiveThemeProvider).animationSpeed,
                                     ),
                                   ),
                                 ),
@@ -184,7 +198,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                       // Track Info
                       Text(
                         _currentTrack?.title ?? 'Unknown Track',
-                        style: theme.textTheme.headlineMedium?.copyWith(
+                        style: theme.currentTheme.textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                         textAlign: TextAlign.center,
@@ -194,7 +208,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                       const SizedBox(height: 8),
                       Text(
                         _currentTrack?.artistNames ?? 'Unknown Artist',
-                        style: theme.textTheme.titleMedium?.copyWith(
+                        style: theme.currentTheme.textTheme.titleMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                         textAlign: TextAlign.center,
@@ -202,7 +216,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                       const SizedBox(height: 4),
                       Text(
                         _currentTrack?.album.title ?? 'Unknown Album',
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                        style: theme.currentTheme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                         textAlign: TextAlign.center,
@@ -237,11 +251,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                               children: [
                                 Text(
                                   _formatDuration(position),
-                                  style: theme.textTheme.bodySmall,
+                                  style: theme.currentTheme.textTheme.bodySmall,
                                 ),
                                 Text(
                                   _formatDuration(duration),
-                                  style: theme.textTheme.bodySmall,
+                                  style: theme.currentTheme.textTheme.bodySmall,
                                 ),
                               ],
                             ),
