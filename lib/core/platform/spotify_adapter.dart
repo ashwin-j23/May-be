@@ -1,7 +1,10 @@
 import 'package:dio/dio.dart';
-import '../../shared/constants/platforms.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../../shared/models/unified.dart';
+import '../../shared/utils/metadata_normalizer.dart';
+import '../../shared/utils/logger.dart';
 import '../auth/token_vault.dart';
+import 'platform_adapter.dart';
 
 class SpotifyAdapter implements PlatformAdapter {
   final TokenVault _vault;
@@ -9,9 +12,9 @@ class SpotifyAdapter implements PlatformAdapter {
 
   SpotifyAdapter(this._vault)
       : _dio = Dio(BaseOptions(
-          baseUrl: 'https://api.spotify.com/v1',
-          headers: {'Content-Type': 'application/json'},
-        )) {
+            baseUrl: 'https://api.spotify.com/v1',
+            headers: {'Content-Type': 'application/json'},
+          )) {
     _dio.interceptors.add(PrettyDioLogger(
       requestHeader: true,
       requestBody: true,
@@ -214,7 +217,7 @@ class SpotifyAdapter implements PlatformAdapter {
         return StreamConfig(
           url: cdnUrls.first as String,
           bitrate: 320,
-          format: AudioFormat.mp3,
+          format: AudioFormat.mp3.name,
           expiresAt: DateTime.now().add(const Duration(hours: 1)),
         );
       }
@@ -234,7 +237,7 @@ class SpotifyAdapter implements PlatformAdapter {
     return StreamConfig(
       url: streamUrl,
       bitrate: 320,
-      format: AudioFormat.mp3,
+      format: AudioFormat.mp3.name,
       expiresAt: DateTime.now().add(const Duration(hours: 1)),
     );
   }
@@ -257,6 +260,46 @@ class SpotifyAdapter implements PlatformAdapter {
       );
     } catch (e) {
       return null;
+    }
+  }
+
+  @override
+  Future<List<UnifiedTrack>> search(String query, {int limit = 20, int offset = 0}) async {
+    final tokens = await _vault.getTokens('spotify');
+    if (tokens == null) throw Exception('Not authenticated');
+
+    await _setAccessToken(tokens.accessToken);
+
+    final response = await _dio.get('/search', queryParameters: {
+      'q': query,
+      'type': 'track',
+      'limit': limit,
+      'offset': offset,
+    });
+
+    final items = response.data['tracks']?['items'] as List? ?? [];
+    return items.map((item) => MetadataNormalizer.normalizeSpotifyTrack(item)).toList();
+  }
+
+  @override
+  Future<List<String>> searchSuggestions(String query, {int limit = 5}) async {
+    final tokens = await _vault.getTokens('spotify');
+    if (tokens == null) return [];
+
+    await _setAccessToken(tokens.accessToken);
+
+    try {
+      final response = await _dio.get('/search', queryParameters: {
+        'q': query,
+        'type': 'track',
+        'limit': limit,
+      });
+
+      final items = response.data['tracks']?['items'] as List? ?? [];
+      return items.map<String>((item) => item['name'] as String).toList();
+    } catch (e) {
+      AppLogger.w('SpotifyAdapter', 'Failed to fetch suggestions: $e');
+      return [];
     }
   }
 }

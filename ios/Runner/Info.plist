@@ -109,5 +109,11 @@
     </array>
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
+    <key>UIApplicationExitsOnSuspend</key>
+    <false/>
+    <key>UIPrerenderedIcon</key>
+    <true/>
+    <key>CADisableMinimumFrameDurationOnPhone</key>
+    <true/>
 </dict>
 </plist>
