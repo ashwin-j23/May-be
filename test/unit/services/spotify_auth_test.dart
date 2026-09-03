@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/core/auth/spotify_auth.dart';
-import 'package:soundbridge/core/auth/token_vault.dart';
+import 'package:maybe/core/auth/spotify_auth.dart';
+import 'package:maybe/core/auth/token_vault.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 void main() {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/providers/platform_providers.dart';
+import 'package:maybe/shared/providers/platform_providers.dart';
 
 void main() {
   group('PlatformProviders', () {

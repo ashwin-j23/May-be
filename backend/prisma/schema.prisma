@@ -16,8 +16,33 @@ model AppUser {
   updatedAt     DateTime @updatedAt
   supporter     SupporterStatus?
   donations     DonationEvent[]
+  connections   PlatformConnection[]
 
   @@map("app_users")
+}
+
+model PlatformConnection {
+  id           String   @id @default(cuid())
+  userId       String
+  platform     PlatformType
+  accessToken  String
+  refreshToken String?
+  expiresAt    DateTime?
+  metadata     String?  // JSON for platform-specific data
+  connectedAt  DateTime @default(now())
+  lastSyncAt   DateTime?
+
+  user AppUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platform])
+  @@map("platform_connections")
+}
+
+enum PlatformType {
+  SPOTIFY
+  YOUTUBE_MUSIC
+  APPLE_MUSIC
+  JIO_SAAVN
 }
 
 model SupporterStatus {

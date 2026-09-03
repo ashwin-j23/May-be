@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/widgets/song_tile.dart';
-import 'package:soundbridge/shared/models/track.dart';
-import 'package:soundbridge/shared/models/platform.dart';
-import 'package:soundbridge/shared/models/album.dart';
-import 'package:soundbridge/shared/models/artist.dart';
+import 'package:maybe/shared/widgets/song_tile.dart';
+import 'package:maybe/shared/models/track.dart';
+import 'package:maybe/shared/models/platform.dart';
+import 'package:maybe/shared/models/album.dart';
+import 'package:maybe/shared/models/artist.dart';
 
 void main() {
   testWidgets('SongTile displays track information', (tester) async {

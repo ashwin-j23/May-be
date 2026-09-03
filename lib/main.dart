@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:audio_service/audio_service.dart';
 import 'package:go_router/go_router.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'firebase_options.dart';
 import 'shared/router/app_router.dart';
 import 'core/audio/audio_factory.dart';
 import 'core/theme/adaptive_theme_provider.dart';
-import 'features/splash/splash_screen.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await AudioFactory.getAudioHandler();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  if (!kIsWeb) {
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
+  }
 
   runApp(
     const ProviderScope(
@@ -27,32 +34,24 @@ class MayBeApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(goRouterProvider);
-    final theme = ref.watch(adaptiveThemeProvider).currentTheme;
+    final theme = ref.watch(adaptiveThemeProvider);
+
+    Future.microtask(() {
+      AudioFactory.getAudioHandler();
+    });
 
     return MaterialApp.router(
       title: 'May~be',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: theme.primaryColor,
-          brightness: Brightness.light,
-        ),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: theme.primaryColor,
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: theme.currentTheme,
+      darkTheme: theme.currentTheme,
       routerConfig: router,
       scrollBehavior: const NoGlowScrollBehavior(),
       builder: (context, child) {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(
-              (MediaQuery.of(context).textScaleFactor).clamp(0.8, 1.4),
+              (MediaQuery.of(context).textScaler.scale(1.0)).clamp(0.8, 1.4),
             ),
           ),
           child: child!,
@@ -66,7 +65,7 @@ class NoGlowScrollBehavior extends MaterialScrollBehavior {
   const NoGlowScrollBehavior();
 
   @override
-  Widget buildViewportChrome(BuildContext context, Widget child, AxisDirection axisDirection) {
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
     return child;
   }
 

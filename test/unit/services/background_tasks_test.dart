@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/core/storage/background_tasks.dart';
+import 'package:maybe/core/storage/background_tasks.dart';
 
 void main() {
   group('BackgroundTaskManager', () {

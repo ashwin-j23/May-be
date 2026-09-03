@@ -6,7 +6,12 @@ import '../../features/library/library_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/player/player_screen.dart';
 import '../../features/settings/settings_screen.dart';
-import '../../shared/providers/shared_providers.dart';
+import '../../features/settings/account_screen.dart';
+import '../../features/settings/connected_services_screen.dart';
+import '../../features/settings/playback_quality_screen.dart';
+import '../../features/settings/notifications_screen.dart';
+import '../../features/settings/privacy_screen.dart';
+import '../../features/settings/about_screen.dart';
 
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
@@ -31,6 +36,32 @@ final GoRouter appRouter = GoRouter(
         GoRoute(
           path: '/settings',
           builder: (context, state) => const SettingsScreen(),
+          routes: [
+            GoRoute(
+              path: 'account',
+              builder: (context, state) => const AccountScreen(),
+            ),
+            GoRoute(
+              path: 'services',
+              builder: (context, state) => const ConnectedServicesScreen(),
+            ),
+            GoRoute(
+              path: 'playback-quality',
+              builder: (context, state) => const PlaybackQualityScreen(),
+            ),
+            GoRoute(
+              path: 'notifications',
+              builder: (context, state) => const NotificationsScreen(),
+            ),
+            GoRoute(
+              path: 'privacy',
+              builder: (context, state) => const PrivacyScreen(),
+            ),
+            GoRoute(
+              path: 'about',
+              builder: (context, state) => const AboutScreen(),
+            ),
+          ],
         ),
       ],
     ),

@@ -1,4 +1,4 @@
-library soundbridge.core.api;
+library;
 
 export 'backend_api_client.dart';
 export 'analytics_api.dart';

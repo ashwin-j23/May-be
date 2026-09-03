@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/widgets/album_art.dart';
-import 'package:soundbridge/shared/widgets/platform_icon.dart';
-import 'package:soundbridge/shared/models/platform.dart';
+import 'package:maybe/shared/widgets/album_art.dart';
+import 'package:maybe/shared/widgets/platform_icon.dart';
+import 'package:maybe/shared/models/platform.dart';
 
 void main() {
   testWidgets('AlbumArt shows placeholder when url is null', (tester) async {

@@ -132,13 +132,13 @@ class _AboutScreenState extends State<AboutScreen> {
               _AboutTile(
                 icon: Icons.feedback_outlined,
                 title: 'Send Feedback',
-                onTap: () => _launchUrl('mailto:feedback@soundbridge.app?subject=SoundBridge Feedback'),
+                onTap: () => _launchUrl('mailto:feedback@maybe.app?subject=May~be Feedback'),
               ),
               const Divider(height: 1),
               _AboutTile(
                 icon: Icons.bug_report_outlined,
                 title: 'Report an Issue',
-                onTap: () => _launchUrl('https://github.com/soundbridge/app/issues'),
+                onTap: () => _launchUrl('https://github.com/ashwin-j23/May~be/issues'),
               ),
               const Divider(height: 1),
               _AboutTile(
@@ -281,7 +281,7 @@ You can delete your data at any time by disconnecting services or uninstalling t
 SoundBridge is not intended for children under 13. We do not knowingly collect data from children.
 
 7. Contact Us
-If you have questions about this privacy policy, please contact us at privacy@soundbridge.app.
+If you have questions about this privacy policy, please contact us at privacy@maybe.app.
   ''';
 }
 

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../core/auth/spotify_auth.dart';
+import '../../core/auth/youtube_music_auth.dart';
+import '../../core/auth/apple_music_auth.dart';
 import '../../core/auth/token_vault.dart';
+import '../../shared/constants/app_config.dart';
 import '../../shared/models/unified.dart';
+import 'apple_music_auth_screen.dart';
 
 class ConnectedServicesScreen extends ConsumerStatefulWidget {
   const ConnectedServicesScreen({super.key});
@@ -79,15 +82,92 @@ class _ConnectedServicesScreenState extends ConsumerState<ConnectedServicesScree
   }
 
   Future<void> _connectYTM() async {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('YouTube Music OAuth coming soon')),
+    final vault = ref.read(tokenVaultProvider);
+    final auth = YouTubeMusicAuthService(vault, const FlutterSecureStorage());
+    final result = await auth.authenticate();
+    if (result.isSuccess && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('YouTube Music connected successfully')),
+      );
+      await _checkConnections();
+    } else if (result.isFailure && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to connect: ${result.error}')),
+      );
+    }
+  }
+
+  Future<void> _disconnectYTM() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Disconnect YouTube Music?'),
+        content: const Text('You will lose access to YouTube Music playlists and library until you reconnect.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Disconnect')),
+        ],
+      ),
     );
+    if (confirmed != true) return;
+    final vault = ref.read(tokenVaultProvider);
+    await vault.deleteTokens('youtube_music');
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('YouTube Music disconnected')),
+      );
+      await _checkConnections();
+    }
   }
 
   Future<void> _connectAppleMusic() async {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Apple Music MusicKit setup coming soon')),
+    final userToken = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AppleMusicAuthScreen(
+          developerToken: AppConfig.current.appleDeveloperToken,
+        ),
+      ),
     );
+
+    if (userToken == null || !mounted) return;
+
+    final vault = ref.read(tokenVaultProvider);
+    final auth = AppleMusicAuthService(vault, const FlutterSecureStorage());
+    final result = await auth.authenticate(userToken as String);
+    if (result.isSuccess && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Apple Music connected successfully')),
+      );
+      await _checkConnections();
+    } else if (result.isFailure && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to connect: ${result.error}')),
+      );
+    }
+  }
+
+  Future<void> _disconnectAppleMusic() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Disconnect Apple Music?'),
+        content: const Text('You will lose access to Apple Music playlists and library until you reconnect.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Disconnect')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final vault = ref.read(tokenVaultProvider);
+    await vault.deleteTokens('apple_music');
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Apple Music disconnected')),
+      );
+      await _checkConnections();
+    }
   }
 
   @override
@@ -118,7 +198,7 @@ class _ConnectedServicesScreenState extends ConsumerState<ConnectedServicesScree
                   color: const Color(0xFFFF0000),
                   isConnected: _ytmConnected,
                   onConnect: _connectYTM,
-                  onDisconnect: () {},
+                  onDisconnect: _disconnectYTM,
                 ),
                 const SizedBox(height: 12),
                 _ServiceTile(
@@ -128,7 +208,7 @@ class _ConnectedServicesScreenState extends ConsumerState<ConnectedServicesScree
                   color: const Color(0xFFFA233B),
                   isConnected: _appleMusicConnected,
                   onConnect: _connectAppleMusic,
-                  onDisconnect: () {},
+                  onDisconnect: _disconnectAppleMusic,
                 ),
 
                 const SizedBox(height: 32),
@@ -197,7 +277,7 @@ class _ServiceTile extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
+            color: color.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(icon, color: color),

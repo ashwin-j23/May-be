@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/core/theme/visualizer_effect.dart';
+import 'package:maybe/core/theme/visualizer_effect.dart';
 
 void main() {
   group('VisualizerEffect', () {

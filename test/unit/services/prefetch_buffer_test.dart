@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/core/audio/prefetch_buffer.dart';
+import 'package:maybe/core/audio/prefetch_buffer.dart';
 
 void main() {
   group('PrefetchBuffer', () {

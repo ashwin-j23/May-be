@@ -1,4 +1,3 @@
-import 'package:maybe/shared/models/unified.dart';
 
 class AppToken {
   final String token;

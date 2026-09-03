@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/core/audio/audio_factory.dart';
-import 'package:soundbridge/core/audio/audio_handler.dart';
+import 'package:maybe/core/audio/audio_factory.dart';
+import 'package:maybe/core/audio/audio_handler.dart';
 
 void main() {
   group('AudioFactory', () {

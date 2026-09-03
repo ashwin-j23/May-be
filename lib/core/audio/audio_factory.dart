@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:audio_service/audio_service.dart';
 import 'audio_handler.dart';
-import 'web_audio_engine.dart';
 import 'audio_service_init.dart';
+import 'web_audio_engine.dart';
 
 class AudioFactory {
   static SoundBridgeAudioHandler? _handler;
@@ -16,24 +17,23 @@ class AudioFactory {
       _initialized = true;
     }
 
-    _handler = SoundBridgeAudioHandler();
+    _handler = SoundBridgeAudioHandler.instance;
     return _handler!;
   }
 
   static WebAudioEngine? getWebEngine() {
-    if (kIsWeb) {
-      _webEngine ??= WebAudioEngine();
-      return _webEngine;
+    if (_webEngine == null && kIsWeb) {
+      _webEngine = getWebAudioEngine();
     }
-    return null;
+    return _webEngine;
   }
 
   static bool get isInitialized => _initialized;
 
   static Future<void> reset() async {
     await _handler?.onTaskRemoved();
-    _handler = null;
     _webEngine?.dispose();
+    _handler = null;
     _webEngine = null;
     _initialized = false;
   }

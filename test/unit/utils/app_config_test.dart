@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/constants/app_config.dart';
+import 'package:maybe/shared/constants/app_config.dart';
 
 void main() {
   group('AppConfig', () {

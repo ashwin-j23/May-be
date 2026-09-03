@@ -4,10 +4,6 @@ import '../../core/auth/token_vault.dart';
 import '../../core/platform/spotify_adapter.dart';
 import '../../shared/models/unified.dart';
 
-final tokenVaultProvider = Provider<TokenVault>((ref) {
-  return TokenVault(const FlutterSecureStorage());
-});
-
 final spotifyAdapterProvider = Provider<SpotifyAdapter>((ref) {
   return SpotifyAdapter(ref.watch(tokenVaultProvider));
 });

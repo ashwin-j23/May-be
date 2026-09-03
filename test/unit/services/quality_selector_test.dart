@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/models/unified.dart';
-import 'package:soundbridge/core/audio/quality_selector.dart';
+import 'package:maybe/shared/models/unified.dart';
+import 'package:maybe/core/audio/quality_selector.dart';
 
 class FakeAdapter implements PlatformAdapter {
   final StreamConfig config;

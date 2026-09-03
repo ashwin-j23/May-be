@@ -6,6 +6,7 @@ import { registerAuthRoutes } from './routes/auth.js';
 import { registerSupporterRoutes } from './routes/supporter.js';
 import { registerWebhookRoutes } from './routes/webhooks.js';
 import { registerAnalyticsRoutes } from './routes/analytics.js';
+import { registerOAuthRoutes } from './routes/oauth.js';
 
 const fastify = Fastify({
   logger: {
@@ -39,6 +40,7 @@ const prisma = new PrismaClient();
   registerSupporterRoutes(fastify, prisma);
   registerWebhookRoutes(fastify, prisma);
   registerAnalyticsRoutes(fastify, prisma);
+  registerOAuthRoutes(fastify, prisma);
 
   // Global error handler
   fastify.setErrorHandler((error, request, reply) => {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/router/app_router.dart';
+import 'package:maybe/shared/router/app_router.dart';
 
 void main() {
   group('AppRouter', () {

@@ -10,11 +10,13 @@ sealed class AppResult<T> {
 }
 
 class Success<T> extends AppResult<T> {
+  @override
   final T data;
   const Success(this.data);
 }
 
 class Failure<T> extends AppResult<T> {
+  @override
   final AppError error;
   const Failure(this.error);
 }

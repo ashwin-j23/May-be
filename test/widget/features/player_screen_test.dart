@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:soundbridge/features/player/player_screen.dart';
+import 'package:maybe/features/player/player_screen.dart';
 
 void main() {
   testWidgets('PlayerScreen renders controls', (tester) async {

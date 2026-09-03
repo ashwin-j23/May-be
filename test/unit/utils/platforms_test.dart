@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:soundbridge/shared/constants/platforms.dart';
+import 'package:maybe/shared/constants/platforms.dart';
 
 void main() {
   group('Platforms', () {
