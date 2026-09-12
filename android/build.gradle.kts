@@ -28,15 +28,15 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-afterEvaluate {
-    subprojects.forEach { project ->
-        val androidExtension = project.extensions.findByName("android")
+subprojects {
+    afterEvaluate {
+        val androidExtension = extensions.findByName("android")
         if (androidExtension is com.android.build.gradle.BaseExtension) {
             if (androidExtension.namespace == null) {
-                androidExtension.namespace = if (project.name == "isar_flutter_libs") {
+                androidExtension.namespace = if (name == "isar_flutter_libs") {
                     "dev.isar.isar_flutter_libs"
                 } else {
-                    project.group.toString()
+                    group.toString()
                 }
             }
         }
