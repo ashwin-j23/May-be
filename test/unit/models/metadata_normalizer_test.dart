@@ -15,7 +15,9 @@ void main() {
         'album': {
           'id': 'album-1',
           'name': 'Spotify Album',
-          'images': [{'url': 'https://example.com/cover.jpg'}],
+          'images': [
+            {'url': 'https://example.com/cover.jpg'}
+          ],
           'release_date': '2024-01-01',
         },
         'duration_ms': 210000,
@@ -41,7 +43,9 @@ void main() {
       final json = {
         'id': 'track-1',
         'name': 'Track',
-        'artists': [{'id': 'a1', 'name': 'A'}],
+        'artists': [
+          {'id': 'a1', 'name': 'A'}
+        ],
         'album': {
           'id': 'album-1',
           'name': 'Album',
@@ -58,7 +62,9 @@ void main() {
       final json = {
         'id': 'track-1',
         'name': 'Track',
-        'artists': [{'id': 'a1', 'name': 'A'}],
+        'artists': [
+          {'id': 'a1', 'name': 'A'}
+        ],
         'album': {
           'id': 'album-1',
           'name': 'Album',

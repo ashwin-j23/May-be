@@ -20,7 +20,8 @@ class FakeAdapter implements PlatformAdapter {
       throw UnimplementedError();
 
   @override
-  Future<List<UnifiedPlaylist>> fetchPlaylists({int limit = 50, int offset = 0}) async =>
+  Future<List<UnifiedPlaylist>> fetchPlaylists(
+          {int limit = 50, int offset = 0}) async =>
       throw UnimplementedError();
 
   @override
@@ -28,19 +29,23 @@ class FakeAdapter implements PlatformAdapter {
       throw UnimplementedError();
 
   @override
-  Future<List<UnifiedTrack>> fetchSavedTracks({int limit = 50, int offset = 0}) async =>
+  Future<List<UnifiedTrack>> fetchSavedTracks(
+          {int limit = 50, int offset = 0}) async =>
       throw UnimplementedError();
 
   @override
-  Future<List<UnifiedAlbum>> fetchSavedAlbums({int limit = 50, int offset = 0}) async =>
+  Future<List<UnifiedAlbum>> fetchSavedAlbums(
+          {int limit = 50, int offset = 0}) async =>
       throw UnimplementedError();
 
   @override
-  Future<List<UnifiedArtist>> fetchFollowedArtists({int limit = 50, int offset = 0}) async =>
+  Future<List<UnifiedArtist>> fetchFollowedArtists(
+          {int limit = 50, int offset = 0}) async =>
       throw UnimplementedError();
 
   @override
-  Future<StreamConfig> getStreamUrl(UnifiedTrack track, AudioQuality preferredQuality) async =>
+  Future<StreamConfig> getStreamUrl(
+          UnifiedTrack track, AudioQuality preferredQuality) async =>
       config;
 
   @override
@@ -67,7 +72,8 @@ void main() {
       lastPlayed: DateTime.now(),
     );
 
-    test('selectBestStream returns original config when streams is null', () async {
+    test('selectBestStream returns original config when streams is null',
+        () async {
       final adapter = FakeAdapter(const StreamConfig(
         url: 'https://example.com/stream.mp3',
         bitrate: 320,
@@ -76,14 +82,18 @@ void main() {
       ));
 
       final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.premium, AudioQuality.lossless,
+        adapter,
+        track,
+        UserSubscriptionTier.premium,
+        AudioQuality.lossless,
       );
 
       expect(result.url, 'https://example.com/stream.mp3');
       expect(result.bitrate, 320);
     });
 
-    test('selectBestStream returns original config when streams is empty', () async {
+    test('selectBestStream returns original config when streams is empty',
+        () async {
       final adapter = FakeAdapter(const StreamConfig(
         url: 'https://example.com/stream.mp3',
         bitrate: 320,
@@ -93,7 +103,10 @@ void main() {
       ));
 
       final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.premium, AudioQuality.lossless,
+        adapter,
+        track,
+        UserSubscriptionTier.premium,
+        AudioQuality.lossless,
       );
 
       expect(result.url, 'https://example.com/stream.mp3');
@@ -106,14 +119,20 @@ void main() {
         format: 'mp3',
         expiresAt: DateTime(2025, 1, 1),
         streams: [
-          const StreamOption(url: 'https://example.com/320.mp3', bitrate: 320, format: 'mp3'),
-          const StreamOption(url: 'https://example.com/160.mp3', bitrate: 160, format: 'mp3'),
-          const StreamOption(url: 'https://example.com/128.mp3', bitrate: 128, format: 'mp3'),
+          const StreamOption(
+              url: 'https://example.com/320.mp3', bitrate: 320, format: 'mp3'),
+          const StreamOption(
+              url: 'https://example.com/160.mp3', bitrate: 160, format: 'mp3'),
+          const StreamOption(
+              url: 'https://example.com/128.mp3', bitrate: 128, format: 'mp3'),
         ],
       ));
 
       final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.free, AudioQuality.high,
+        adapter,
+        track,
+        UserSubscriptionTier.free,
+        AudioQuality.high,
       );
 
       expect(result.bitrate, 160);
@@ -127,52 +146,68 @@ void main() {
         format: 'mp3',
         expiresAt: DateTime(2025, 1, 1),
         streams: [
-          const StreamOption(url: 'https://example.com/320.mp3', bitrate: 320, format: 'mp3'),
-          const StreamOption(url: 'https://example.com/160.mp3', bitrate: 160, format: 'mp3'),
+          const StreamOption(
+              url: 'https://example.com/320.mp3', bitrate: 320, format: 'mp3'),
+          const StreamOption(
+              url: 'https://example.com/160.mp3', bitrate: 160, format: 'mp3'),
         ],
       ));
 
       final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.premium, AudioQuality.lossless,
+        adapter,
+        track,
+        UserSubscriptionTier.premium,
+        AudioQuality.lossless,
       );
 
       expect(result.bitrate, 320);
       expect(result.url, 'https://example.com/320.mp3');
     });
 
-    test('selectBestStream sorts by format priority when bitrates match', () async {
+    test('selectBestStream sorts by format priority when bitrates match',
+        () async {
       final adapter = FakeAdapter(StreamConfig(
         url: 'https://example.com/stream.mp3',
         bitrate: 320,
         format: 'mp3',
         expiresAt: DateTime(2025, 1, 1),
         streams: [
-          const StreamOption(url: 'https://example.com/aac.mp3', bitrate: 320, format: 'aac'),
-          const StreamOption(url: 'https://example.com/mp3.mp3', bitrate: 320, format: 'mp3'),
+          const StreamOption(
+              url: 'https://example.com/aac.mp3', bitrate: 320, format: 'aac'),
+          const StreamOption(
+              url: 'https://example.com/mp3.mp3', bitrate: 320, format: 'mp3'),
         ],
       ));
 
       final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.premium, AudioQuality.lossless,
+        adapter,
+        track,
+        UserSubscriptionTier.premium,
+        AudioQuality.lossless,
       );
 
       expect(result.format, 'mp3');
       expect(result.url, 'https://example.com/mp3.mp3');
     });
 
-    test('selectBestStream returns original when tier filtering yields empty', () async {
+    test('selectBestStream returns original when tier filtering yields empty',
+        () async {
       final adapter = FakeAdapter(StreamConfig(
         url: 'https://example.com/stream.mp3',
         bitrate: 320,
         format: 'mp3',
         expiresAt: DateTime(2025, 1, 1),
         streams: [
-          const StreamOption(url: 'https://example.com/320.mp3', bitrate: 320, format: 'mp3'),
+          const StreamOption(
+              url: 'https://example.com/320.mp3', bitrate: 320, format: 'mp3'),
         ],
       ));
 
       final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.free, AudioQuality.high,
+        adapter,
+        track,
+        UserSubscriptionTier.free,
+        AudioQuality.high,
       );
 
       expect(result.url, 'https://example.com/stream.mp3');

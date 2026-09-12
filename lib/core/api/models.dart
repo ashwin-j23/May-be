@@ -1,4 +1,3 @@
-
 class AppToken {
   final String token;
   final User user;
@@ -85,7 +84,8 @@ class SupporterStatus {
     this.expiresAt,
   });
 
-  factory SupporterStatus.fromJson(Map<String, dynamic> json) => SupporterStatus(
+  factory SupporterStatus.fromJson(Map<String, dynamic> json) =>
+      SupporterStatus(
         tier: json['tier'] as String,
         active: json['active'] as bool,
         benefits: (json['benefits'] as List<dynamic>)
@@ -142,7 +142,8 @@ class CheckoutSession {
 
   const CheckoutSession({required this.checkoutUrl, required this.sessionId});
 
-  factory CheckoutSession.fromJson(Map<String, dynamic> json) => CheckoutSession(
+  factory CheckoutSession.fromJson(Map<String, dynamic> json) =>
+      CheckoutSession(
         checkoutUrl: json['checkoutUrl'] as String,
         sessionId: json['sessionId'] as String,
       );

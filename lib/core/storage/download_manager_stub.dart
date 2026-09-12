@@ -7,7 +7,8 @@ class DownloadManager {
   final Isar isar;
 
   Future<void> enqueue(UnifiedTrack track, AudioQuality quality) async {}
-  Future<void> downloadPlaylist(String playlistId, List<UnifiedTrack> tracks, AudioQuality quality) async {}
+  Future<void> downloadPlaylist(String playlistId, List<UnifiedTrack> tracks,
+      AudioQuality quality) async {}
   Future<void> deleteDownload(String trackId) async {}
   Future<void> deletePlaylistDownloads(List<String> trackIds) async {}
   Future<List<dynamic>> getAllDownloads() async => [];

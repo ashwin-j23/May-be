@@ -17,10 +17,17 @@ void main() {
           ShellRoute(
             builder: (context, state, child) => MainShell(child: child),
             routes: [
-              GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
-              GoRoute(path: '/library', builder: (context, state) => const LibraryScreen()),
-              GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
-              GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+              GoRoute(
+                  path: '/', builder: (context, state) => const HomeScreen()),
+              GoRoute(
+                  path: '/library',
+                  builder: (context, state) => const LibraryScreen()),
+              GoRoute(
+                  path: '/search',
+                  builder: (context, state) => const SearchScreen()),
+              GoRoute(
+                  path: '/settings',
+                  builder: (context, state) => const SettingsScreen()),
             ],
           ),
         ],
@@ -47,10 +54,17 @@ void main() {
           ShellRoute(
             builder: (context, state, child) => MainShell(child: child),
             routes: [
-              GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
-              GoRoute(path: '/library', builder: (context, state) => const LibraryScreen()),
-              GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
-              GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+              GoRoute(
+                  path: '/', builder: (context, state) => const HomeScreen()),
+              GoRoute(
+                  path: '/library',
+                  builder: (context, state) => const LibraryScreen()),
+              GoRoute(
+                  path: '/search',
+                  builder: (context, state) => const SearchScreen()),
+              GoRoute(
+                  path: '/settings',
+                  builder: (context, state) => const SettingsScreen()),
             ],
           ),
         ],
@@ -88,7 +102,8 @@ void main() {
           ShellRoute(
             builder: (context, state, child) => MainShell(child: child),
             routes: [
-              GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+              GoRoute(
+                  path: '/', builder: (context, state) => const HomeScreen()),
             ],
           ),
         ],

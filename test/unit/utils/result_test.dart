@@ -36,13 +36,15 @@ void main() {
     });
 
     test('asyncMap transforms Success data asynchronously', () async {
-      final result = await Success<String>('hello').asyncMap((s) async => s.length * 2);
+      final result =
+          await Success<String>('hello').asyncMap((s) async => s.length * 2);
       expect(result, isA<Success<int>>());
       expect((result as Success<int>).data, 10);
     });
 
     test('asyncMap preserves Failure error', () async {
-      final result = await Failure<int>(AppError.network).asyncMap((s) async => s.length);
+      final result =
+          await Failure<int>(AppError.network).asyncMap((s) async => s.length);
       expect(result, isA<Failure<int>>());
       expect((result as Failure<int>).error, AppError.network);
     });

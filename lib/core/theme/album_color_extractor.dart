@@ -33,7 +33,8 @@ class AlbumColorExtractor {
       final frame = await codec.getNextFrame();
       final image = frame.image;
 
-      final byteData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      final byteData =
+          await image.toByteData(format: ui.ImageByteFormat.rawRgba);
       final pixels = byteData!.buffer.asUint8List();
 
       final colorMap = <String, int>{};

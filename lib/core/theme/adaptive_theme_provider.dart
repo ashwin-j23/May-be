@@ -5,7 +5,8 @@ import 'album_color_extractor.dart';
 import 'mood_detector.dart';
 import 'mood_palette_blender.dart';
 
-final adaptiveThemeProvider = ChangeNotifierProvider<AdaptiveThemeNotifier>((ref) {
+final adaptiveThemeProvider =
+    ChangeNotifierProvider<AdaptiveThemeNotifier>((ref) {
   return AdaptiveThemeNotifier();
 });
 
@@ -40,13 +41,14 @@ class AdaptiveThemeNotifier extends ChangeNotifier {
         track.album.coverUrl,
       );
       final mood = MoodDetector.detect(track);
-      final features = track.audioFeatures ?? const AudioFeatures(
-        danceability: 0.5,
-        energy: 0.5,
-        valence: 0.5,
-        acousticness: 0.5,
-        tempo: 120.0,
-      );
+      final features = track.audioFeatures ??
+          const AudioFeatures(
+            danceability: 0.5,
+            energy: 0.5,
+            valence: 0.5,
+            acousticness: 0.5,
+            tempo: 120.0,
+          );
 
       final blended = MoodPaletteBlender.blend(
         extracted: extracted,
@@ -54,7 +56,8 @@ class AdaptiveThemeNotifier extends ChangeNotifier {
         features: features,
       );
 
-      final brightness = MoodPaletteBlender.deriveBrightness(blended.background);
+      final brightness =
+          MoodPaletteBlender.deriveBrightness(blended.background);
       final colorScheme = MoodPaletteBlender.generateColorScheme(
         palette: blended,
         brightness: brightness,

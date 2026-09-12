@@ -8,7 +8,8 @@ void main() {
     });
 
     test('initializeBackgroundService is defined', () {
-      expect(BackgroundTaskManager.initializeBackgroundService, isA<Function>());
+      expect(
+          BackgroundTaskManager.initializeBackgroundService, isA<Function>());
     });
 
     test('callbackDispatcher is defined', () {

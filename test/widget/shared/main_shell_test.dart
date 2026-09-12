@@ -21,9 +21,15 @@ void main() {
           builder: (context, state, child) => MainShell(child: child),
           routes: [
             GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
-            GoRoute(path: '/library', builder: (context, state) => const LibraryScreen()),
-            GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
-            GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+            GoRoute(
+                path: '/library',
+                builder: (context, state) => const LibraryScreen()),
+            GoRoute(
+                path: '/search',
+                builder: (context, state) => const SearchScreen()),
+            GoRoute(
+                path: '/settings',
+                builder: (context, state) => const SettingsScreen()),
           ],
         ),
       ],
@@ -41,7 +47,8 @@ void main() {
   }
 
   group('MainShell', () {
-    testWidgets('renders bottom navigation with 4 destinations', (tester) async {
+    testWidgets('renders bottom navigation with 4 destinations',
+        (tester) async {
       await tester.pumpWidget(buildTestApp(const HomeScreen()));
       await tester.pumpAndSettle();
 

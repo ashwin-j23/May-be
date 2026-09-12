@@ -14,12 +14,14 @@ void main() {
         sourceId: 'spotify:track:123',
         platform: Platform.spotify,
         title: 'Test Track',
-        artists: [UnifiedArtist(
-          id: 'artist-1',
-          sourceId: 'artist-1',
-          platform: Platform.spotify,
-          name: 'Test Artist',
-        )],
+        artists: [
+          UnifiedArtist(
+            id: 'artist-1',
+            sourceId: 'artist-1',
+            platform: Platform.spotify,
+            name: 'Test Artist',
+          )
+        ],
         album: UnifiedAlbum(
           id: 'album-1',
           sourceId: 'album-1',
@@ -48,12 +50,14 @@ void main() {
         sourceId: 'spotify:track:123',
         platform: Platform.spotify,
         title: 'Original',
-        artists: [UnifiedArtist(
-          id: 'a',
-          sourceId: 'a',
-          platform: Platform.spotify,
-          name: 'Artist',
-        )],
+        artists: [
+          UnifiedArtist(
+            id: 'a',
+            sourceId: 'a',
+            platform: Platform.spotify,
+            name: 'Artist',
+          )
+        ],
         album: UnifiedAlbum(
           id: 'album-1',
           sourceId: 'album-1',
@@ -81,8 +85,10 @@ void main() {
         platform: Platform.spotify,
         title: 'Test',
         artists: [
-          UnifiedArtist(id: 'a', sourceId: 'a', platform: Platform.spotify, name: 'A'),
-          UnifiedArtist(id: 'b', sourceId: 'b', platform: Platform.spotify, name: 'B'),
+          UnifiedArtist(
+              id: 'a', sourceId: 'a', platform: Platform.spotify, name: 'A'),
+          UnifiedArtist(
+              id: 'b', sourceId: 'b', platform: Platform.spotify, name: 'B'),
         ],
         album: UnifiedAlbum(
           id: '1',
@@ -105,7 +111,10 @@ void main() {
         sourceId: '1',
         platform: Platform.spotify,
         title: 'Test',
-        artists: [UnifiedArtist(id: 'a', sourceId: 'a', platform: Platform.spotify, name: 'A')],
+        artists: [
+          UnifiedArtist(
+              id: 'a', sourceId: 'a', platform: Platform.spotify, name: 'A')
+        ],
         album: UnifiedAlbum(
           id: '1',
           sourceId: '1',

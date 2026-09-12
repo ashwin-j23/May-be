@@ -59,7 +59,11 @@ class _AboutScreenState extends State<AboutScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isTerms ? 'Terms of Service' : isPrivacy ? 'Privacy Policy' : 'About'),
+        title: Text(isTerms
+            ? 'Terms of Service'
+            : isPrivacy
+                ? 'Privacy Policy'
+                : 'About'),
       ),
       body: body,
     );
@@ -80,12 +84,14 @@ class _AboutScreenState extends State<AboutScreen> {
                   color: theme.colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(24),
                 ),
-                child: Icon(Icons.music_note, size: 56, color: theme.colorScheme.onPrimaryContainer),
+                child: Icon(Icons.music_note,
+                    size: 56, color: theme.colorScheme.onPrimaryContainer),
               ),
               const SizedBox(height: 24),
               Text(
                 'SoundBridge',
-                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.headlineMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
               Text(
@@ -97,23 +103,21 @@ class _AboutScreenState extends State<AboutScreen> {
             ],
           ),
         ),
-
         const SizedBox(height: 40),
-
         Card(
           child: Column(
             children: [
-                _AboutTile(
-                  icon: Icons.description_outlined,
-                  title: 'Terms of Service',
-                  onTap: () => context.push('/settings/about?tab=terms'),
-                ),
-                const Divider(height: 1),
-                _AboutTile(
-                  icon: Icons.privacy_tip_outlined,
-                  title: 'Privacy Policy',
-                  onTap: () => context.push('/settings/about?tab=privacy'),
-                ),
+              _AboutTile(
+                icon: Icons.description_outlined,
+                title: 'Terms of Service',
+                onTap: () => context.push('/settings/about?tab=terms'),
+              ),
+              const Divider(height: 1),
+              _AboutTile(
+                icon: Icons.privacy_tip_outlined,
+                title: 'Privacy Policy',
+                onTap: () => context.push('/settings/about?tab=privacy'),
+              ),
               const Divider(height: 1),
               _AboutTile(
                 icon: Icons.code_outlined,
@@ -123,22 +127,22 @@ class _AboutScreenState extends State<AboutScreen> {
             ],
           ),
         ),
-
         const SizedBox(height: 16),
-
         Card(
           child: Column(
             children: [
               _AboutTile(
                 icon: Icons.feedback_outlined,
                 title: 'Send Feedback',
-                onTap: () => _launchUrl('mailto:feedback@maybe.app?subject=May~be Feedback'),
+                onTap: () => _launchUrl(
+                    'mailto:feedback@maybe.app?subject=May~be Feedback'),
               ),
               const Divider(height: 1),
               _AboutTile(
                 icon: Icons.bug_report_outlined,
                 title: 'Report an Issue',
-                onTap: () => _launchUrl('https://github.com/ashwin-j23/May~be/issues'),
+                onTap: () =>
+                    _launchUrl('https://github.com/ashwin-j23/May~be/issues'),
               ),
               const Divider(height: 1),
               _AboutTile(
@@ -146,16 +150,15 @@ class _AboutScreenState extends State<AboutScreen> {
                 title: 'Share the App',
                 onTap: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Share link copied to clipboard')),
+                    const SnackBar(
+                        content: Text('Share link copied to clipboard')),
                   );
                 },
               ),
             ],
           ),
         ),
-
         const SizedBox(height: 16),
-
         Center(
           child: Text(
             'Made with love by the SoundBridge team',
@@ -183,7 +186,8 @@ class _AboutScreenState extends State<AboutScreen> {
       children: [
         Text(
           'Terms of Service',
-          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 16),
         Text(
@@ -207,7 +211,8 @@ class _AboutScreenState extends State<AboutScreen> {
       children: [
         Text(
           'Privacy Policy',
-          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 16),
         Text(
@@ -230,7 +235,8 @@ class _AboutScreenState extends State<AboutScreen> {
       context: context,
       applicationName: 'SoundBridge',
       applicationVersion: '$_version ($_buildNumber)',
-      applicationIcon: Icon(Icons.music_note, size: 48, color: Theme.of(context).colorScheme.primary),
+      applicationIcon: Icon(Icons.music_note,
+          size: 48, color: Theme.of(context).colorScheme.primary),
     );
   }
 
@@ -290,7 +296,8 @@ class _AboutTile extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
 
-  const _AboutTile({required this.icon, required this.title, required this.onTap});
+  const _AboutTile(
+      {required this.icon, required this.title, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

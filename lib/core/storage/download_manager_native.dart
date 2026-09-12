@@ -15,16 +15,20 @@ class DownloadManager {
   int _activeDownloads = 0;
 
   final Isar isar;
-  final BehaviorSubject<DownloadProgress> _progressSubject = BehaviorSubject<DownloadProgress>.seeded(
-    DownloadProgress('', 0.0, DownloadStatus.started)
-  );
+  final BehaviorSubject<DownloadProgress> _progressSubject =
+      BehaviorSubject<DownloadProgress>.seeded(
+          DownloadProgress('', 0.0, DownloadStatus.started));
 
   Stream<DownloadProgress> get progressStream => _progressSubject.stream;
 
   DownloadManager(this.isar);
 
   Future<void> enqueue(UnifiedTrack track, AudioQuality quality) async {
-    if (await isar.downloadedTracks.filter().trackIdEqualTo(track.id).findFirst() != null) {
+    if (await isar.downloadedTracks
+            .filter()
+            .trackIdEqualTo(track.id)
+            .findFirst() !=
+        null) {
       return;
     }
 
@@ -40,13 +44,15 @@ class DownloadManager {
   }
 
   Future<void> _processQueue() async {
-    if (_isProcessing || _queue.isEmpty || _activeDownloads >= _maxConcurrent) return;
+    if (_isProcessing || _queue.isEmpty || _activeDownloads >= _maxConcurrent)
+      return;
 
     _isProcessing = true;
     final task = _queue.removeAt(0);
     _activeDownloads++;
 
-    _progressSubject.add(DownloadProgress(task.track.id, 0.0, DownloadStatus.started));
+    _progressSubject
+        .add(DownloadProgress(task.track.id, 0.0, DownloadStatus.started));
 
     try {
       final streamUrl = await _getStreamUrl(task.track, task.quality);
@@ -74,13 +80,15 @@ class DownloadManager {
           ..quality = task.quality
           ..downloadedAt = DateTime.now()
           ..lastPlayedAt = DateTime.now()
-          ..playCount = 0
-        );
+          ..playCount = 0);
       });
 
-      _progressSubject.add(DownloadProgress(task.track.id, 1.0, DownloadStatus.completed));
+      _progressSubject
+          .add(DownloadProgress(task.track.id, 1.0, DownloadStatus.completed));
     } catch (e) {
-      _progressSubject.add(DownloadProgress(task.track.id, 0.0, DownloadStatus.failed, error: e.toString()));
+      _progressSubject.add(DownloadProgress(
+          task.track.id, 0.0, DownloadStatus.failed,
+          error: e.toString()));
     } finally {
       _activeDownloads--;
       _isProcessing = false;
@@ -88,14 +96,18 @@ class DownloadManager {
     }
   }
 
-  Future<void> downloadPlaylist(String playlistId, List<UnifiedTrack> tracks, AudioQuality quality) async {
+  Future<void> downloadPlaylist(String playlistId, List<UnifiedTrack> tracks,
+      AudioQuality quality) async {
     for (final track in tracks) {
       await enqueue(track, quality);
     }
   }
 
   Future<void> deleteDownload(String trackId) async {
-    final track = await isar.downloadedTracks.filter().trackIdEqualTo(trackId).findFirst();
+    final track = await isar.downloadedTracks
+        .filter()
+        .trackIdEqualTo(trackId)
+        .findFirst();
     if (track != null) {
       final file = File(track.filePath);
       if (await file.exists()) {
@@ -118,7 +130,10 @@ class DownloadManager {
   }
 
   Future<List<DownloadedTrack>> getDownloadsByPlatform(String platform) async {
-    return await isar.downloadedTracks.filter().platformEqualTo(platform).findAll();
+    return await isar.downloadedTracks
+        .filter()
+        .platformEqualTo(platform)
+        .findAll();
   }
 
   Future<int> _calculateUsedSpace() async {
@@ -126,7 +141,8 @@ class DownloadManager {
   }
 
   Future<void> _freeSpace(int requiredBytes) async {
-    final tracks = await isar.downloadedTracks.where().sortByPlayCount().findAll();
+    final tracks =
+        await isar.downloadedTracks.where().sortByPlayCount().findAll();
 
     var freed = 0;
     for (final track in tracks) {
@@ -143,7 +159,8 @@ class DownloadManager {
     }
   }
 
-  Future<String?> _getStreamUrl(UnifiedTrack track, AudioQuality quality) async {
+  Future<String?> _getStreamUrl(
+      UnifiedTrack track, AudioQuality quality) async {
     return track.streamUrl;
   }
 
@@ -155,7 +172,8 @@ class DownloadManager {
 
   Future<String> _getLocalFilePath(UnifiedTrack track) async {
     final dir = await getApplicationDocumentsDirectory();
-    final platformDir = Directory('${dir.path}/downloads/${track.platform.name}');
+    final platformDir =
+        Directory('${dir.path}/downloads/${track.platform.name}');
     await platformDir.create(recursive: true);
 
     final safeTitle = track.title.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');

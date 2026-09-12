@@ -4,20 +4,12 @@ import '../platform/platform_adapter_factory.dart';
 
 class QualitySelector {
   static const _qualityTiers = <AudioQualityConfig>[
-    AudioQualityConfig(name: 'LOSSLESS', bitrate: 1411, formats: [
-      'flac',
-      'alac'
-    ]),
-    AudioQualityConfig(name: 'VERY_HIGH', bitrate: 320, formats: [
-      'mp3',
-      'aac',
-      'mp4'
-    ]),
+    AudioQualityConfig(
+        name: 'LOSSLESS', bitrate: 1411, formats: ['flac', 'alac']),
+    AudioQualityConfig(
+        name: 'VERY_HIGH', bitrate: 320, formats: ['mp3', 'aac', 'mp4']),
     AudioQualityConfig(name: 'HIGH', bitrate: 256, formats: ['aac']),
-    AudioQualityConfig(name: 'MEDIUM', bitrate: 128, formats: [
-      'aac',
-      'mp3'
-    ]),
+    AudioQualityConfig(name: 'MEDIUM', bitrate: 128, formats: ['aac', 'mp3']),
   ];
 
   final PlatformAdapterFactory _adapterFactory;
@@ -37,11 +29,9 @@ class QualitySelector {
         return _fallbackStreamConfig(track);
       }
 
-      final streamConfig =
-          await adapter.getStreamUrl(track, preferredQuality);
+      final streamConfig = await adapter.getStreamUrl(track, preferredQuality);
 
-      if (streamConfig.streams != null &&
-          streamConfig.streams!.isNotEmpty) {
+      if (streamConfig.streams != null && streamConfig.streams!.isNotEmpty) {
         final availableStreams = streamConfig.streams!;
 
         final tierFiltered = availableStreams.where((stream) {
@@ -49,9 +39,7 @@ class QualitySelector {
           return stream.bitrate <= 160;
         }).toList();
 
-        final pool = tierFiltered.isEmpty
-            ? availableStreams
-            : tierFiltered;
+        final pool = tierFiltered.isEmpty ? availableStreams : tierFiltered;
 
         pool.sort((a, b) {
           final bitrateDiff = b.bitrate - a.bitrate;
@@ -114,8 +102,7 @@ class QualitySelector {
     UserSubscriptionTier tier, {
     AudioQuality preferredQuality = AudioQuality.lossless,
   }) async {
-    return selectBestStream(track, tier,
-        preferredQuality: preferredQuality);
+    return selectBestStream(track, tier, preferredQuality: preferredQuality);
   }
 
   Future<StreamConfig> getNextQualityStream(
@@ -134,8 +121,7 @@ class QualitySelector {
     final nextIndex = (currentIndex + 1).clamp(0, qualities.length - 1);
     final nextQuality = qualities[nextIndex];
 
-    return selectBestStream(track, tier,
-        preferredQuality: nextQuality);
+    return selectBestStream(track, tier, preferredQuality: nextQuality);
   }
 
   bool isStreamUrlExpired(StreamConfig config) {

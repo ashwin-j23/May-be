@@ -24,8 +24,10 @@ void main() {
 
     test('getAllAdapters returns all registered adapters', () {
       final vault = TokenVault(const FlutterSecureStorage());
-      PlatformAdapterFactory.registerAdapter(Platform.spotify, SpotifyAdapter(vault));
-      PlatformAdapterFactory.registerAdapter(Platform.youtubeMusic, YouTubeMusicAdapter(vault));
+      PlatformAdapterFactory.registerAdapter(
+          Platform.spotify, SpotifyAdapter(vault));
+      PlatformAdapterFactory.registerAdapter(
+          Platform.youtubeMusic, YouTubeMusicAdapter(vault));
 
       final adapters = PlatformAdapterFactory.getAllAdapters();
       expect(adapters.length, 2);
@@ -33,8 +35,10 @@ void main() {
 
     test('fetchAllPlaylists aggregates from all adapters', () async {
       final vault = TokenVault(const FlutterSecureStorage());
-      PlatformAdapterFactory.registerAdapter(Platform.spotify, SpotifyAdapter(vault));
-      PlatformAdapterFactory.registerAdapter(Platform.youtubeMusic, YouTubeMusicAdapter(vault));
+      PlatformAdapterFactory.registerAdapter(
+          Platform.spotify, SpotifyAdapter(vault));
+      PlatformAdapterFactory.registerAdapter(
+          Platform.youtubeMusic, YouTubeMusicAdapter(vault));
 
       final playlists = await PlatformAdapterFactory.fetchAllPlaylists();
       expect(playlists, isA<List<UnifiedPlaylist>>());
@@ -42,8 +46,10 @@ void main() {
 
     test('fetchAllSavedTracks aggregates from all adapters', () async {
       final vault = TokenVault(const FlutterSecureStorage());
-      PlatformAdapterFactory.registerAdapter(Platform.spotify, SpotifyAdapter(vault));
-      PlatformAdapterFactory.registerAdapter(Platform.youtubeMusic, YouTubeMusicAdapter(vault));
+      PlatformAdapterFactory.registerAdapter(
+          Platform.spotify, SpotifyAdapter(vault));
+      PlatformAdapterFactory.registerAdapter(
+          Platform.youtubeMusic, YouTubeMusicAdapter(vault));
 
       final tracks = await PlatformAdapterFactory.fetchAllSavedTracks();
       expect(tracks, isA<List<UnifiedTrack>>());
@@ -51,7 +57,8 @@ void main() {
 
     test('logoutAll clears adapters', () async {
       final vault = TokenVault(const FlutterSecureStorage());
-      PlatformAdapterFactory.registerAdapter(Platform.spotify, SpotifyAdapter(vault));
+      PlatformAdapterFactory.registerAdapter(
+          Platform.spotify, SpotifyAdapter(vault));
       expect(PlatformAdapterFactory.getAllAdapters().length, 1);
 
       await PlatformAdapterFactory.logoutAll();

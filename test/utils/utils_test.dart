@@ -88,7 +88,8 @@ void main() {
 
     test('sanitizeFilename removes invalid characters', () {
       expect(StringUtils.sanitizeFilename('file<name>.mp3'), 'file_name_.mp3');
-      expect(StringUtils.sanitizeFilename('normal_file.mp3'), 'normal_file.mp3');
+      expect(
+          StringUtils.sanitizeFilename('normal_file.mp3'), 'normal_file.mp3');
     });
 
     test('splitAndTrim splits and trims', () {

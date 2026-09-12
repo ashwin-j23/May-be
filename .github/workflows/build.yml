@@ -45,14 +45,17 @@ jobs:
       - name: Build APK
         run: flutter build apk --debug
 
-      - name: Build debug IPA
-        run: flutter build ipa --debug --no-codesign
+      # `flutter build ipa` requires macOS/Xcode — this job runs on
+      # ubuntu-latest and could never succeed here regardless of app code;
+      # it just always failed the job. Real iOS builds already have their
+      # own macOS-runner job elsewhere ("CI / Build iOS IPA") — this was an
+      # erroneous duplicate, not a second real build path, so removed
+      # rather than given a runner it can't have without splitting this
+      # single job in two.
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: build-artifacts
-          path: |
-            build/app/outputs/flutter-apk/app-debug.apk
-            build/ios/ipa/*.ipa
+          path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 7

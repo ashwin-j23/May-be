@@ -13,9 +13,9 @@ class SpotifyAdapter implements PlatformAdapter {
 
   SpotifyAdapter(this._vault)
       : _dio = Dio(BaseOptions(
-            baseUrl: 'https://api.spotify.com/v1',
-            headers: {'Content-Type': 'application/json'},
-          )) {
+          baseUrl: 'https://api.spotify.com/v1',
+          headers: {'Content-Type': 'application/json'},
+        )) {
     _dio.interceptors.add(PrettyDioLogger(
       requestHeader: true,
       requestBody: true,
@@ -70,16 +70,20 @@ class SpotifyAdapter implements PlatformAdapter {
 
     await _setAccessToken(tokens.accessToken);
 
-    final playlistsResponse = await _dio.get('/me/playlists', queryParameters: {'limit': 1});
+    final playlistsResponse =
+        await _dio.get('/me/playlists', queryParameters: {'limit': 1});
     final totalPlaylists = playlistsResponse.data['total'] ?? 0;
 
-    final savedTracksResponse = await _dio.get('/me/tracks', queryParameters: {'limit': 1});
+    final savedTracksResponse =
+        await _dio.get('/me/tracks', queryParameters: {'limit': 1});
     final totalTracks = savedTracksResponse.data['total'] ?? 0;
 
-    final savedAlbumsResponse = await _dio.get('/me/albums', queryParameters: {'limit': 1});
+    final savedAlbumsResponse =
+        await _dio.get('/me/albums', queryParameters: {'limit': 1});
     final totalAlbums = savedAlbumsResponse.data['total'] ?? 0;
 
-    final artistsResponse = await _dio.get('/me/following', queryParameters: {'type': 'artist', 'limit': 1});
+    final artistsResponse = await _dio
+        .get('/me/following', queryParameters: {'type': 'artist', 'limit': 1});
     final totalArtists = artistsResponse.data['artists']?['total'] ?? 0;
 
     return LibrarySummary(
@@ -92,7 +96,8 @@ class SpotifyAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedPlaylist>> fetchPlaylists({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedPlaylist>> fetchPlaylists(
+      {int limit = 50, int offset = 0}) async {
     final tokens = await _vault.getTokens('spotify');
     if (tokens == null) throw Exception('Not authenticated');
 
@@ -104,20 +109,22 @@ class SpotifyAdapter implements PlatformAdapter {
     });
 
     final items = response.data['items'] as List;
-    return items.map((item) => UnifiedPlaylist(
-      id: item['id'],
-      sourceId: item['id'],
-      platform: Platform.spotify,
-      name: item['name'],
-      description: item['description'],
-      coverUrl: item['images']?.isNotEmpty == true
-          ? item['images'][0]['url']
-          : 'https://via.placeholder.com/300',
-      trackCount: item['tracks']['total'],
-      isOwner: item['owner']['id'] == 'me',
-      collaborative: item['collaborative'] ?? false,
-      lastModified: DateTime.now(),
-    )).toList();
+    return items
+        .map((item) => UnifiedPlaylist(
+              id: item['id'],
+              sourceId: item['id'],
+              platform: Platform.spotify,
+              name: item['name'],
+              description: item['description'],
+              coverUrl: item['images']?.isNotEmpty == true
+                  ? item['images'][0]['url']
+                  : 'https://via.placeholder.com/300',
+              trackCount: item['tracks']['total'],
+              isOwner: item['owner']['id'] == 'me',
+              collaborative: item['collaborative'] ?? false,
+              lastModified: DateTime.now(),
+            ))
+        .toList();
   }
 
   @override
@@ -132,7 +139,8 @@ class SpotifyAdapter implements PlatformAdapter {
     var hasMore = true;
 
     while (hasMore) {
-      final response = await _dio.get('/playlists/$playlistId/tracks', queryParameters: {
+      final response =
+          await _dio.get('/playlists/$playlistId/tracks', queryParameters: {
         'limit': 100,
         'offset': offset,
       });
@@ -152,7 +160,8 @@ class SpotifyAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedTrack>> fetchSavedTracks({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedTrack>> fetchSavedTracks(
+      {int limit = 50, int offset = 0}) async {
     final tokens = await _vault.getTokens('spotify');
     if (tokens == null) throw Exception('Not authenticated');
 
@@ -164,11 +173,14 @@ class SpotifyAdapter implements PlatformAdapter {
     });
 
     final items = response.data['items'] as List;
-    return items.map((item) => MetadataNormalizer.normalizeSpotifyTrack(item['track'])).toList();
+    return items
+        .map((item) => MetadataNormalizer.normalizeSpotifyTrack(item['track']))
+        .toList();
   }
 
   @override
-  Future<List<UnifiedAlbum>> fetchSavedAlbums({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedAlbum>> fetchSavedAlbums(
+      {int limit = 50, int offset = 0}) async {
     final tokens = await _vault.getTokens('spotify');
     if (tokens == null) throw Exception('Not authenticated');
 
@@ -199,7 +211,8 @@ class SpotifyAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedArtist>> fetchFollowedArtists({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedArtist>> fetchFollowedArtists(
+      {int limit = 50, int offset = 0}) async {
     final tokens = await _vault.getTokens('spotify');
     if (tokens == null) throw Exception('Not authenticated');
 
@@ -212,26 +225,30 @@ class SpotifyAdapter implements PlatformAdapter {
     });
 
     final artists = response.data['artists']['items'] as List;
-    return artists.map((artist) => UnifiedArtist(
-      id: artist['id'],
-      sourceId: artist['id'],
-      platform: Platform.spotify,
-      name: artist['name'],
-      imageUrl: artist['images']?.isNotEmpty == true
-          ? artist['images'][0]['url']
-          : null,
-      genres: List<String>.from(artist['genres'] ?? []),
-    )).toList();
+    return artists
+        .map((artist) => UnifiedArtist(
+              id: artist['id'],
+              sourceId: artist['id'],
+              platform: Platform.spotify,
+              name: artist['name'],
+              imageUrl: artist['images']?.isNotEmpty == true
+                  ? artist['images'][0]['url']
+                  : null,
+              genres: List<String>.from(artist['genres'] ?? []),
+            ))
+        .toList();
   }
 
   @override
-  Future<StreamConfig> getStreamUrl(UnifiedTrack track, AudioQuality preferredQuality) async {
+  Future<StreamConfig> getStreamUrl(
+      UnifiedTrack track, AudioQuality preferredQuality) async {
     final tokens = await _vault.getTokens('spotify');
     if (tokens == null) throw Exception('Not authenticated');
 
     // Try spclient endpoint first (higher quality)
-    final spclientUrl = 'https://spclient.wg.spotify.com/playback/v1/track/${track.sourceId}?format=mp3';
-    
+    final spclientUrl =
+        'https://spclient.wg.spotify.com/playback/v1/track/${track.sourceId}?format=mp3';
+
     try {
       final response = await _dio.get(
         spclientUrl,
@@ -293,7 +310,8 @@ class SpotifyAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedTrack>> search(String query, {int limit = 20, int offset = 0}) async {
+  Future<List<UnifiedTrack>> search(String query,
+      {int limit = 20, int offset = 0}) async {
     final tokens = await _vault.getTokens('spotify');
     if (tokens == null) throw Exception('Not authenticated');
 
@@ -307,7 +325,9 @@ class SpotifyAdapter implements PlatformAdapter {
     });
 
     final items = response.data['tracks']?['items'] as List? ?? [];
-    return items.map((item) => MetadataNormalizer.normalizeSpotifyTrack(item)).toList();
+    return items
+        .map((item) => MetadataNormalizer.normalizeSpotifyTrack(item))
+        .toList();
   }
 
   @override
@@ -339,12 +359,15 @@ class SpotifyAdapter implements PlatformAdapter {
 
     await _setAccessToken(tokens.accessToken);
 
-    final response = await _dio.get('/me/player/recently-played', queryParameters: {
+    final response =
+        await _dio.get('/me/player/recently-played', queryParameters: {
       'limit': 20,
     });
 
     final items = response.data['items'] as List;
-    return items.map((item) => MetadataNormalizer.normalizeSpotifyTrack(item['track'])).toList();
+    return items
+        .map((item) => MetadataNormalizer.normalizeSpotifyTrack(item['track']))
+        .toList();
   }
 
   @override
@@ -360,6 +383,8 @@ class SpotifyAdapter implements PlatformAdapter {
     });
 
     final tracks = response.data['tracks'] as List;
-    return tracks.map((track) => MetadataNormalizer.normalizeSpotifyTrack(track)).toList();
+    return tracks
+        .map((track) => MetadataNormalizer.normalizeSpotifyTrack(track))
+        .toList();
   }
 }

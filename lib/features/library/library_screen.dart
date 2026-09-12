@@ -55,7 +55,8 @@ class _PlaylistsTab extends ConsumerStatefulWidget {
   ConsumerState<_PlaylistsTab> createState() => _PlaylistsTabState();
 }
 
-class _PlaylistsTabState extends ConsumerState<_PlaylistsTab> with AutomaticKeepAliveClientMixin {
+class _PlaylistsTabState extends ConsumerState<_PlaylistsTab>
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -63,7 +64,7 @@ class _PlaylistsTabState extends ConsumerState<_PlaylistsTab> with AutomaticKeep
   Widget build(BuildContext context) {
     super.build(context);
     final playlistsAsync = ref.watch(playlistsProvider(0));
-    
+
     return playlistsAsync.when(
       data: (playlists) {
         if (playlists.isEmpty) {
@@ -84,7 +85,8 @@ class _PlaylistsTabState extends ConsumerState<_PlaylistsTab> with AutomaticKeep
                   errorWidget: (context, url, error) => Container(
                     width: 56,
                     height: 56,
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    color:
+                        Theme.of(context).colorScheme.surfaceContainerHighest,
                     child: const Icon(Icons.playlist_play),
                   ),
                 ),
@@ -115,7 +117,8 @@ class _TracksTab extends ConsumerStatefulWidget {
   ConsumerState<_TracksTab> createState() => _TracksTabState();
 }
 
-class _TracksTabState extends ConsumerState<_TracksTab> with AutomaticKeepAliveClientMixin {
+class _TracksTabState extends ConsumerState<_TracksTab>
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -123,7 +126,7 @@ class _TracksTabState extends ConsumerState<_TracksTab> with AutomaticKeepAliveC
   Widget build(BuildContext context) {
     super.build(context);
     final tracksAsync = ref.watch(savedTracksProvider(0));
-    
+
     return tracksAsync.when(
       data: (tracks) {
         if (tracks.isEmpty) {
@@ -144,7 +147,8 @@ class _TracksTabState extends ConsumerState<_TracksTab> with AutomaticKeepAliveC
                   errorWidget: (context, url, error) => Container(
                     width: 56,
                     height: 56,
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    color:
+                        Theme.of(context).colorScheme.surfaceContainerHighest,
                     child: const Icon(Icons.music_note),
                   ),
                 ),
@@ -175,7 +179,8 @@ class _AlbumsTab extends ConsumerStatefulWidget {
   ConsumerState<_AlbumsTab> createState() => _AlbumsTabState();
 }
 
-class _AlbumsTabState extends ConsumerState<_AlbumsTab> with AutomaticKeepAliveClientMixin {
+class _AlbumsTabState extends ConsumerState<_AlbumsTab>
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -183,7 +188,7 @@ class _AlbumsTabState extends ConsumerState<_AlbumsTab> with AutomaticKeepAliveC
   Widget build(BuildContext context) {
     super.build(context);
     final albumsAsync = ref.watch(savedAlbumsProvider(0));
-    
+
     return albumsAsync.when(
       data: (albums) {
         if (albums.isEmpty) {
@@ -213,16 +218,18 @@ class _AlbumsTabState extends ConsumerState<_AlbumsTab> with AutomaticKeepAliveC
                     errorWidget: (context, url, error) => Container(
                       width: double.infinity,
                       height: 150,
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      color:
+                          Theme.of(context).colorScheme.surfaceContainerHighest,
                       child: const Icon(Icons.album),
                     ),
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(album.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(album.tracks.first.artistNames, 
-                     style: Theme.of(context).textTheme.bodySmall,
-                     maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(album.tracks.first.artistNames,
+                    style: Theme.of(context).textTheme.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
               ],
             );
           },
@@ -251,7 +258,8 @@ class _ArtistsTab extends ConsumerStatefulWidget {
   ConsumerState<_ArtistsTab> createState() => _ArtistsTabState();
 }
 
-class _ArtistsTabState extends ConsumerState<_ArtistsTab> with AutomaticKeepAliveClientMixin {
+class _ArtistsTabState extends ConsumerState<_ArtistsTab>
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -259,7 +267,7 @@ class _ArtistsTabState extends ConsumerState<_ArtistsTab> with AutomaticKeepAliv
   Widget build(BuildContext context) {
     super.build(context);
     final artistsAsync = ref.watch(followedArtistsProvider(0));
-    
+
     return artistsAsync.when(
       data: (artists) {
         if (artists.isEmpty) {

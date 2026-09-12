@@ -46,7 +46,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Biometric authentication is not available on this device')),
+          const SnackBar(
+              content: Text(
+                  'Biometric authentication is not available on this device')),
         );
       }
       return;
@@ -88,10 +90,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Disconnect Spotify?'),
-        content: const Text('You will need to re-authenticate to access Spotify features.'),
+        content: const Text(
+            'You will need to re-authenticate to access Spotify features.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Disconnect')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Disconnect')),
         ],
       ),
     );
@@ -126,12 +133,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         CircleAvatar(
                           radius: 48,
                           backgroundColor: theme.colorScheme.primaryContainer,
-                          child: Icon(Icons.person, size: 48, color: theme.colorScheme.onPrimaryContainer),
+                          child: Icon(Icons.person,
+                              size: 48,
+                              color: theme.colorScheme.onPrimaryContainer),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           _displayName ?? 'Guest User',
-                          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                          style: theme.textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -145,28 +155,27 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-
                 Text(
                   'Security',
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
-
                 SwitchListTile(
                   title: const Text('Biometric Lock'),
-                  subtitle: const Text('Require biometric authentication to open the app'),
+                  subtitle: const Text(
+                      'Require biometric authentication to open the app'),
                   secondary: const Icon(Icons.fingerprint),
                   value: _biometricEnabled,
                   onChanged: _isLoading ? null : (_) => _toggleBiometric(),
                 ),
                 const SizedBox(height: 24),
-
                 Text(
                   'Connected Services',
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
-
                 ListTile(
                   leading: Container(
                     width: 40,
@@ -175,12 +184,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       color: const Color(0xFF1DB954).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.music_note, color: Color(0xFF1DB954)),
+                    child:
+                        const Icon(Icons.music_note, color: Color(0xFF1DB954)),
                   ),
                   title: const Text('Spotify'),
-                  subtitle: Text(_displayName != null ? 'Connected' : 'Not connected'),
+                  subtitle: Text(
+                      _displayName != null ? 'Connected' : 'Not connected'),
                   trailing: _displayName != null
-                      ? TextButton(onPressed: _logout, child: const Text('Disconnect'))
+                      ? TextButton(
+                          onPressed: _logout, child: const Text('Disconnect'))
                       : ElevatedButton(
                           onPressed: _isLoading ? null : _connectSpotify,
                           style: ElevatedButton.styleFrom(
@@ -190,14 +202,13 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                           child: const Text('Connect'),
                         ),
                 ),
-
                 const SizedBox(height: 24),
                 Text(
                   'App Information',
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
-
                 ListTile(
                   leading: const Icon(Icons.info_outline),
                   title: const Text('Version'),

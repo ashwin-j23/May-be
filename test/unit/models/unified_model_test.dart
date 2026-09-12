@@ -8,12 +8,14 @@ void main() {
       sourceId: 'src-1',
       platform: Platform.spotify,
       title: 'Test Track',
-      artists: [UnifiedArtist(
-        id: 'artist-1',
-        sourceId: 'src-artist-1',
-        platform: Platform.spotify,
-        name: 'Test Artist',
-      )],
+      artists: [
+        UnifiedArtist(
+          id: 'artist-1',
+          sourceId: 'src-artist-1',
+          platform: Platform.spotify,
+          name: 'Test Artist',
+        )
+      ],
       album: UnifiedAlbum(
         id: 'album-1',
         sourceId: 'src-album-1',
@@ -59,10 +61,16 @@ void main() {
       final multiArtistTrack = track.copyWith(
         artists: [
           UnifiedArtist(
-            id: 'a1', sourceId: 's1', platform: Platform.spotify, name: 'A',
+            id: 'a1',
+            sourceId: 's1',
+            platform: Platform.spotify,
+            name: 'A',
           ),
           UnifiedArtist(
-            id: 'a2', sourceId: 's2', platform: Platform.spotify, name: 'B',
+            id: 'a2',
+            sourceId: 's2',
+            platform: Platform.spotify,
+            name: 'B',
           ),
         ],
       );
@@ -96,19 +104,25 @@ void main() {
         title: 'Test Album',
         coverUrl: 'https://example.com/cover.jpg',
         releaseDate: DateTime(2024, 1, 1),
-        tracks: [UnifiedTrack(
-          id: 't1',
-          sourceId: 's1',
-          platform: Platform.spotify,
-          title: 'T1',
-          artists: [],
-          album: UnifiedAlbum(
-            id: 'a1', sourceId: 's1', platform: Platform.spotify,
-            title: 'A', coverUrl: '', releaseDate: DateTime.now(),
-          ),
-          durationMs: 1000,
-          lastPlayed: DateTime.now(),
-        )],
+        tracks: [
+          UnifiedTrack(
+            id: 't1',
+            sourceId: 's1',
+            platform: Platform.spotify,
+            title: 'T1',
+            artists: [],
+            album: UnifiedAlbum(
+              id: 'a1',
+              sourceId: 's1',
+              platform: Platform.spotify,
+              title: 'A',
+              coverUrl: '',
+              releaseDate: DateTime.now(),
+            ),
+            durationMs: 1000,
+            lastPlayed: DateTime.now(),
+          )
+        ],
       );
       expect(album.id, 'album-1');
       expect(album.title, 'Test Album');

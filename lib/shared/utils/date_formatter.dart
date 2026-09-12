@@ -15,7 +15,9 @@ class DateFormatter {
     }
     final minutes = totalSeconds ~/ 60;
     final seconds = totalSeconds % 60;
-    return seconds > 0 ? '$minutes:${seconds.toString().padLeft(2, '0')}' : '$minutes:00';
+    return seconds > 0
+        ? '$minutes:${seconds.toString().padLeft(2, '0')}'
+        : '$minutes:00';
   }
 
   static String formatRelativeTime(DateTime dateTime) {
@@ -54,8 +56,18 @@ class DateFormatter {
 
   static String formatDateLong(DateTime dateTime) {
     final months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
     ];
     final month = months[dateTime.month - 1];
     final day = dateTime.day;
