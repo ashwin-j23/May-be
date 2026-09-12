@@ -5,7 +5,13 @@ RUN apk add --no-cache python3 make g++ openssl
 WORKDIR /app
 
 COPY backend/package*.json ./
-RUN npm ci --only=production
+# Not --only=production: this stage needs devDependencies too, since
+# `npm run build` below runs `tsc`, which only exists as a dev dependency.
+# The final stage still only ships dist/ + this stage's node_modules, so
+# devDependencies do end up in the runtime image — a real but minor
+# size/surface trade-off, not a correctness issue; a leaner fix would split
+# this into a separate production-only install stage for the final COPY.
+RUN npm ci
 
 COPY backend/tsconfig.json ./
 COPY backend/src ./src
