@@ -31,15 +31,13 @@ tasks.register<Delete>("clean") {
 afterEvaluate {
     subprojects.forEach { project ->
         val androidExtension = project.extensions.findByName("android")
-        if (androidExtension != null) {
-            val android = androidExtension as org.gradle.api.plugins.ExtensionAware
-            val extensions = android.extensions
-            val namespaceProperty = extensions.extraProperties.properties["namespace"]
-            if (namespaceProperty == null) {
-                extensions.extraProperties.set("namespace", project.group.toString())
-            }
-            if (project.name == "isar_flutter_libs") {
-                extensions.extraProperties.set("namespace", "dev.isar.isar_flutter_libs")
+        if (androidExtension is com.android.build.gradle.BaseExtension) {
+            if (androidExtension.namespace == null) {
+                androidExtension.namespace = if (project.name == "isar_flutter_libs") {
+                    "dev.isar.isar_flutter_libs"
+                } else {
+                    project.group.toString()
+                }
             }
         }
     }
