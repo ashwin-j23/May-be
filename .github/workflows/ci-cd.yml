@@ -40,19 +40,38 @@ jobs:
         # it's cleaned up on purpose; only errors should.
         run: flutter analyze lib/ --no-fatal-warnings --no-fatal-infos
 
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: analyze
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Generate code
+        run: flutter pub run build_runner build --delete-conflicting-outputs
+
       - name: Run tests
         # Known-failing: test/ predates the app's current APIs wholesale
         # (SoundBridgeApp, removed AppConfig fields, etc.) and needs a real
         # rewrite. Left un-suppressed on purpose — this should stay red
-        # until that happens, not be quietly hidden.
+        # until that happens, not be quietly hidden. Split into its own
+        # job so it doesn't block Analyze & Format, Build Android/iOS.
         run: flutter test --coverage
 
       - name: Upload coverage
         uses: codecov/codecov-action@v5
         with:
           files: ./coverage/lcov.info
-
-  build-android:
+d-android:
     name: Build Android
     runs-on: ubuntu-latest
     needs: analyze
