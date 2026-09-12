@@ -23,8 +23,8 @@ dependencies:
   just_audio_web: ^0.4.16
 
   # Authentication
-    flutter_appauth: 9.0.1
-    flutter_secure_storage: ^9.2.4
+  flutter_appauth: 9.0.1
+  flutter_secure_storage: ^9.2.4
   local_auth: ^2.3.0
   google_sign_in: ^6.2.1
   sign_in_with_apple: ^6.1.2
