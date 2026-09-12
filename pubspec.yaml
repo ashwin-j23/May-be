@@ -55,7 +55,7 @@ dependencies:
   logger: ^2.7.0
   uuid: ^4.6.0
   crypto: ^3.0.7
-  url_launcher: ^6.3.2
+  url_launcher: ^6.3.1
   permission_handler: ^11.4.0
   webview_flutter: ^4.10.0
 
