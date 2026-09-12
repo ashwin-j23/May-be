@@ -19,7 +19,7 @@ dependencies:
 
   # Audio
   just_audio: ^0.9.46
-  audio_service: ^0.18.19
+  audio_service: ^0.18.17
   just_audio_web: ^0.4.16
 
   # Authentication
