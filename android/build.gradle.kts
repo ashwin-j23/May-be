@@ -41,6 +41,18 @@ fun Project.configureNamespaceIfMissing() {
     }
 }
 
+fun Project.configureCompileSdkIfLower() {
+    val androidExtension = extensions.findByName("android")
+    if (androidExtension is com.android.build.gradle.BaseExtension) {
+        val current = androidExtension.compileSdkVersion
+            ?.removePrefix("android-")
+            ?.toIntOrNull()
+        if (current == null || current < 36) {
+            androidExtension.compileSdkVersion("android-36")
+        }
+    }
+}
+
 subprojects {
     // Some subprojects may already be evaluated by the time this runs
     // (evaluationDependsOn(":app") above forces early evaluation order),
@@ -50,9 +62,11 @@ subprojects {
     // for subprojects that have not evaluated yet.
     if (state.executed) {
         configureNamespaceIfMissing()
+        configureCompileSdkIfLower()
     } else {
         afterEvaluate {
             configureNamespaceIfMissing()
+            configureCompileSdkIfLower()
         }
     }
 }
