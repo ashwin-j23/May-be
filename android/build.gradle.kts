@@ -28,17 +28,31 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-subprojects {
-    afterEvaluate {
-        val androidExtension = extensions.findByName("android")
-        if (androidExtension is com.android.build.gradle.BaseExtension) {
-            if (androidExtension.namespace == null) {
-                androidExtension.namespace = if (name == "isar_flutter_libs") {
-                    "dev.isar.isar_flutter_libs"
-                } else {
-                    group.toString()
-                }
+fun Project.configureNamespaceIfMissing() {
+    val androidExtension = extensions.findByName("android")
+    if (androidExtension is com.android.build.gradle.BaseExtension) {
+        if (androidExtension.namespace == null) {
+            androidExtension.namespace = if (name == "isar_flutter_libs") {
+                "dev.isar.isar_flutter_libs"
+            } else {
+                group.toString()
             }
+        }
+    }
+}
+
+subprojects {
+    // Some subprojects may already be evaluated by the time this runs
+    // (evaluationDependsOn(":app") above forces early evaluation order),
+    // so calling afterEvaluate on them here throws "Cannot run
+    // Project.afterEvaluate(Action) when the project is already evaluated."
+    // Configure immediately for those, and only defer via afterEvaluate
+    // for subprojects that have not evaluated yet.
+    if (state.executed) {
+        configureNamespaceIfMissing()
+    } else {
+        afterEvaluate {
+            configureNamespaceIfMissing()
         }
     }
 }
