@@ -235,7 +235,11 @@ jobs:
           cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
-        run: cd backend && npm ci
+        # --ignore-scripts: don't run install-time lifecycle scripts from
+        # dependencies (flagged by SonarCloud as security-sensitive). Safe
+        # here because Prisma client generation is already an explicit,
+        # separate step below rather than relying on a postinstall hook.
+        run: cd backend && npm ci --ignore-scripts
 
       - name: Generate Prisma client
         run: cd backend && npm run prisma:generate
@@ -265,7 +269,11 @@ jobs:
           path: ./android-build/
 
       - name: Install Firebase CLI
-        run: curl -sL https://firebase.tools | bash
+        # Installed from the npm registry rather than `curl | bash`ing the
+        # firebase.tools installer script — SonarCloud flags piping a
+        # downloaded script straight into a shell as security-sensitive
+        # (no integrity verification of what's being executed).
+        run: npm install -g firebase-tools
 
       - name: Deploy to Firebase App Distribution
         env:
