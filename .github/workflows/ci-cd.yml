@@ -272,8 +272,12 @@ jobs:
         # Installed from the npm registry rather than `curl | bash`ing the
         # firebase.tools installer script — SonarCloud flags piping a
         # downloaded script straight into a shell as security-sensitive
-        # (no integrity verification of what's being executed).
-        run: npm install -g firebase-tools
+        # (no integrity verification of what's being executed). Pinned to
+        # an exact version (no floating "latest") and --ignore-scripts,
+        # same rationale as the backend `npm ci` step above, to satisfy
+        # SonarCloud's dependency-locking and lifecycle-script rules for
+        # a global install too.
+        run: npm install -g firebase-tools@15.30.0 --ignore-scripts
 
       - name: Deploy to Firebase App Distribution
         env:
