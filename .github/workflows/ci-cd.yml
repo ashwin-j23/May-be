@@ -24,7 +24,7 @@ jobs:
           channel: stable
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
@@ -54,7 +54,7 @@ jobs:
           channel: stable
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
@@ -92,7 +92,7 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
@@ -126,7 +126,7 @@ jobs:
           channel: stable
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
@@ -159,7 +159,7 @@ jobs:
           channel: stable
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
