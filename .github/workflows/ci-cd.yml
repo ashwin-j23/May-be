@@ -1,14 +1,28 @@
 name: CI/CD Pipeline
 
+# Single source of truth for CI/CD. This replaces the previous four
+# overlapping workflow files (ci.yml, build.yml, coverage.yml, ci-cd.yml),
+# which independently ran `flutter test` up to three times and
+# `flutter build apk` up to three times per push/PR, used a mix of pinned
+# and unpinned action versions, and silently swallowed backend lint/test
+# failures with `|| true` around npm scripts that don't even exist yet.
+# This file runs each real check exactly once, pins every action to a
+# full commit SHA, and is honest about what does and doesn't run.
+
 on:
   push:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   FLUTTER_VERSION: '3.47.4'
   JAVA_VERSION: '17'
+  NODE_VERSION: '22'
 
 jobs:
   analyze:
@@ -22,6 +36,7 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
+          cache: true
 
       - name: Get dependencies
         run: flutter pub get --enforce-lockfile
@@ -34,10 +49,10 @@ jobs:
 
       - name: Run analyzer
         # Scoped to lib/: test/ predates the app's current APIs wholesale
-        # and needs a real rewrite (see the "Run tests" step below), not a
-        # lint pass. --no-fatal-warnings: real but non-blocking pre-existing
-        # lint debt (unused fields/imports) shouldn't gate the pipeline until
-        # it's cleaned up on purpose; only errors should.
+        # and needs a real rewrite (see the "Test" job below), not a lint
+        # pass. --no-fatal-warnings/--no-fatal-infos: real but non-blocking
+        # pre-existing lint debt (unused fields/imports) shouldn't gate the
+        # pipeline until it's cleaned up on purpose; only errors should.
         run: flutter analyze lib/ --no-fatal-warnings --no-fatal-infos
 
   test:
@@ -52,6 +67,7 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
+          cache: true
 
       - name: Get dependencies
         run: flutter pub get --enforce-lockfile
@@ -61,16 +77,45 @@ jobs:
 
       - name: Run tests
         # Known-failing: test/ predates the app's current APIs wholesale
-        # (SoundBridgeApp, removed AppConfig fields, etc.) and needs a real
-        # rewrite. Left un-suppressed on purpose — this should stay red
-        # until that happens, not be quietly hidden. Split into its own
-        # job so it doesn't block Analyze & Format, Build Android/iOS.
+        # (renamed app widget, removed AppConfig fields, wrong imports,
+        # etc.) and needs a real rewrite. Left un-suppressed on purpose —
+        # this job should stay red until that rewrite happens, not be
+        # quietly hidden with continue-on-error. It's split from Analyze
+        # and the build jobs (which only depend on Analyze) so a red Test
+        # job doesn't block builds or formatting/analysis feedback.
         run: flutter test --coverage
 
-      - name: Upload coverage
+      - name: Install lcov
+        if: always()
+        run: sudo apt-get update && sudo apt-get install -y lcov
+
+      - name: Generate coverage HTML report
+        if: always()
+        run: |
+          if [ -f coverage/lcov.info ]; then
+            genhtml coverage/lcov.info -o coverage/html --prefix "$(pwd)"
+            lcov --summary coverage/lcov.info
+          else
+            echo "No coverage/lcov.info produced — skipping report."
+          fi
+
+      - name: Upload coverage HTML artifact
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: coverage-report
+          path: coverage/html/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Upload coverage to Codecov
+        if: always()
         uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
         with:
-          files: ./coverage/lcov.info
+          files: coverage/lcov.info
+          flags: flutter
+          name: flutter-coverage
+          fail_ci_if_error: false
 
   build-android:
     name: Build Android
@@ -84,6 +129,7 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
+          cache: true
 
       - name: Setup Java
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
@@ -124,6 +170,7 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
+          cache: true
 
       - name: Get dependencies
         run: flutter pub get --enforce-lockfile
@@ -157,6 +204,7 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
+          cache: true
 
       - name: Get dependencies
         run: flutter pub get --enforce-lockfile
@@ -182,43 +230,96 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '22'
+          node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: backend/package.json
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
-        run: cd backend && npm install
+        run: cd backend && npm ci
 
       - name: Generate Prisma client
         run: cd backend && npm run prisma:generate
 
-      - name: Run linting
-        run: cd backend && npm run lint 2>/dev/null || true
-
-      - name: Run tests
-        run: cd backend && npm test 2>/dev/null || true
-
+      # No `lint` or `test` script exists in backend/package.json yet, so
+      # there is nothing real to run here. The previous pipeline ran
+      # `npm run lint`/`npm test` piped through `2>/dev/null || true`,
+      # which silently "passed" on the missing-script error every time —
+      # a check that could never fail is worse than no check, so it's
+      # removed rather than kept as decoration. Add real steps here once
+      # those scripts exist.
       - name: Build
         run: cd backend && npm run build
+
+  deploy-android:
+    name: Deploy to Firebase App Distribution
+    runs-on: ubuntu-latest
+    needs: build-android
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Download APK artifact
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: android-build
+          path: ./android-build/
+
+      - name: Install Firebase CLI
+        run: curl -sL https://firebase.tools | bash
+
+      - name: Deploy to Firebase App Distribution
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          firebase appdistribution:distribute ./android-build/flutter-apk/app-release.apk \
+            --app "${{ secrets.FIREBASE_ANDROID_APP_ID }}" \
+            --groups "qa-team" \
+            --token "${{ secrets.FIREBASE_TOKEN }}" \
+            --release-notes "Build ${{ github.sha }} from ${{ github.ref }}"
+
+  deploy-ios:
+    name: Deploy to TestFlight
+    runs-on: macos-latest
+    needs: build-ios
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Download iOS artifact
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: ios-build
+          path: ./ios-build/
+
+      - name: Upload to TestFlight
+        env:
+          APP_STORE_API_KEY_ID: ${{ secrets.APP_STORE_API_KEY_ID }}
+          APP_STORE_API_ISSUER_ID: ${{ secrets.APP_STORE_API_ISSUER_ID }}
+        run: |
+          xcrun altool --upload-app \
+            --type ios \
+            --file ./ios-build/iphoneos/Runner.app \
+            --apiKey "${{ secrets.APP_STORE_API_KEY_ID }}" \
+            --apiIssuer "${{ secrets.APP_STORE_API_ISSUER_ID }}"
 
   deploy-staging:
     name: Deploy to Staging
     runs-on: ubuntu-latest
-    needs: [build-android, build-ios, build-web, backend-test]
-    if: github.ref == 'refs/heads/develop'
+    needs: [build-web, backend-test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     environment: staging
     steps:
       - name: Deploy to staging
         run: |
           echo "Deploying to staging environment..."
-          # Add deployment steps here
-          # e.g., Firebase Hosting for web, TestFlight for iOS, Play Console for Android
+          # Placeholder: wire up real staging deploy steps here
+          # (e.g. Firebase Hosting for web, backend to its staging host).
 
   deploy-production:
     name: Deploy to Production
     runs-on: ubuntu-latest
     needs: [build-android, build-ios, build-web, backend-test]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     environment: production
     steps:
       - name: Create release
@@ -234,5 +335,5 @@ jobs:
       - name: Deploy to production
         run: |
           echo "Deploying to production environment..."
-          # Add deployment steps here
-          # e.g., App Store Connect, Play Console, Vercel/Netlify
+          # Placeholder: wire up real production deploy steps here
+          # (e.g. App Store Connect, Play Console release, Render/Vercel).
