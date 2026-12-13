@@ -15,12 +15,12 @@ class YouTubeMusicAdapter implements PlatformAdapter {
 
   YouTubeMusicAdapter(this._vault)
       : _dio = Dio(BaseOptions(
-            baseUrl: 'https://music.youtube.com/youtubei/v1',
-            headers: {
-              'Content-Type': 'application/json',
-              'User-Agent': _userAgent,
-            },
-          )) {
+          baseUrl: 'https://music.youtube.com/youtubei/v1',
+          headers: {
+            'Content-Type': 'application/json',
+            'User-Agent': _userAgent,
+          },
+        )) {
     _dio.interceptors.add(PrettyDioLogger(
       requestHeader: true,
       requestBody: true,
@@ -88,7 +88,8 @@ class YouTubeMusicAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedPlaylist>> fetchPlaylists({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedPlaylist>> fetchPlaylists(
+      {int limit = 50, int offset = 0}) async {
     final tokens = await _vault.getTokens('youtube_music');
     if (tokens == null) throw Exception('Not authenticated');
 
@@ -99,25 +100,34 @@ class YouTubeMusicAdapter implements PlatformAdapter {
       'browseId': 'FEmusic_playlists_library',
     });
 
-    final contents = response.data['contents']?['singleColumnBrowseResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['sectionListRenderer']?['contents'];
+    final contents = response.data['contents']
+            ?['singleColumnBrowseResultsRenderer']?['tabs']?[0]?['tabRenderer']
+        ?['content']?['sectionListRenderer']?['contents'];
     if (contents == null) return [];
 
     final playlists = <UnifiedPlaylist>[];
     for (final section in contents) {
-      final items = section['musicPlaylistShelfRenderer']?['contents'] ?? 
-                    section['musicShelfRenderer']?['contents'] ?? [];
+      final items = section['musicPlaylistShelfRenderer']?['contents'] ??
+          section['musicShelfRenderer']?['contents'] ??
+          [];
       for (final item in items) {
-        final playlistData = item['musicPlaylistRenderer'] ?? item['musicTwoRowItemRenderer'];
+        final playlistData =
+            item['musicPlaylistRenderer'] ?? item['musicTwoRowItemRenderer'];
         if (playlistData == null) continue;
-        
+
         playlists.add(UnifiedPlaylist(
           id: playlistData['playlistId'] ?? '',
           sourceId: playlistData['playlistId'] ?? '',
           platform: Platform.youtubeMusic,
-          name: playlistData['title']?['simpleText'] ?? playlistData['title']?['runs']?[0]?['text'] ?? '',
+          name: playlistData['title']?['simpleText'] ??
+              playlistData['title']?['runs']?[0]?['text'] ??
+              '',
           description: playlistData['description']?['simpleText'],
-          coverUrl: playlistData['thumbnails']?[0]?['url'] ?? 'https://via.placeholder.com/300',
-          trackCount: int.tryParse(playlistData['itemCount']?.replaceAll(',', '') ?? '0') ?? 0,
+          coverUrl: playlistData['thumbnails']?[0]?['url'] ??
+              'https://via.placeholder.com/300',
+          trackCount: int.tryParse(
+                  playlistData['itemCount']?.replaceAll(',', '') ?? '0') ??
+              0,
           isOwner: true,
           collaborative: false,
           lastModified: DateTime.now(),
@@ -140,22 +150,30 @@ class YouTubeMusicAdapter implements PlatformAdapter {
       'browseId': 'VL$playlistId',
     });
 
-    final contents = response.data['contents']?['singleColumnBrowseResultsRenderer']?['tabs']?[0]?['tabRenderer']?['content']?['sectionListRenderer']?['contents'];
+    final contents = response.data['contents']
+            ?['singleColumnBrowseResultsRenderer']?['tabs']?[0]?['tabRenderer']
+        ?['content']?['sectionListRenderer']?['contents'];
     if (contents == null) return [];
 
     final tracks = <UnifiedTrack>[];
     for (final section in contents) {
-      final items = section['musicPlaylistShelfRenderer']?['contents'] ?? 
-                    section['musicShelfRenderer']?['contents'] ?? [];
+      final items = section['musicPlaylistShelfRenderer']?['contents'] ??
+          section['musicShelfRenderer']?['contents'] ??
+          [];
       for (final item in items) {
-        final trackData = item['musicPlaylistRenderer'] ?? item['musicTwoRowItemRenderer'];
+        final trackData =
+            item['musicPlaylistRenderer'] ?? item['musicTwoRowItemRenderer'];
         if (trackData == null) continue;
-        
+
         tracks.add(MetadataNormalizer.normalizeYTMResponse({
           'videoDetails': {
             'videoId': trackData['videoId'] ?? '',
-            'title': trackData['title']?['simpleText'] ?? trackData['title']?['runs']?[0]?['text'] ?? '',
-            'author': trackData['artist']?['simpleText'] ?? trackData['artist']?['runs']?[0]?['text'] ?? '',
+            'title': trackData['title']?['simpleText'] ??
+                trackData['title']?['runs']?[0]?['text'] ??
+                '',
+            'author': trackData['artist']?['simpleText'] ??
+                trackData['artist']?['runs']?[0]?['text'] ??
+                '',
             'channelId': trackData['artistId'] ?? '',
             'lengthSeconds': trackData['duration']?['simpleText'] ?? '0',
             'thumbnail': trackData['thumbnails'] ?? [],
@@ -168,22 +186,26 @@ class YouTubeMusicAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedTrack>> fetchSavedTracks({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedTrack>> fetchSavedTracks(
+      {int limit = 50, int offset = 0}) async {
     return [];
   }
 
   @override
-  Future<List<UnifiedAlbum>> fetchSavedAlbums({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedAlbum>> fetchSavedAlbums(
+      {int limit = 50, int offset = 0}) async {
     return [];
   }
 
   @override
-  Future<List<UnifiedArtist>> fetchFollowedArtists({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedArtist>> fetchFollowedArtists(
+      {int limit = 50, int offset = 0}) async {
     return [];
   }
 
   @override
-  Future<StreamConfig> getStreamUrl(UnifiedTrack track, AudioQuality preferredQuality) async {
+  Future<StreamConfig> getStreamUrl(
+      UnifiedTrack track, AudioQuality preferredQuality) async {
     final tokens = await _vault.getTokens('youtube_music');
     if (tokens == null) throw Exception('Not authenticated');
 
@@ -194,22 +216,27 @@ class YouTubeMusicAdapter implements PlatformAdapter {
       'context': _getContext(),
     });
 
-    final formats = response.data['streamingData']?['formats'] as List? ?? 
-                    response.data['streamingData']?['adaptiveFormats'] as List? ?? [];
+    final formats = response.data['streamingData']?['formats'] as List? ??
+        response.data['streamingData']?['adaptiveFormats'] as List? ??
+        [];
 
     final audioFormats = formats
         .where((f) => f['mimeType']?.toString().startsWith('audio/') == true)
-        .where((f) => f['audioQuality'] == 'HIGH' || f['audioQuality'] == 'MEDIUM')
+        .where(
+            (f) => f['audioQuality'] == 'HIGH' || f['audioQuality'] == 'MEDIUM')
         .toList();
 
-    audioFormats.sort((a, b) => (b['bitrate'] as int? ?? 0) - (a['bitrate'] as int? ?? 0));
+    audioFormats.sort(
+        (a, b) => (b['bitrate'] as int? ?? 0) - (a['bitrate'] as int? ?? 0));
 
     if (audioFormats.isNotEmpty) {
       final best = audioFormats.first;
       return StreamConfig(
         url: best['url'] as String,
         bitrate: best['bitrate'] as int? ?? 256,
-        format: best['mimeType']?.toString().contains('mp4') == true ? AudioFormat.mp4.name : AudioFormat.aac.name,
+        format: best['mimeType']?.toString().contains('mp4') == true
+            ? AudioFormat.mp4.name
+            : AudioFormat.aac.name,
         expiresAt: DateTime.now().add(const Duration(hours: 1)),
       );
     }
@@ -223,7 +250,8 @@ class YouTubeMusicAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedTrack>> search(String query, {int limit = 20, int offset = 0}) async {
+  Future<List<UnifiedTrack>> search(String query,
+      {int limit = 20, int offset = 0}) async {
     final tokens = await _vault.getTokens('youtube_music');
     if (tokens == null) throw Exception('Not authenticated');
 
@@ -235,59 +263,66 @@ class YouTubeMusicAdapter implements PlatformAdapter {
     });
 
     final tracks = <UnifiedTrack>[];
-    final contents = response.data['contents']?['sectionListRenderer']?['contents'] as List? ?? [];
-    
+    final contents = response.data['contents']?['sectionListRenderer']
+            ?['contents'] as List? ??
+        [];
+
     for (final section in contents) {
       final shelf = section['musicShelfRenderer'];
       if (shelf == null) continue;
-      
+
       final items = shelf['contents'] as List? ?? [];
       for (final item in items) {
         final renderer = item['musicResponsiveListItemRenderer'];
         if (renderer == null) continue;
-        
+
         final flexColumns = renderer['flexColumns'] as List? ?? [];
         if (flexColumns.isEmpty) continue;
-        
+
         final titleColumn = flexColumns[0];
-        final titleRenderer = titleColumn['musicResponsiveListItemFlexColumnRenderer'];
+        final titleRenderer =
+            titleColumn['musicResponsiveListItemFlexColumnRenderer'];
         final titleText = titleRenderer?['text']?['runs']?[0]?['text'] ?? '';
-        
+
         String artist = '';
         String videoId = '';
         String coverUrl = 'https://via.placeholder.com/300';
-        
+
         if (flexColumns.length > 1) {
           final artistColumn = flexColumns[1];
-          final artistRenderer = artistColumn['musicResponsiveListItemFlexColumnRenderer'];
+          final artistRenderer =
+              artistColumn['musicResponsiveListItemFlexColumnRenderer'];
           artist = artistRenderer?['text']?['runs']?[0]?['text'] ?? '';
         }
-        
+
         videoId = item['videoId'] ?? '';
-        
+
         final thumbnail = item['thumbnail'];
         if (thumbnail is Map) {
           final thumbnailRenderer = thumbnail['musicThumbnailRenderer'];
-          final thumbnails = thumbnailRenderer?['thumbnail']?['thumbnails'] as List? ?? [];
+          final thumbnails =
+              thumbnailRenderer?['thumbnail']?['thumbnails'] as List? ?? [];
           if (thumbnails.isNotEmpty) {
             coverUrl = thumbnails.last['url'] ?? coverUrl;
           }
         }
-        
+
         if (titleText.isNotEmpty) {
           tracks.add(UnifiedTrack(
             id: _uuid.v4(),
             sourceId: videoId,
             platform: Platform.youtubeMusic,
             title: titleText,
-            artists: [UnifiedArtist(
-              id: artist.isNotEmpty ? artist : 'unknown',
-              sourceId: artist.isNotEmpty ? artist : 'unknown',
-              platform: Platform.youtubeMusic,
-              name: artist.isNotEmpty ? artist : 'Unknown Artist',
-              imageUrl: null,
-              genres: [],
-            )],
+            artists: [
+              UnifiedArtist(
+                id: artist.isNotEmpty ? artist : 'unknown',
+                sourceId: artist.isNotEmpty ? artist : 'unknown',
+                platform: Platform.youtubeMusic,
+                name: artist.isNotEmpty ? artist : 'Unknown Artist',
+                imageUrl: null,
+                genres: [],
+              )
+            ],
             album: UnifiedAlbum(
               id: videoId,
               sourceId: videoId,
@@ -309,7 +344,7 @@ class YouTubeMusicAdapter implements PlatformAdapter {
             isLocal: false,
           ));
         }
-        
+
         if (tracks.length >= limit) break;
       }
       if (tracks.length >= limit) break;
@@ -332,28 +367,31 @@ class YouTubeMusicAdapter implements PlatformAdapter {
       });
 
       final suggestions = <String>[];
-      final contents = response.data['contents']?['sectionListRenderer']?['contents'] as List? ?? [];
-      
+      final contents = response.data['contents']?['sectionListRenderer']
+              ?['contents'] as List? ??
+          [];
+
       for (final section in contents) {
         final shelf = section['musicShelfRenderer'];
         if (shelf == null) continue;
-        
+
         final items = shelf['contents'] as List? ?? [];
         for (final item in items) {
           final renderer = item['musicResponsiveListItemRenderer'];
           if (renderer == null) continue;
-          
+
           final flexColumns = renderer['flexColumns'] as List? ?? [];
           if (flexColumns.isEmpty) continue;
-          
+
           final titleColumn = flexColumns[0];
-          final titleRenderer = titleColumn['musicResponsiveListItemFlexColumnRenderer'];
+          final titleRenderer =
+              titleColumn['musicResponsiveListItemFlexColumnRenderer'];
           final titleText = titleRenderer?['text']?['runs']?[0]?['text'] ?? '';
-          
+
           if (titleText.isNotEmpty) {
             suggestions.add(titleText);
           }
-          
+
           if (suggestions.length >= limit) break;
         }
         if (suggestions.length >= limit) break;

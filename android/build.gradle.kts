@@ -28,19 +28,45 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-afterEvaluate {
-    subprojects.forEach { project ->
-        val androidExtension = project.extensions.findByName("android")
-        if (androidExtension != null) {
-            val android = androidExtension as org.gradle.api.plugins.ExtensionAware
-            val extensions = android.extensions
-            val namespaceProperty = extensions.extraProperties.properties["namespace"]
-            if (namespaceProperty == null) {
-                extensions.extraProperties.set("namespace", project.group.toString())
+fun Project.configureNamespaceIfMissing() {
+    val androidExtension = extensions.findByName("android")
+    if (androidExtension is com.android.build.gradle.BaseExtension) {
+        if (androidExtension.namespace == null) {
+            androidExtension.namespace = if (name == "isar_flutter_libs") {
+                "dev.isar.isar_flutter_libs"
+            } else {
+                group.toString()
             }
-            if (project.name == "isar_flutter_libs") {
-                extensions.extraProperties.set("namespace", "dev.isar.isar_flutter_libs")
-            }
+        }
+    }
+}
+
+fun Project.configureCompileSdkIfLower() {
+    val androidExtension = extensions.findByName("android")
+    if (androidExtension is com.android.build.gradle.BaseExtension) {
+        val current = androidExtension.compileSdkVersion
+            ?.removePrefix("android-")
+            ?.toIntOrNull()
+        if (current == null || current < 36) {
+            androidExtension.compileSdkVersion("android-36")
+        }
+    }
+}
+
+subprojects {
+    // Some subprojects may already be evaluated by the time this runs
+    // (evaluationDependsOn(":app") above forces early evaluation order),
+    // so calling afterEvaluate on them here throws "Cannot run
+    // Project.afterEvaluate(Action) when the project is already evaluated."
+    // Configure immediately for those, and only defer via afterEvaluate
+    // for subprojects that have not evaluated yet.
+    if (state.executed) {
+        configureNamespaceIfMissing()
+        configureCompileSdkIfLower()
+    } else {
+        afterEvaluate {
+            configureNamespaceIfMissing()
+            configureCompileSdkIfLower()
         }
     }
 }

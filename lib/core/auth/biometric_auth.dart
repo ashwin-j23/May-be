@@ -17,7 +17,8 @@ class BiometricAuthService {
   static Future<BiometricType?> getAvailableBiometric() async {
     try {
       final types = await _auth.getAvailableBiometrics();
-      if (types.contains(BiometricType.fingerprint)) return BiometricType.fingerprint;
+      if (types.contains(BiometricType.fingerprint))
+        return BiometricType.fingerprint;
       if (types.contains(BiometricType.face)) return BiometricType.face;
       if (types.contains(BiometricType.strong)) return BiometricType.strong;
       return types.isNotEmpty ? types.first : null;
@@ -60,7 +61,8 @@ class BiometricAuthService {
     }
   }
 
-  static Future<void> setBiometricEnabled(FlutterSecureStorage storage, bool enabled) async {
+  static Future<void> setBiometricEnabled(
+      FlutterSecureStorage storage, bool enabled) async {
     if (enabled) {
       final authenticated = await authenticate(
         localizedReason: 'Confirm your identity to enable biometric lock',

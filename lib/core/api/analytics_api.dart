@@ -22,12 +22,14 @@ class AnalyticsApi {
       NetworkLogger.d('Analytics event tracked: ${event.eventName}');
       return Success(data['success'] == true);
     } catch (e, stackTrace) {
-      NetworkLogger.e('Analytics trackEvent failed', error: e, stackTrace: stackTrace);
+      NetworkLogger.e('Analytics trackEvent failed',
+          error: e, stackTrace: stackTrace);
       return Failure(AppError.network);
     }
   }
 
-  Future<AppResult<int>> trackBatchEvents(List<BatchEventPayload> events) async {
+  Future<AppResult<int>> trackBatchEvents(
+      List<BatchEventPayload> events) async {
     try {
       final data = await _client.post<Map<String, dynamic>>(
         _batchPath,
@@ -38,7 +40,8 @@ class AnalyticsApi {
       NetworkLogger.d('Analytics batch tracked: ${events.length} events');
       return Success(count ?? events.length);
     } catch (e, stackTrace) {
-      NetworkLogger.e('Analytics trackBatchEvents failed', error: e, stackTrace: stackTrace);
+      NetworkLogger.e('Analytics trackBatchEvents failed',
+          error: e, stackTrace: stackTrace);
       return Failure(AppError.network);
     }
   }
@@ -50,7 +53,8 @@ class AnalyticsApi {
       NetworkLogger.d('Analytics summary fetched');
       return Success(AnalyticsSummary.fromJson(data));
     } catch (e, stackTrace) {
-      NetworkLogger.e('Analytics getAnalyticsSummary failed', error: e, stackTrace: stackTrace);
+      NetworkLogger.e('Analytics getAnalyticsSummary failed',
+          error: e, stackTrace: stackTrace);
       return Failure(AppError.network);
     }
   }

@@ -93,7 +93,8 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                           errorBuilder: (_, __, ___) => Container(
                             width: 48,
                             height: 48,
-                            color: currentTheme.colorScheme.surfaceContainerHighest,
+                            color: currentTheme
+                                .colorScheme.surfaceContainerHighest,
                             child: Icon(Icons.music_note, size: 24),
                           ),
                         ),
@@ -101,7 +102,8 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                       title: Text(
                         track.title,
                         style: currentTheme.textTheme.titleMedium?.copyWith(
-                          fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+                          fontWeight:
+                              isCurrent ? FontWeight.bold : FontWeight.normal,
                           color: isCurrent ? theme.primaryColor : null,
                         ),
                       ),
@@ -110,17 +112,18 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                         style: currentTheme.textTheme.bodyMedium,
                       ),
                       trailing: isCurrent
-                          ? Icon(Icons.volume_up, color: theme.primaryColor, size: 20)
+                          ? Icon(Icons.volume_up,
+                              color: theme.primaryColor, size: 20)
                           : null,
                       onTap: () {
                         ref.read(audioHandlerProvider).when(
-                          data: (handler) {
-                            handler.skipToQueueItem(index);
-                            Navigator.pop(context);
-                          },
-                          loading: () {},
-                          error: (_, __) {},
-                        );
+                              data: (handler) {
+                                handler.skipToQueueItem(index);
+                                Navigator.pop(context);
+                              },
+                              loading: () {},
+                              error: (_, __) {},
+                            );
                       },
                     );
                   },

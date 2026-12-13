@@ -31,7 +31,8 @@ class Cache {
     return null;
   }
 
-  void set<T>(String key, T value, {Duration ttl = const Duration(minutes: 5)}) {
+  void set<T>(String key, T value,
+      {Duration ttl = const Duration(minutes: 5)}) {
     _cache[key] = CacheEntry<T>(value, DateTime.now().add(ttl));
     _timers[key]?.cancel();
     _timers[key] = Timer(ttl, () => remove(key));

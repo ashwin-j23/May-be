@@ -98,7 +98,9 @@ class SpotifyConnector implements PlatformConnectorService {
     final tokens = await _vault.getTokens('spotify');
     return ConnectionStatus(
       isConnected: tokens != null && !tokens.isExpired,
-      connectedAt: tokens != null ? DateTime.now().subtract(const Duration(days: 1)) : null,
+      connectedAt: tokens != null
+          ? DateTime.now().subtract(const Duration(days: 1))
+          : null,
     );
   }
 

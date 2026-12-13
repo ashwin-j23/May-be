@@ -148,7 +148,8 @@ class _CircularVisualizerState extends ConsumerState<CircularVisualizer>
       child: CustomPaint(
         size: const Size(200, 200),
         painter: CircularVisualizerPainter(
-          audioData: widget.audioData ?? List.generate(64, (i) => (i % 7 / 7).clamp(0.1, 1.0)),
+          audioData: widget.audioData ??
+              List.generate(64, (i) => (i % 7 / 7).clamp(0.1, 1.0)),
           primaryColor: theme.primaryColor,
           secondaryColor: theme.colorScheme.secondary,
           animation: _controller,
@@ -191,7 +192,8 @@ class CircularVisualizerPainter extends CustomPainter {
       );
 
       final paint = Paint()
-        ..color = Color.lerp(primaryColor, secondaryColor, i / audioData.length)!
+        ..color =
+            Color.lerp(primaryColor, secondaryColor, i / audioData.length)!
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round;
 

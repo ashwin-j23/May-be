@@ -83,9 +83,12 @@ class AppTheme {
         ),
       ),
       textTheme: const TextTheme(
-        headlineLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
-        headlineMedium: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
-        titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white),
+        headlineLarge: TextStyle(
+            fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
+        headlineMedium: TextStyle(
+            fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+        titleLarge: TextStyle(
+            fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white),
         bodyLarge: TextStyle(fontSize: 16, color: Colors.white70),
         bodyMedium: TextStyle(fontSize: 14, color: Colors.white60),
       ),

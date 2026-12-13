@@ -13,10 +13,12 @@ class ConnectedServicesScreen extends ConsumerStatefulWidget {
   const ConnectedServicesScreen({super.key});
 
   @override
-  ConsumerState<ConnectedServicesScreen> createState() => _ConnectedServicesScreenState();
+  ConsumerState<ConnectedServicesScreen> createState() =>
+      _ConnectedServicesScreenState();
 }
 
-class _ConnectedServicesScreenState extends ConsumerState<ConnectedServicesScreen> {
+class _ConnectedServicesScreenState
+    extends ConsumerState<ConnectedServicesScreen> {
   bool _spotifyConnected = false;
   bool _ytmConnected = false;
   bool _appleMusicConnected = false;
@@ -63,10 +65,15 @@ class _ConnectedServicesScreenState extends ConsumerState<ConnectedServicesScree
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Disconnect Spotify?'),
-        content: const Text('You will lose access to Spotify playlists and library until you reconnect.'),
+        content: const Text(
+            'You will lose access to Spotify playlists and library until you reconnect.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Disconnect')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Disconnect')),
         ],
       ),
     );
@@ -102,10 +109,15 @@ class _ConnectedServicesScreenState extends ConsumerState<ConnectedServicesScree
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Disconnect YouTube Music?'),
-        content: const Text('You will lose access to YouTube Music playlists and library until you reconnect.'),
+        content: const Text(
+            'You will lose access to YouTube Music playlists and library until you reconnect.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Disconnect')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Disconnect')),
         ],
       ),
     );
@@ -152,10 +164,15 @@ class _ConnectedServicesScreenState extends ConsumerState<ConnectedServicesScree
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Disconnect Apple Music?'),
-        content: const Text('You will lose access to Apple Music playlists and library until you reconnect.'),
+        content: const Text(
+            'You will lose access to Apple Music playlists and library until you reconnect.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Disconnect')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Disconnect')),
         ],
       ),
     );
@@ -210,33 +227,34 @@ class _ConnectedServicesScreenState extends ConsumerState<ConnectedServicesScree
                   onConnect: _connectAppleMusic,
                   onDisconnect: _disconnectAppleMusic,
                 ),
-
                 const SizedBox(height: 32),
-
                 Text(
                   'Data Access',
-                  style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
-
                 Card(
                   child: Column(
                     children: [
                       ListTile(
                         title: const Text('Library Sync'),
-                        subtitle: const Text('Keep playlists and tracks in sync'),
+                        subtitle:
+                            const Text('Keep playlists and tracks in sync'),
                         trailing: Switch(value: true, onChanged: (_) {}),
                       ),
                       const Divider(height: 1),
                       ListTile(
                         title: const Text('Play History'),
-                        subtitle: const Text('Share listening history across services'),
+                        subtitle: const Text(
+                            'Share listening history across services'),
                         trailing: Switch(value: true, onChanged: (_) {}),
                       ),
                       const Divider(height: 1),
                       ListTile(
                         title: const Text('Auto-connect on Launch'),
-                        subtitle: const Text('Reconnect services when the app starts'),
+                        subtitle: const Text(
+                            'Reconnect services when the app starts'),
                         trailing: Switch(value: true, onChanged: (_) {}),
                       ),
                     ],
@@ -285,10 +303,12 @@ class _ServiceTile extends StatelessWidget {
         title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(isConnected ? 'Connected' : 'Not connected'),
         trailing: isConnected
-            ? TextButton(onPressed: onDisconnect, child: const Text('Disconnect'))
+            ? TextButton(
+                onPressed: onDisconnect, child: const Text('Disconnect'))
             : ElevatedButton(
                 onPressed: onConnect,
-                style: ElevatedButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: color, foregroundColor: Colors.white),
                 child: const Text('Connect'),
               ),
       ),

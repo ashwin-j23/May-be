@@ -1,31 +1,28 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maybe/core/audio/audio_handler.dart';
 
+import '../../helpers/mock_audio_channels.dart';
+
 void main() {
+  setUpAll(mockAudioPlatformChannels);
+
   group('SoundBridgeAudioHandler', () {
-    test('can be instantiated', () {
-      final handler = SoundBridgeAudioHandler();
-      expect(handler, isA<SoundBridgeAudioHandler>());
+    test('is a singleton', () {
+      expect(SoundBridgeAudioHandler(), same(SoundBridgeAudioHandler.instance));
     });
 
-    test('player getter returns AudioPlayer', () {
+    test('exposes the underlying player and its streams', () {
       final handler = SoundBridgeAudioHandler();
       expect(handler.player, isNotNull);
-    });
-
-    test('positionStream returns stream', () {
-      final handler = SoundBridgeAudioHandler();
       expect(handler.positionStream, isNotNull);
-    });
-
-    test('durationStream returns stream', () {
-      final handler = SoundBridgeAudioHandler();
       expect(handler.durationStream, isNotNull);
     });
 
-    test('playbackEventStream returns stream', () {
+    test('starts with an empty queue and no current track', () async {
       final handler = SoundBridgeAudioHandler();
-      expect(handler.playbackEventStream, isNotNull);
+      expect(await handler.queueStream.first, isEmpty);
+      expect(await handler.currentIndexStream.first, -1);
+      expect(await handler.currentTrackStream.first, isNull);
     });
   });
 }

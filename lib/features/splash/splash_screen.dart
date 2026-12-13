@@ -84,7 +84,10 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.4),
                             blurRadius: 30,
                             spreadRadius: 10,
                           ),
@@ -99,11 +102,12 @@ class _SplashScreenState extends State<SplashScreen>
                     const SizedBox(height: 32),
                     Text(
                       'SoundBridge',
-                      style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2,
-                          ),
+                      style:
+                          Theme.of(context).textTheme.headlineLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.2,
+                              ),
                     ),
                     const SizedBox(height: 12),
                     Text(

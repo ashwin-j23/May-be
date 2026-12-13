@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:maybe/shared/models/unified.dart';
+import 'package:maybe/shared/utils/result.dart';
 
 void main() {
   group('AppResult', () {
@@ -38,8 +38,7 @@ void main() {
           'Invalid input. Please check and try again.');
       expect(AppError.serverError.userMessage,
           'Server error. Please try again later.');
-      expect(AppError.unknown.userMessage,
-          'An unexpected error occurred.');
+      expect(AppError.unknown.userMessage, 'An unexpected error occurred.');
     });
 
     test('technicalMessage returns expected strings', () {

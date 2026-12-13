@@ -9,7 +9,8 @@ void main() {
     late FlutterSecureStorage mockStorage;
 
     setUp(() {
-      mockStorage = FlutterSecureStorage();
+      FlutterSecureStorage.setMockInitialValues({});
+      mockStorage = const FlutterSecureStorage();
       vault = TokenVault(mockStorage);
     });
 

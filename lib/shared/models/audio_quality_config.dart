@@ -1,4 +1,3 @@
-
 class AudioQualityConfig {
   final String name;
   final int bitrate;
