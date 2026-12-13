@@ -39,7 +39,8 @@ class QualitySelector {
           return stream.bitrate <= 160;
         }).toList();
 
-        final pool = tierFiltered.isEmpty ? availableStreams : tierFiltered;
+        final pool =
+            tierFiltered.isEmpty ? List.of(availableStreams) : tierFiltered;
 
         pool.sort((a, b) {
           final bitrateDiff = b.bitrate - a.bitrate;

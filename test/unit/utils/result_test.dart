@@ -10,13 +10,13 @@ void main() {
     });
 
     test('toResult wraps AppError in Failure', () async {
-      final result = await Future.error(AppError.network).toResult();
+      final result = await Future<String>.error(AppError.network).toResult();
       expect(result, isA<Failure<String>>());
       expect((result as Failure<String>).error, AppError.network);
     });
 
     test('toResult wraps unexpected error in Failure with unknown', () async {
-      final result = await Future.error(Exception('oops')).toResult();
+      final result = await Future<String>.error(Exception('oops')).toResult();
       expect(result, isA<Failure<String>>());
       expect((result as Failure<String>).error, AppError.unknown);
     });
@@ -30,7 +30,8 @@ void main() {
     });
 
     test('map preserves Failure error', () {
-      final result = Failure<int>(AppError.network).map((s) => s.length);
+      final result =
+          const Failure<String>(AppError.network).map((s) => s.length);
       expect(result, isA<Failure<int>>());
       expect((result as Failure<int>).error, AppError.network);
     });
@@ -43,14 +44,15 @@ void main() {
     });
 
     test('asyncMap preserves Failure error', () async {
-      final result =
-          await Failure<int>(AppError.network).asyncMap((s) async => s.length);
+      final result = await const Failure<String>(AppError.network)
+          .asyncMap((s) async => s.length);
       expect(result, isA<Failure<int>>());
       expect((result as Failure<int>).error, AppError.network);
     });
 
     test('asyncMap wraps async error in Failure', () async {
-      final result = await Success<String>('hello').asyncMap((s) async {
+      final result =
+          await const Success<String>('hello').asyncMap<int>((s) async {
         throw AppError.authExpired;
       });
       expect(result, isA<Failure<int>>());
@@ -58,7 +60,8 @@ void main() {
     });
 
     test('asyncMap wraps unexpected async error in Failure unknown', () async {
-      final result = await Success<String>('hello').asyncMap((s) async {
+      final result =
+          await const Success<String>('hello').asyncMap<int>((s) async {
         throw Exception('unexpected');
       });
       expect(result, isA<Failure<int>>());

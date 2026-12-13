@@ -60,7 +60,6 @@ void main() {
       expect(StringUtils.capitalize('hello'), 'Hello');
       expect(StringUtils.capitalize('HELLO'), 'HELLO');
       expect(StringUtils.capitalize(''), '');
-      expect(StringUtils.capitalize(null as String), '');
     });
 
     test('capitalizeWords capitalizes each word', () {

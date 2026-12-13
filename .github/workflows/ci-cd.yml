@@ -48,12 +48,10 @@ jobs:
         run: dart format --output=none --set-exit-if-changed .
 
       - name: Run analyzer
-        # Scoped to lib/: test/ predates the app's current APIs wholesale
-        # and needs a real rewrite (see the "Test" job below), not a lint
-        # pass. --no-fatal-warnings/--no-fatal-infos: real but non-blocking
+        # --no-fatal-warnings/--no-fatal-infos: real but non-blocking
         # pre-existing lint debt (unused fields/imports) shouldn't gate the
         # pipeline until it's cleaned up on purpose; only errors should.
-        run: flutter analyze lib/ --no-fatal-warnings --no-fatal-infos
+        run: flutter analyze --no-fatal-warnings --no-fatal-infos
 
   test:
     name: Test
@@ -76,13 +74,6 @@ jobs:
         run: flutter pub run build_runner build --delete-conflicting-outputs
 
       - name: Run tests
-        # Known-failing: test/ predates the app's current APIs wholesale
-        # (renamed app widget, removed AppConfig fields, wrong imports,
-        # etc.) and needs a real rewrite. Left un-suppressed on purpose —
-        # this job should stay red until that rewrite happens, not be
-        # quietly hidden with continue-on-error. It's split from Analyze
-        # and the build jobs (which only depend on Analyze) so a red Test
-        # job doesn't block builds or formatting/analysis feedback.
         run: flutter test --coverage
 
       - name: Install lcov

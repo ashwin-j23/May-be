@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maybe/shared/models/unified.dart';
 
@@ -183,7 +184,7 @@ void main() {
 
   group('StreamConfig', () {
     test('constructor sets fields', () {
-      const config = StreamConfig(
+      final config = StreamConfig(
         url: 'https://example.com/stream.mp3',
         bitrate: 320,
         format: 'mp3',
@@ -260,7 +261,7 @@ void main() {
     });
 
     test('AudioFormat has expected values', () {
-      expect(AudioFormat.values.length, 5);
+      expect(AudioFormat.values.length, 6);
     });
 
     test('AudioQuality has expected values', () {

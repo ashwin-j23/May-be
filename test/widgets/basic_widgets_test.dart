@@ -71,7 +71,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          child: PlatformIcon(platform: Platform.unknown),
+          body: PlatformIcon(platform: Platform.unknown),
         ),
       ),
     );

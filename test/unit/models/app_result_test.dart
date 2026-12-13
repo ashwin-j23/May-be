@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:maybe/shared/models/unified.dart';
+import 'package:maybe/shared/utils/result.dart';
 
 void main() {
   group('AppResult', () {
