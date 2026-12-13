@@ -20,7 +20,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
 
     return Container(
       decoration: BoxDecoration(
-        color: currentTheme.scaffoldBackgroundColor,
+        color: currentTheme.colorScheme.surfaceContainer,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -41,13 +41,12 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Play Queue',
-                  style: currentTheme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  'Up next',
+                  style: currentTheme.textTheme.headlineMedium,
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close),
+                  tooltip: 'Close queue',
+                  icon: const Icon(Icons.close_rounded),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
