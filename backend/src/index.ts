@@ -1,12 +1,14 @@
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
+import websocket from '@fastify/websocket';
 import { PrismaClient } from '@prisma/client';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerSupporterRoutes } from './routes/supporter.js';
 import { registerWebhookRoutes } from './routes/webhooks.js';
 import { registerAnalyticsRoutes } from './routes/analytics.js';
 import { registerOAuthRoutes } from './routes/oauth.js';
+import { registerGroupRoutes } from './routes/group.js';
 
 const fastify = Fastify({
   logger: {
@@ -28,6 +30,10 @@ const prisma = new PrismaClient();
     timeWindow: '1 minute',
   });
 
+  await fastify.register(websocket, {
+    options: { maxPayload: 16 * 1024 },
+  });
+
   // Health check
   fastify.get('/health', async () => ({
     status: 'ok',
@@ -41,6 +47,7 @@ const prisma = new PrismaClient();
   registerWebhookRoutes(fastify, prisma);
   registerAnalyticsRoutes(fastify, prisma);
   registerOAuthRoutes(fastify, prisma);
+  registerGroupRoutes(fastify);
 
   // Global error handler
   fastify.setErrorHandler((error, request, reply) => {

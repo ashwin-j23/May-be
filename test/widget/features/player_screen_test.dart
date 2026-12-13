@@ -30,10 +30,10 @@ void main() {
       Icons.skip_next_rounded,
       Icons.shuffle_rounded,
       Icons.repeat_rounded,
-      Icons.speaker_group_outlined,
       Icons.queue_music_rounded,
     ]) {
       expect(find.byIcon(icon), findsOneWidget, reason: '$icon');
     }
+    expect(find.byTooltip('Play on several phones'), findsOneWidget);
   });
 }
