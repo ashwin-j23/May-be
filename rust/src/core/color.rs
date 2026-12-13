@@ -211,7 +211,7 @@ pub fn default_palette() -> ColorPalette {
 pub fn dominant_colors(rgba: &[u8]) -> Vec<u32> {
     let mut order: Vec<u32> = Vec::new();
     let mut counts: HashMap<u32, u32> = HashMap::new();
-    for px in rgba.chunks_exact(4) {
+    for px in rgba.as_chunks::<4>().0 {
         if px[3] < 128 {
             continue; // transparent
         }
