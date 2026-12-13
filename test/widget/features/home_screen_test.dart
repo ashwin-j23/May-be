@@ -9,35 +9,35 @@ import '../../helpers/test_app.dart';
 void main() {
   setUpAll(setUpWidgetTestEnvironment);
 
-  testWidgets('greets the user and shows empty library stats', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(800, 1600));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await pumpScreen(tester, const HomeScreen());
-
-    expect(find.text('SoundBridge'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^Good (morning|afternoon|evening),$')),
-        findsOneWidget);
-    expect(find.text('Your unified music library awaits'), findsOneWidget);
-    expect(find.text('0'), findsNWidgets(3));
-    expect(find.text('Playlists'), findsOneWidget);
-    expect(find.text('Tracks'), findsOneWidget);
-    expect(find.text('Albums'), findsOneWidget);
-  });
-
-  testWidgets('shows empty recently played and playlist sections',
+  testWidgets('shows the wordmark, a time-of-day greeting and actions',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpScreen(tester, const HomeScreen());
 
-    expect(find.text('Recently Played'), findsOneWidget);
-    expect(find.text('No recently played tracks yet. Play something!'),
-        findsOneWidget);
-    expect(find.text('Your Playlists'), findsOneWidget);
-    expect(find.text('No playlists found. Connect a service!'), findsOneWidget);
+    expect(find.bySemanticsLabel('May be'), findsOneWidget);
+    expect(
+      find.textContaining(
+          RegExp(r'^(MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY) '
+              r'(MORNING|AFTERNOON|EVENING|NIGHT)$')),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Connected services'), findsOneWidget);
+    expect(find.byTooltip('Account'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
   });
 
-  testWidgets('lists playlists and counts from the library', (tester) async {
+  testWidgets('invites the user to connect a service when empty',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpScreen(tester, const HomeScreen());
+
+    expect(find.text('Bring your music in'), findsOneWidget);
+    expect(find.text('Connect a service'), findsOneWidget);
+  });
+
+  testWidgets('lists playlists from the library', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final playlist = UnifiedPlaylist(
@@ -60,8 +60,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Road Trip'), findsOneWidget);
-    expect(find.text('12 tracks'), findsOneWidget);
-    expect(find.text('1'), findsNWidgets(2));
+    expect(find.text('Jump back in'), findsOneWidget);
+    expect(find.text('Your playlists'), findsOneWidget);
+    expect(find.text('Road Trip'), findsWidgets);
   });
 }

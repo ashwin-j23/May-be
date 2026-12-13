@@ -12,24 +12,25 @@ void main() {
     await pumpScreen(tester, const SearchScreen());
 
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('Search songs, artists, albums...'), findsOneWidget);
+    expect(find.text('Songs, artists, albums, everywhere'), findsOneWidget);
     expect(find.text('Spotify'), findsOneWidget);
     expect(find.text('YouTube Music'), findsOneWidget);
     expect(find.text('Apple Music'), findsOneWidget);
-    expect(find.text('Start searching for music'), findsOneWidget);
+    expect(find.text('Find anything, anywhere'), findsOneWidget);
   });
 
   testWidgets('shows a clear button once text is entered and clears it',
       (tester) async {
     await pumpScreen(tester, const SearchScreen());
-    expect(find.byIcon(Icons.clear), findsNothing);
+
+    expect(find.byTooltip('Clear search'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'daft punk');
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('daft punk'), findsOneWidget);
-    expect(find.byIcon(Icons.clear), findsOneWidget);
+    expect(find.byTooltip('Clear search'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.clear));
+    await tester.tap(find.byTooltip('Clear search'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('daft punk'), findsNothing);
   });

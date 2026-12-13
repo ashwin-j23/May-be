@@ -10,24 +10,39 @@ void main() {
   testWidgets('shows placeholders when no track is loaded', (tester) async {
     await pumpScreen(tester, const PlayerScreen(trackId: 'track-1'));
 
-    expect(find.text('Unknown Track'), findsOneWidget);
-    expect(find.text('Unknown Artist'), findsOneWidget);
-    expect(find.text('Unknown Album'), findsOneWidget);
-    expect(find.text('00:00'), findsNWidgets(2));
+    expect(find.text('Nothing playing'), findsOneWidget);
+    expect(find.text('Pick something from your library'), findsOneWidget);
+    expect(find.text('NOW PLAYING'), findsOneWidget);
+    expect(find.text('0:00'), findsOneWidget);
   });
 
-  testWidgets('renders transport and secondary controls', (tester) async {
+  testWidgets('renders labelled transport and secondary controls',
+      (tester) async {
     await pumpScreen(tester, const PlayerScreen(trackId: 'track-1'));
 
-    for (final icon in [
-      Icons.arrow_back,
-      Icons.play_arrow,
-      Icons.skip_previous,
-      Icons.skip_next,
-      Icons.shuffle,
-      Icons.repeat,
+    for (final tip in [
+      'Close player',
+      'Previous',
+      'Play',
+      'Next',
+      'Shuffle off',
+      'Save to library',
     ]) {
-      expect(find.byIcon(icon), findsOneWidget, reason: '$icon');
+      expect(find.byTooltip(tip), findsOneWidget, reason: tip);
     }
+    expect(find.byIcon(Icons.repeat_rounded), findsOneWidget);
+    expect(find.text('Up next'), findsOneWidget);
+  });
+
+  testWidgets('scrolls instead of overflowing on a very short screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 380);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpScreen(tester, const PlayerScreen(trackId: 'track-1'));
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SingleChildScrollView), findsWidgets);
+    expect(find.byTooltip('Play'), findsOneWidget);
   });
 }

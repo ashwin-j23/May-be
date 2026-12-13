@@ -24,40 +24,24 @@ class HomeScreen extends ConsumerWidget {
         filter == null ? all : all.where((p) => p.platform == filter).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SoundBridge',
-            style: TextStyle(fontWeight: FontWeight.bold)),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings),
-            onPressed: () => GoRouter.of(context).go('/settings'),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(librarySummaryProvider);
-          ref.invalidate(playlistsProvider(0));
-        },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Welcome Section
-              Text(
-                'Good ${_getGreeting()},',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Your unified music library awaits',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+      body: Stack(
+        children: [
+          // Warm glow in the corner, tinted by the current accent.
+          Positioned(
+            left: -140,
+            top: -180,
+            child: IgnorePointer(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 800),
+                width: 520,
+                height: 440,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [
+                    accent.withValues(alpha: 0.26),
+                    accent.withValues(alpha: 0),
+                  ]),
+                ),
               ),
             ),
           ),
@@ -76,17 +60,22 @@ class HomeScreen extends ConsumerWidget {
                       padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
                       child: Row(
                         children: [
-                          const Expanded(child: Align(alignment: Alignment.centerLeft, child: MaybeWordmark())),
+                          const Expanded(
+                              child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: MaybeWordmark())),
                           RoundIconButton(
                             icon: Icons.link_rounded,
                             tooltip: 'Connected services',
-                            onPressed: () => GoRouter.of(context).go('/settings/services'),
+                            onPressed: () =>
+                                GoRouter.of(context).go('/settings/services'),
                           ),
                           const SizedBox(width: 8),
                           RoundIconButton(
                             icon: Icons.person_outline_rounded,
                             tooltip: 'Account',
-                            onPressed: () => GoRouter.of(context).go('/settings/account'),
+                            onPressed: () =>
+                                GoRouter.of(context).go('/settings/account'),
                           ),
                         ],
                       ),
@@ -96,7 +85,9 @@ class HomeScreen extends ConsumerWidget {
                   SliverToBoxAdapter(
                     child: _ServiceFilter(
                       selected: filter,
-                      onSelected: (p) => ref.read(homeServiceFilterProvider.notifier).state = p,
+                      onSelected: (p) => ref
+                          .read(homeServiceFilterProvider.notifier)
+                          .state = p,
                     ),
                   ),
                   const SliverToBoxAdapter(child: SizedBox(height: 28)),
@@ -108,29 +99,36 @@ class HomeScreen extends ConsumerWidget {
                           SliverToBoxAdapter(
                             child: EmptyState(
                               icon: Icons.link_rounded,
-                              title: filter == null ? 'Bring your music in' : 'Nothing here yet',
+                              title: filter == null
+                                  ? 'Bring your music in'
+                                  : 'Nothing here yet',
                               message: filter == null
                                   ? 'Connect Spotify, YouTube Music or Apple Music and your playlists show up here, side by side.'
                                   : 'No playlists from ${MaybeColors.platformName(filter)} yet.',
-                              actionLabel: filter == null ? 'Connect a service' : null,
-                              onAction: () => GoRouter.of(context).go('/settings/services'),
+                              actionLabel:
+                                  filter == null ? 'Connect a service' : null,
+                              onAction: () =>
+                                  GoRouter.of(context).go('/settings/services'),
                             ),
                           ),
                         ];
                       }
                       return [
-                        const SliverToBoxAdapter(child: SectionHeader('Jump back in')),
+                        const SliverToBoxAdapter(
+                            child: SectionHeader('Jump back in')),
                         SliverPadding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           sliver: SliverGrid(
-                            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                            gridDelegate:
+                                const SliverGridDelegateWithMaxCrossAxisExtent(
                               maxCrossAxisExtent: 260,
                               mainAxisExtent: 56,
                               crossAxisSpacing: 10,
                               mainAxisSpacing: 10,
                             ),
                             delegate: SliverChildBuilderDelegate(
-                              (context, i) => _QuickTile(playlist: playlists[i]),
+                              (context, i) =>
+                                  _QuickTile(playlist: playlists[i]),
                               childCount: playlists.length.clamp(0, 6),
                             ),
                           ),
@@ -148,10 +146,13 @@ class HomeScreen extends ConsumerWidget {
                             height: 196,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
-                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 20),
                               itemCount: playlists.length,
-                              separatorBuilder: (_, __) => const SizedBox(width: 14),
-                              itemBuilder: (context, i) => _PlaylistCard(playlist: playlists[i]),
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 14),
+                              itemBuilder: (context, i) =>
+                                  _PlaylistCard(playlist: playlists[i]),
                             ),
                           ),
                         ),
@@ -161,14 +162,16 @@ class HomeScreen extends ConsumerWidget {
                       SliverPadding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         sliver: SliverGrid(
-                          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                          gridDelegate:
+                              const SliverGridDelegateWithMaxCrossAxisExtent(
                             maxCrossAxisExtent: 260,
                             mainAxisExtent: 56,
                             crossAxisSpacing: 10,
                             mainAxisSpacing: 10,
                           ),
                           delegate: SliverChildBuilderDelegate(
-                            (context, i) => const ShimmerSkeleton(width: double.infinity, height: 56),
+                            (context, i) => const ShimmerSkeleton(
+                                width: double.infinity, height: 56),
                             childCount: 4,
                           ),
                         ),
@@ -179,7 +182,8 @@ class HomeScreen extends ConsumerWidget {
                         child: EmptyState(
                           icon: Icons.cloud_off_rounded,
                           title: "Couldn't load your music",
-                          message: 'Check your connection or reconnect the service, then pull down to try again.',
+                          message:
+                              'Check your connection or reconnect the service, then pull down to try again.',
                           actionLabel: 'Try again',
                           onAction: () => ref.invalidate(playlistsProvider(0)),
                         ),
@@ -201,61 +205,55 @@ class _Greeting extends StatelessWidget {
   final Color accent;
   const _Greeting({required this.accent});
 
-  static const _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  static const _days = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday'
+  ];
 
-              // Your Playlists
-              Text(
-                'Your Playlists',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 16),
-              playlistsAsync.when(
-                data: (playlists) {
-                  if (playlists.isEmpty) {
-                    return const Center(
-                      child: Text('No playlists found. Connect a service!'),
-                    );
-                  }
-                  return ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: playlists.length,
-                    itemBuilder: (context, index) {
-                      final playlist = playlists[index];
-                      return ListTile(
-                        leading: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: OptimizedNetworkImage(
-                            imageUrl: playlist.coverUrl,
-                            width: 56,
-                            height: 56,
-                            fit: BoxFit.cover,
-                            errorWidget: (context, url, error) => Container(
-                              width: 56,
-                              height: 56,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerHighest,
-                              child: const Icon(Icons.playlist_play),
-                            ),
-                          ),
-                        ),
-                        title: Text(playlist.name),
-                        subtitle: Text('${playlist.trackCount} tracks'),
-                        onTap: () {},
-                      );
-                    },
-                  );
-                },
-                loading: () => ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: 5,
-                  itemBuilder: (context, index) => const SkeletonListTile(),
-                ),
-                error: (e, _) => Text('Error: $e'),
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final hour = now.hour;
+    final part = hour < 12
+        ? 'morning'
+        : (hour < 17 ? 'afternoon' : (hour < 22 ? 'evening' : 'night'));
+    final (lead, word) = switch (part) {
+      'morning' => ('Something ', 'bright'),
+      'afternoon' => ('Keep it ', 'moving'),
+      'evening' => ('Something ', 'soft'),
+      _ => ('Something ', 'slow'),
+    };
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('${_days[now.weekday - 1]} $part'.toUpperCase(),
+              style: MaybeText.eyebrow),
+          const SizedBox(height: 6),
+          Semantics(
+            header: true,
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: lead),
+                TextSpan(
+                    text: word,
+                    style:
+                        TextStyle(fontStyle: FontStyle.italic, color: accent)),
+                const TextSpan(text: ',\nmaybe?'),
+              ]),
+              style: const TextStyle(
+                fontFamily: MaybeFonts.serif,
+                fontSize: 38,
+                height: 42 / 38,
+                letterSpacing: -0.4,
+                color: MaybeColors.paper,
               ),
             ),
           ),
@@ -272,7 +270,12 @@ class _ServiceFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final options = <Platform?>[null, Platform.spotify, Platform.youtubeMusic, Platform.appleMusic];
+    final options = <Platform?>[
+      null,
+      Platform.spotify,
+      Platform.youtubeMusic,
+      Platform.appleMusic
+    ];
     return SizedBox(
       height: 44,
       child: ListView.separated(
@@ -283,12 +286,14 @@ class _ServiceFilter extends StatelessWidget {
         itemBuilder: (context, i) {
           final p = options[i];
           final isSelected = p == selected;
-          final label = p == null ? 'All' : MaybeColors.platformName(p).split(' ').first;
+          final label =
+              p == null ? 'All' : MaybeColors.platformName(p).split(' ').first;
           return ChoiceChip(
             selected: isSelected,
             onSelected: (_) => onSelected(p),
             avatar: p == null ? null : ServiceDot(p),
-            avatarBoxConstraints: const BoxConstraints.tightFor(width: 14, height: 14),
+            avatarBoxConstraints:
+                const BoxConstraints.tightFor(width: 14, height: 14),
             labelPadding: EdgeInsets.only(left: p == null ? 8 : 6, right: 8),
             label: Text(label),
             labelStyle: TextStyle(
@@ -297,7 +302,8 @@ class _ServiceFilter extends StatelessWidget {
               fontWeight: FontWeight.w500,
               color: isSelected ? MaybeColors.ink : MaybeColors.paper,
             ),
-            side: BorderSide(color: isSelected ? MaybeColors.paper : MaybeColors.chipBorder),
+            side: BorderSide(
+                color: isSelected ? MaybeColors.paper : MaybeColors.chipBorder),
           );
         },
       ),
@@ -319,7 +325,8 @@ class _QuickTile extends StatelessWidget {
         onTap: () => GoRouter.of(context).go('/library'),
         child: Row(
           children: [
-            CoverArt(url: playlist.coverUrl, seed: playlist.id, size: 56, radius: 0),
+            CoverArt(
+                url: playlist.coverUrl, seed: playlist.id, size: 56, radius: 0),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -352,9 +359,16 @@ class _PlaylistCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CoverArt(url: playlist.coverUrl, seed: playlist.id, size: 136, radius: 16),
+            CoverArt(
+                url: playlist.coverUrl,
+                seed: playlist.id,
+                size: 136,
+                radius: 16),
             const SizedBox(height: 8),
-            Text(playlist.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleSmall),
+            Text(playlist.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.titleSmall),
             const SizedBox(height: 2),
             Row(
               children: [

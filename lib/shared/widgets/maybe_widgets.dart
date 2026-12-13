@@ -49,7 +49,8 @@ class CoverArt extends StatelessWidget {
       decoration: BoxDecoration(gradient: placeholderGradient(seed)),
       child: const SizedBox.expand(),
     );
-    final hasUrl = url != null && url!.isNotEmpty && !url!.contains('placeholder');
+    final hasUrl =
+        url != null && url!.isNotEmpty && !url!.contains('placeholder');
     final image = hasUrl
         ? OptimizedNetworkImage(
             imageUrl: url!,
@@ -118,7 +119,9 @@ class MetaPill extends StatelessWidget {
         child: Text(
           label,
           style: MaybeText.meta.copyWith(
-            color: tint == null ? MaybeColors.paperDim : Color.lerp(tint, Colors.white, 0.45),
+            color: tint == null
+                ? MaybeColors.paperDim
+                : Color.lerp(tint, Colors.white, 0.45),
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -132,7 +135,8 @@ class ScreenHeader extends StatelessWidget {
   final String title;
   final String? eyebrow;
   final List<Widget> actions;
-  const ScreenHeader({super.key, required this.title, this.eyebrow, this.actions = const []});
+  const ScreenHeader(
+      {super.key, required this.title, this.eyebrow, this.actions = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +153,9 @@ class ScreenHeader extends StatelessWidget {
                   Text(eyebrow!.toUpperCase(), style: MaybeText.eyebrow),
                   const SizedBox(height: 4),
                 ],
-                Semantics(header: true, child: Text(title, style: MaybeText.screenTitle)),
+                Semantics(
+                    header: true,
+                    child: Text(title, style: MaybeText.screenTitle)),
               ],
             ),
           ),
@@ -192,7 +198,8 @@ class RoundIconButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
-  const RoundIconButton({super.key, required this.icon, required this.tooltip, this.onPressed});
+  const RoundIconButton(
+      {super.key, required this.icon, required this.tooltip, this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -237,7 +244,9 @@ class EmptyState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(title, style: text.headlineMedium, textAlign: TextAlign.center),
           const SizedBox(height: 8),
-          Text(message, style: text.bodyMedium?.copyWith(color: MaybeColors.muted), textAlign: TextAlign.center),
+          Text(message,
+              style: text.bodyMedium?.copyWith(color: MaybeColors.muted),
+              textAlign: TextAlign.center),
           if (actionLabel != null) ...[
             const SizedBox(height: 20),
             FilledButton(onPressed: onAction, child: Text(actionLabel!)),
@@ -266,7 +275,11 @@ class MaybeWordmark extends StatelessWidget {
             TextSpan(text: '~', style: TextStyle(color: accent)),
             if (!compact) const TextSpan(text: 'be'),
           ]),
-          style: TextStyle(fontFamily: MaybeFonts.serif, fontSize: size, color: MaybeColors.paper, letterSpacing: -0.4),
+          style: TextStyle(
+              fontFamily: MaybeFonts.serif,
+              fontSize: size,
+              color: MaybeColors.paper,
+              letterSpacing: -0.4),
         ),
       ),
     );

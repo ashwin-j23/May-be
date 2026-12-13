@@ -14,7 +14,8 @@ GoRouter _router() => GoRouter(
       initialLocation: '/',
       routes: [
         ShellRoute(
-          builder: (context, state, child) => MainShell(child: child),
+          builder: (context, state, child) =>
+              MainShell(location: state.uri.path, child: child),
           routes: [
             GoRoute(path: '/', builder: (_, __) => const HomeScreen()),
             GoRoute(
@@ -28,6 +29,10 @@ GoRouter _router() => GoRouter(
     );
 
 Future<void> _pumpShell(WidgetTester tester) async {
+  // Phone width, so the shell uses the bottom navigation bar.
+  tester.view.physicalSize = const Size(1200, 2580);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: emptyLibraryOverrides(),
