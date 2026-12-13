@@ -255,15 +255,14 @@ jobs:
       - name: Generate Prisma client
         run: cd backend && npm run prisma:generate
 
-      # No `lint` or `test` script exists in backend/package.json yet, so
-      # there is nothing real to run here. The previous pipeline ran
-      # `npm run lint`/`npm test` piped through `2>/dev/null || true`,
-      # which silently "passed" on the missing-script error every time —
-      # a check that could never fail is worse than no check, so it's
-      # removed rather than kept as decoration. Add real steps here once
-      # those scripts exist.
+      # Type-checks and compiles everything under backend/src.
       - name: Build
         run: cd backend && npm run build
+
+      # node:test suites (src/**/*.test.ts), e.g. the Group Speaker hub.
+      # No lint script exists yet; add a step here once one does.
+      - name: Test
+        run: cd backend && npm test
 
   deploy-android:
     name: Deploy to Firebase App Distribution

@@ -212,3 +212,32 @@ test('empty sessions expire', () => {
   clock.advance(11 * 60_000);
   assert.equal(hub.exists(code), false);
 });
+
+test('play after the last track ended starts it again from the top', () => {
+  const { clock, hub, code, hostId, guestId } = setup();
+  hub.handle(code, hostId, parse({ type: 'queue', op: 'set', tracks: [track('a', 10_000)] }));
+  hub.handle(code, hostId, parse({ type: 'ready', trackId: 'a' }));
+  hub.handle(code, guestId, parse({ type: 'ready', trackId: 'a' }));
+  clock.advance(START_LEAD_MS + 10_000);
+  assert.equal(hub.snapshot(code)!.playback.playing, false);
+
+  hub.handle(code, hostId, parse({ type: 'cmd', action: 'play' }));
+  hub.handle(code, hostId, parse({ type: 'ready', trackId: 'a' }));
+  hub.handle(code, guestId, parse({ type: 'ready', trackId: 'a' }));
+  const p = hub.snapshot(code)!.playback;
+  assert.equal(p.status, 'playing');
+  assert.equal(p.positionMs, 0);
+});
+
+test('a seek while the track is preparing is kept when it starts', () => {
+  const { hub, code, hostId, guestId } = setup();
+  hub.handle(code, hostId, parse({ type: 'queue', op: 'set', tracks: [track('a')] }));
+  assert.equal(hub.snapshot(code)!.playback.status, 'preparing');
+  hub.handle(code, hostId, parse({ type: 'cmd', action: 'seek', positionMs: 30_000 }));
+
+  hub.handle(code, hostId, parse({ type: 'ready', trackId: 'a' }));
+  hub.handle(code, guestId, parse({ type: 'ready', trackId: 'a' }));
+  const p = hub.snapshot(code)!.playback;
+  assert.equal(p.status, 'playing');
+  assert.equal(p.positionMs, 30_000);
+});

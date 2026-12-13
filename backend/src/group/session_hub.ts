@@ -333,7 +333,10 @@ export class SessionHub {
       case 'play': {
         if (!current) throw new HubError('bad_request', 'The queue is empty');
         if (p.playing) return;
-        this.prepare(s, p.trackIndex, p.positionMs, true);
+        // After the last track ended the position sits at its end; replay
+        // from the start instead of seeking every phone to EOF.
+        const from = p.positionMs >= current.durationMs ? 0 : p.positionMs;
+        this.prepare(s, p.trackIndex, from, true);
         return;
       }
       case 'pause': {
@@ -364,6 +367,9 @@ export class SessionHub {
           p.positionMs = pos;
           p.anchorServerMs = now;
           p.epoch++;
+          // A seek while the track is still preparing must survive
+          // finishPrepare(), which starts from pendingStart.positionMs.
+          if (s.pendingStart) s.pendingStart.positionMs = pos;
         }
         this.broadcast(s);
         return;
