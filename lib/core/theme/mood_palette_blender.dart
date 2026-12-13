@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../shared/models/unified.dart';
 
 class MoodPaletteBlender {
+  /// Mixes the album palette with the [mood] preset. Weights are how far
+  /// each role moves toward the preset (0 = pure album art).
   static ColorPalette blend({
     required ColorPalette extracted,
     required MoodTag mood,
@@ -10,11 +12,13 @@ class MoodPaletteBlender {
     final preset = MoodThemeConfig.presets[mood]!;
     final energyFactor = features.energy.clamp(0.0, 1.0);
 
-    final primaryWeight = 0.70 - (energyFactor * 0.15);
-    final secondaryWeight = 0.60 - (energyFactor * 0.20);
-    final accentWeight = 0.50 - (energyFactor * 0.10);
-    final backgroundWeight = 0.80 - (energyFactor * 0.10);
-    final surfaceWeight = 0.75 - (energyFactor * 0.10);
+    // The album art leads; the mood preset nudges it. Energetic tracks lean
+    // a little further toward their preset so the shift is noticeable.
+    final primaryWeight = 0.18 + (energyFactor * 0.10);
+    final secondaryWeight = 0.22 + (energyFactor * 0.10);
+    final accentWeight = 0.25 + (energyFactor * 0.10);
+    final backgroundWeight = 0.12;
+    final surfaceWeight = 0.12;
 
     return ColorPalette(
       primary: _lerpColor(extracted.primary, preset.primary, primaryWeight),
@@ -31,7 +35,12 @@ class MoodPaletteBlender {
     final hslA = HSLColor.fromColor(a);
     final hslB = HSLColor.fromColor(b);
 
-    final hue = _lerpHue(hslA.hue, hslB.hue, weight);
+    // Move the hue at most 24° toward the preset, so an amber cover stays
+    // amber-ish instead of sliding through unrelated hues (e.g. lime).
+    var hue = _lerpHue(hslA.hue, hslB.hue, weight);
+    var delta = ((hue - hslA.hue + 540) % 360) - 180;
+    delta = delta.clamp(-24.0, 24.0);
+    hue = (hslA.hue + delta + 360) % 360;
     final saturation = _lerp(hslA.saturation, hslB.saturation, weight);
     final lightness = _lerp(hslA.lightness, hslB.lightness, weight);
 

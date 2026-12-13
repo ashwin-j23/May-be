@@ -81,7 +81,10 @@ final GoRouter appRouter = GoRouter(
           transitionDuration: const Duration(milliseconds: 300),
           reverseTransitionDuration: const Duration(milliseconds: 250),
           transitionsBuilder: (context, animation, _, child) {
-            final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+            final curved = CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+                reverseCurve: Curves.easeInCubic);
             return FadeTransition(opacity: curved, child: child);
           },
         );
@@ -101,7 +104,8 @@ class _Destination {
 const _destinations = [
   _Destination('/', 'Home', Icons.home_outlined, Icons.home_rounded),
   _Destination('/search', 'Search', Icons.search_rounded, Icons.search_rounded),
-  _Destination('/library', 'Library', Icons.library_music_outlined, Icons.library_music_rounded),
+  _Destination('/library', 'Library', Icons.library_music_outlined,
+      Icons.library_music_rounded),
   _Destination('/settings', 'Settings', Icons.tune_rounded, Icons.tune_rounded),
 ];
 
@@ -138,13 +142,8 @@ class MainShell extends ConsumerWidget {
     });
 
     final miniPlayer = MiniPlayer(onTap: () => _openPlayer(context, ref));
-    // assets/images/README.md: tab switches cross-fade over 150ms.
-    final body = AnimatedSwitcher(
-      duration: const Duration(milliseconds: 150),
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
-      child: KeyedSubtree(key: ValueKey(_selectedIndex), child: child),
-    );
+    // assets/images/README.md: tab switches fade over 150ms.
+    final body = _TabFade(index: _selectedIndex, child: child);
     final wide = MediaQuery.sizeOf(context).width >= 600;
 
     if (wide) {
@@ -155,7 +154,7 @@ class MainShell extends ConsumerWidget {
             children: [
               NavigationRail(
                 extended: extended,
-                backgroundColor: MaybeColors.ink,
+                backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                 selectedIndex: _selectedIndex,
                 onDestinationSelected: (i) => _go(context, i),
                 indicatorColor: MaybeColors.fill,
@@ -219,19 +218,51 @@ class MainShell extends ConsumerWidget {
               ],
             ),
           ),
-      body: widget.child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _onItemTapped,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(
-              icon: Icon(Icons.library_music), label: 'Library'),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
-          NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
         ],
       ),
     );
   }
 }
 
+/// Fades the tab content in over 150ms whenever the selected tab changes.
+///
+/// The shell's child is go_router's nested Navigator, which owns a GlobalKey,
+/// so it must never be in the tree twice: an AnimatedSwitcher cross-fade would
+/// briefly mount it twice. This fades the single child in instead.
+class _TabFade extends StatefulWidget {
+  final int index;
+  final Widget child;
+  const _TabFade({required this.index, required this.child});
+
+  @override
+  State<_TabFade> createState() => _TabFadeState();
+}
+
+class _TabFadeState extends State<_TabFade>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 150),
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(_TabFade old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) _fade.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
+      child: widget.child,
+    );
+  }
+}

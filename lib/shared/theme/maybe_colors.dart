@@ -4,8 +4,8 @@ import '../models/platform.dart';
 
 /// Night Gallery palette: a dark ink ground, warm paper text and one accent.
 ///
-/// The accent is the only colour that changes at runtime: while a track plays
-/// it is taken from the album art (see AdaptiveThemeNotifier).
+/// While a track plays the accent, glow and (at the Full level) the ground and
+/// surfaces are taken from the album art (see AdaptiveThemeNotifier).
 class MaybeColors {
   MaybeColors._();
 
@@ -72,4 +72,135 @@ class MaybeColors {
         .withLightness(hsl.lightness.clamp(0.35, 0.55))
         .toColor();
   }
+
+  /// A near-black ground carrying a trace of [source]'s hue, so the whole
+  /// screen leans toward the album art while text stays fully legible.
+  static Color tintedInk(Color source,
+      {double lightness = 0.065, double maxSaturation = 0.32}) {
+    final hsl = HSLColor.fromColor(source);
+    return HSLColor.fromAHSL(
+            1, hsl.hue, hsl.saturation.clamp(0.0, maxSaturation), lightness)
+        .toColor();
+  }
+}
+
+/// How far the album art is allowed to recolour the app.
+enum AdaptiveLevel {
+  /// Fixed Night Gallery colours (ember accent on ink).
+  off,
+
+  /// Only the accent and the glow follow the album art.
+  accent,
+
+  /// Accent, glow, background and surfaces all follow the album art and mood.
+  full;
+
+  String get label => switch (this) {
+        AdaptiveLevel.off => 'Off',
+        AdaptiveLevel.accent => 'Accent',
+        AdaptiveLevel.full => 'Full',
+      };
+
+  String get description => switch (this) {
+        AdaptiveLevel.off => 'Keep the classic ink and ember colours.',
+        AdaptiveLevel.accent =>
+          'Buttons, sliders and highlights take the album colour.',
+        AdaptiveLevel.full =>
+          'The whole app is tinted by the album art and the mood of the song.',
+      };
+}
+
+/// The set of runtime colours the theme is built from.
+@immutable
+class MaybeTones {
+  /// Screen background.
+  final Color ground;
+
+  /// Cards, sheets, the mini player.
+  final Color surface;
+
+  /// Raised fills such as switch tracks and pressed rows.
+  final Color surfaceHigh;
+
+  /// Readable accent for text, icons and active states.
+  final Color accent;
+
+  /// Second album colour, used for gradients next to the accent.
+  final Color secondary;
+
+  /// Deep colour for the ambient glow behind the player and mini player.
+  final Color glow;
+
+  const MaybeTones({
+    required this.ground,
+    required this.surface,
+    required this.surfaceHigh,
+    required this.accent,
+    required this.secondary,
+    required this.glow,
+  });
+
+  static const MaybeTones night = MaybeTones(
+    ground: MaybeColors.ink,
+    surface: MaybeColors.surface,
+    surfaceHigh: MaybeColors.surfaceHigh,
+    accent: MaybeColors.ember,
+    secondary: MaybeColors.emberDeep,
+    glow: MaybeColors.ember,
+  );
+
+  /// Builds tones from an album palette at the given [level].
+  factory MaybeTones.fromAlbum({
+    required Color primary,
+    required Color secondary,
+    required AdaptiveLevel level,
+  }) {
+    if (level == AdaptiveLevel.off) return night;
+    final accent = MaybeColors.readableAccent(primary);
+    final second = MaybeColors.readableAccent(secondary);
+    final glow = MaybeColors.glowFrom(primary);
+    if (level == AdaptiveLevel.accent) {
+      return MaybeTones(
+        ground: night.ground,
+        surface: night.surface,
+        surfaceHigh: night.surfaceHigh,
+        accent: accent,
+        secondary: second,
+        glow: glow,
+      );
+    }
+    return MaybeTones(
+      ground: MaybeColors.tintedInk(primary),
+      surface:
+          MaybeColors.tintedInk(primary, lightness: 0.12, maxSaturation: 0.22),
+      surfaceHigh:
+          MaybeColors.tintedInk(primary, lightness: 0.16, maxSaturation: 0.2),
+      accent: accent,
+      secondary: second,
+      glow: glow,
+    );
+  }
+
+  static MaybeTones lerp(MaybeTones a, MaybeTones b, double t) => MaybeTones(
+        ground: Color.lerp(a.ground, b.ground, t)!,
+        surface: Color.lerp(a.surface, b.surface, t)!,
+        surfaceHigh: Color.lerp(a.surfaceHigh, b.surfaceHigh, t)!,
+        accent: Color.lerp(a.accent, b.accent, t)!,
+        secondary: Color.lerp(a.secondary, b.secondary, t)!,
+        glow: Color.lerp(a.glow, b.glow, t)!,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is MaybeTones &&
+      other.ground == ground &&
+      other.surface == surface &&
+      other.surfaceHigh == surfaceHigh &&
+      other.accent == accent &&
+      other.secondary == secondary &&
+      other.glow == glow;
+
+  @override
+  int get hashCode =>
+      Object.hash(ground, surface, surfaceHigh, accent, secondary, glow);
 }
