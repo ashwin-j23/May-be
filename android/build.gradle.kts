@@ -28,45 +28,19 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-fun Project.configureNamespaceIfMissing() {
-    val androidExtension = extensions.findByName("android")
-    if (androidExtension is com.android.build.gradle.BaseExtension) {
-        if (androidExtension.namespace == null) {
-            androidExtension.namespace = if (name == "isar_flutter_libs") {
-                "dev.isar.isar_flutter_libs"
-            } else {
-                group.toString()
+// Older plugins (e.g. isar_flutter_libs 3.1.0) don't declare a namespace, which AGP 8+ requires,
+// and compile against an SDK older than current AndroidX libraries need.
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.configure<com.android.build.gradle.LibraryExtension>("android") {
+            if (namespace == null) {
+                namespace = if (project.name == "isar_flutter_libs") "dev.isar.isar_flutter_libs" else project.group.toString()
             }
         }
-    }
-}
-
-fun Project.configureCompileSdkIfLower() {
-    val androidExtension = extensions.findByName("android")
-    if (androidExtension is com.android.build.gradle.BaseExtension) {
-        val current = androidExtension.compileSdkVersion
-            ?.removePrefix("android-")
-            ?.toIntOrNull()
-        if (current == null || current < 36) {
-            androidExtension.compileSdkVersion("android-36")
-        }
-    }
-}
-
-subprojects {
-    // Some subprojects may already be evaluated by the time this runs
-    // (evaluationDependsOn(":app") above forces early evaluation order),
-    // so calling afterEvaluate on them here throws "Cannot run
-    // Project.afterEvaluate(Action) when the project is already evaluated."
-    // Configure immediately for those, and only defer via afterEvaluate
-    // for subprojects that have not evaluated yet.
-    if (state.executed) {
-        configureNamespaceIfMissing()
-        configureCompileSdkIfLower()
-    } else {
-        afterEvaluate {
-            configureNamespaceIfMissing()
-            configureCompileSdkIfLower()
+        extensions.configure<com.android.build.api.variant.LibraryAndroidComponentsExtension>("androidComponents") {
+            finalizeDsl { android ->
+                if ((android.compileSdk ?: 0) < 36) android.compileSdk = 36
+            }
         }
     }
 }
