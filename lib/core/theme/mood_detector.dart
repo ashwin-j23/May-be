@@ -1,8 +1,17 @@
 import '../../shared/models/unified.dart';
+import '../../src/rust/api/theme.dart' as rs;
+import '../native/convert.dart';
+import '../native/maybe_core.dart';
 
 class MoodDetector {
+  /// Runs in the Rust core when it is loaded (`rust/src/core/mood.rs`);
+  /// the Dart rules below are the same and serve the web build.
   static MoodTag detect(UnifiedTrack track) {
     final features = track.audioFeatures;
+    if (MaybeCore.isReady) {
+      return RustConvert.moodFrom(
+          rs.detectMood(features: RustConvert.features(features)));
+    }
 
     if (features == null) return MoodTag.chill;
 
@@ -41,6 +50,12 @@ class MoodDetector {
 
   static List<MoodTag> detectAll(UnifiedTrack track) {
     final features = track.audioFeatures;
+    if (MaybeCore.isReady) {
+      return rs
+          .detectAllMoods(features: RustConvert.features(features))
+          .map(RustConvert.moodFrom)
+          .toList();
+    }
     if (features == null) return [MoodTag.chill];
 
     final moods = <MoodTag>[];

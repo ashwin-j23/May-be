@@ -72,6 +72,11 @@ jobs:
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
 
+      # Host build of the Rust core, so test/unit/native runs the real
+      # bindings against the Dart code they replace.
+      - name: Build Rust core
+        run: cargo build --release --locked --manifest-path rust/Cargo.toml
+
       - name: Run tests
         run: flutter test --coverage
 
@@ -210,6 +215,24 @@ jobs:
         with:
           name: web-build
           path: build/web/
+
+  rust-core:
+    name: Rust Core (fmt, clippy, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
 
   backend-test:
     name: Backend Tests (Rust)

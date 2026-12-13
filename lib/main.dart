@@ -9,6 +9,7 @@ import 'firebase_options.dart';
 import 'shared/router/app_router.dart';
 import 'core/audio/audio_factory.dart';
 import 'core/theme/adaptive_theme_provider.dart';
+import 'core/native/maybe_core.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,6 +17,10 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // Rust core (service clients, metadata, mood, colours). Falls back to the
+  // Dart code on web or if the native library can't load.
+  await MaybeCore.init();
 
   if (!kIsWeb) {
     FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;

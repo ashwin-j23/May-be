@@ -1,6 +1,11 @@
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
+    show PlatformInt64Util;
 import '../../shared/models/unified.dart';
 import '../../shared/utils/logger.dart';
 import '../platform/platform_adapter_factory.dart';
+import '../../src/rust/api/playback.dart' as rs;
+import '../native/convert.dart';
+import '../native/maybe_core.dart';
 
 class QualitySelector {
   static const _qualityTiers = <AudioQualityConfig>[
@@ -30,6 +35,19 @@ class QualitySelector {
       }
 
       final streamConfig = await adapter.getStreamUrl(track, preferredQuality);
+
+      if (streamConfig.streams != null &&
+          streamConfig.streams!.isNotEmpty &&
+          MaybeCore.isReady) {
+        // Same ranking in the Rust core (`rust/src/core/quality.rs`).
+        final best = RustConvert.streamFrom(rs.selectBestStream(
+          config: RustConvert.stream(streamConfig),
+          tier: RustConvert.tier(userTier),
+        ));
+        AudioLogger.i(
+            'Selected best stream: ${best.bitrate}kbps ${best.format}');
+        return best;
+      }
 
       if (streamConfig.streams != null && streamConfig.streams!.isNotEmpty) {
         final availableStreams = streamConfig.streams!;
@@ -111,6 +129,11 @@ class QualitySelector {
     UserSubscriptionTier tier, {
     required AudioQuality currentQuality,
   }) async {
+    if (MaybeCore.isReady) {
+      final next = RustConvert.qualityFrom(
+          rs.nextQuality(current: RustConvert.quality(currentQuality)));
+      return selectBestStream(track, tier, preferredQuality: next);
+    }
     final qualities = [
       AudioQuality.lossless,
       AudioQuality.veryHigh,
@@ -127,6 +150,12 @@ class QualitySelector {
 
   bool isStreamUrlExpired(StreamConfig config) {
     final now = DateTime.now();
+    if (MaybeCore.isReady) {
+      return rs.isStreamExpired(
+        config: RustConvert.stream(config),
+        nowMs: PlatformInt64Util.from(now.millisecondsSinceEpoch),
+      );
+    }
     final expiresAt = config.expiresAt;
     final buffer = const Duration(minutes: 5);
 
