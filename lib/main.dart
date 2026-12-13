@@ -45,6 +45,10 @@ class MayBeApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: theme.currentTheme,
       darkTheme: theme.currentTheme,
+      themeMode: ThemeMode.dark,
+      // Accent colour fades between tracks (DESIGN_SYSTEM.md, 7.3).
+      themeAnimationDuration: const Duration(milliseconds: 800),
+      themeAnimationCurve: Curves.easeInOutCubic,
       routerConfig: router,
       scrollBehavior: const NoGlowScrollBehavior(),
       builder: (context, child) {

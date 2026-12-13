@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'search_providers.dart';
 import '../../shared/models/unified.dart';
+import '../../shared/widgets/maybe_widgets.dart';
+import '../../shared/theme/maybe_colors.dart';
+import '../../shared/theme/app_theme.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -98,6 +101,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         : null;
 
     return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
       appBar: AppBar(
         title:
             const Text('Search', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -105,17 +111,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
       body: Column(
         children: [
+          const ScreenHeader(title: 'Search'),
           // Search Bar
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search songs, artists, albums...',
-                prefixIcon: const Icon(Icons.search),
+                hintText: 'Songs, artists, albums, everywhere',
+                prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: query.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear),
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close_rounded),
                         onPressed: _clearSearch,
                       )
                     : null,
@@ -155,6 +163,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -223,6 +232,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Widget _buildInitialState(BuildContext context, List<String> recentSearches) {
     if (recentSearches.isEmpty) {
+      return const EmptyState(
+        icon: Icons.search_rounded,
+        title: 'Find anything, anywhere',
+        message: 'One search across Spotify, YouTube Music and Apple Music.',
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -488,6 +501,7 @@ class _PlatformFilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const platforms = [Platform.spotify, Platform.youtubeMusic, Platform.appleMusic];
     final platforms = [
       (Platform.spotify, 'Spotify', const Color(0xFF1DB954), Icons.music_note),
       (
@@ -506,8 +520,30 @@ class _PlatformFilterChips extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
+        children: [
+          for (final p in platforms)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Builder(builder: (context) {
+                final isSelected = selectedPlatforms.contains(p);
+                return FilterChip(
+                  selected: isSelected,
+                  onSelected: (_) => onToggle(p),
+                  avatar: ServiceDot(p),
+                  avatarBoxConstraints: const BoxConstraints.tightFor(width: 14, height: 14),
+                  labelPadding: const EdgeInsets.only(left: 6, right: 8),
+                  label: Text(MaybeColors.platformName(p)),
+                  labelStyle: TextStyle(
+                    fontFamily: MaybeFonts.sans,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: isSelected ? MaybeColors.ink : MaybeColors.muted,
+                  ),
+                  side: BorderSide(color: isSelected ? MaybeColors.paper : MaybeColors.chipBorder),
+                );
+              }),
         children: platforms.map((platform) {
           final (p, name, color, icon) = platform;
           final isSelected = selectedPlatforms.contains(p);
@@ -538,8 +574,7 @@ class _PlatformFilterChips extends StatelessWidget {
               backgroundColor:
                   Theme.of(context).colorScheme.surfaceContainerHighest,
             ),
-          );
-        }).toList(),
+        ],
       ),
     );
   }
@@ -614,59 +649,41 @@ class _TrackResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      leading: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: track.album.coverUrl.isNotEmpty
-            ? Image.network(
-                track.album.coverUrl,
-                width: 56,
-                height: 56,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  width: 56,
-                  height: 56,
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  child: Icon(
-                    Icons.music_note,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              )
-            : Container(
-                width: 56,
-                height: 56,
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                child: Icon(
-                  Icons.music_note,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-      ),
-      title: Text(
-        track.title,
-        style: const TextStyle(fontWeight: FontWeight.w500),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            track.artistNames,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          _PlatformBadge(platform: track.platform),
-        ],
-      ),
-      trailing: Text(
-        _formatDuration(track.durationMs),
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
+    final text = Theme.of(context).textTheme;
+    return InkWell(
       onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
+        child: Row(
+          children: [
+            CoverArt(url: track.album.coverUrl, seed: track.album.id, size: 52, radius: 8),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleMedium),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      ServiceDot(track.platform),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '${track.artistNames} · ${_formatDuration(track.durationMs)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
