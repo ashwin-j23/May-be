@@ -18,9 +18,11 @@ class MoodPaletteBlender {
 
     return ColorPalette(
       primary: _lerpColor(extracted.primary, preset.primary, primaryWeight),
-      secondary: _lerpColor(extracted.secondary, preset.secondary, secondaryWeight),
+      secondary:
+          _lerpColor(extracted.secondary, preset.secondary, secondaryWeight),
       accent: _lerpColor(extracted.accent, preset.accent, accentWeight),
-      background: _lerpColor(extracted.background, preset.background, backgroundWeight),
+      background:
+          _lerpColor(extracted.background, preset.background, backgroundWeight),
       surface: _lerpColor(extracted.surface, preset.background, surfaceWeight),
     );
   }

@@ -13,27 +13,32 @@ final librarySummaryProvider = FutureProvider<LibrarySummary>((ref) async {
   return spotify.fetchLibrarySummary();
 });
 
-final playlistsProvider = FutureProvider.family<List<UnifiedPlaylist>, int>((ref, offset) async {
+final playlistsProvider =
+    FutureProvider.family<List<UnifiedPlaylist>, int>((ref, offset) async {
   final spotify = ref.watch(spotifyAdapterProvider);
   return spotify.fetchPlaylists(offset: offset);
 });
 
-final playlistTracksProvider = FutureProvider.family<List<UnifiedTrack>, String>((ref, playlistId) async {
+final playlistTracksProvider =
+    FutureProvider.family<List<UnifiedTrack>, String>((ref, playlistId) async {
   final spotify = ref.watch(spotifyAdapterProvider);
   return spotify.fetchPlaylistTracks(playlistId);
 });
 
-final savedTracksProvider = FutureProvider.family<List<UnifiedTrack>, int>((ref, offset) async {
+final savedTracksProvider =
+    FutureProvider.family<List<UnifiedTrack>, int>((ref, offset) async {
   final spotify = ref.watch(spotifyAdapterProvider);
   return spotify.fetchSavedTracks(offset: offset);
 });
 
-final savedAlbumsProvider = FutureProvider.family<List<UnifiedAlbum>, int>((ref, offset) async {
+final savedAlbumsProvider =
+    FutureProvider.family<List<UnifiedAlbum>, int>((ref, offset) async {
   final spotify = ref.watch(spotifyAdapterProvider);
   return spotify.fetchSavedAlbums(offset: offset);
 });
 
-final followedArtistsProvider = FutureProvider.family<List<UnifiedArtist>, int>((ref, offset) async {
+final followedArtistsProvider =
+    FutureProvider.family<List<UnifiedArtist>, int>((ref, offset) async {
   final spotify = ref.watch(spotifyAdapterProvider);
   return spotify.fetchFollowedArtists(offset: offset);
 });
@@ -48,7 +53,8 @@ final recommendationsProvider = FutureProvider<List<UnifiedTrack>>((ref) async {
   return spotify.fetchRecommendations();
 });
 
-final likedSongsProvider = FutureProvider.family<List<UnifiedTrack>, int>((ref, offset) async {
+final likedSongsProvider =
+    FutureProvider.family<List<UnifiedTrack>, int>((ref, offset) async {
   final spotify = ref.watch(spotifyAdapterProvider);
   return spotify.fetchSavedTracks(offset: offset);
 });

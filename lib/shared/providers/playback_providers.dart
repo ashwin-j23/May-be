@@ -7,9 +7,11 @@ final currentTrackProvider = StateProvider<UnifiedTrack?>((ref) => null);
 
 final isPlayingProvider = StateProvider<bool>((ref) => false);
 
-final playbackPositionProvider = StateProvider<Duration>((ref) => Duration.zero);
+final playbackPositionProvider =
+    StateProvider<Duration>((ref) => Duration.zero);
 
-final playbackDurationProvider = StateProvider<Duration>((ref) => Duration.zero);
+final playbackDurationProvider =
+    StateProvider<Duration>((ref) => Duration.zero);
 
 final playQueueProvider = StateProvider<List<UnifiedTrack>>((ref) => []);
 

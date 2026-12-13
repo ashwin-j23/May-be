@@ -4,6 +4,24 @@ services:
     env: docker
     plan: free
     branch: main
-    dockerfilePath: ./Dockerfile
-    healthCheckPath: /
+    dockerfilePath: ./backend/Dockerfile
+    # backend/src/index.ts only registers GET /health, not GET / — the
+    # previous "/" here meant Render would mark the service unhealthy even
+    # after a successful build and boot.
+    healthCheckPath: /health
     autoDeploy: true
+    envVars:
+      # sync: false means Render prompts for a real value in its dashboard
+      # instead of expecting one here — real secrets never belong in a
+      # committed file. See .env.example at the repo root for what each of
+      # these is and where it's consumed.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: HOST
+        value: 0.0.0.0

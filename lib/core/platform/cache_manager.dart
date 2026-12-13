@@ -1,4 +1,3 @@
-
 class CacheEntry<T> {
   final T value;
   final DateTime expiresAt;
@@ -26,7 +25,8 @@ class CacheManager {
     return entry.value;
   }
 
-  void set<T>(String key, T value, {Duration ttl = const Duration(minutes: 5)}) {
+  void set<T>(String key, T value,
+      {Duration ttl = const Duration(minutes: 5)}) {
     _cache[key] = CacheEntry(value, DateTime.now().add(ttl));
   }
 

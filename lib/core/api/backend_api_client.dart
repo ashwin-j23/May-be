@@ -38,8 +38,10 @@ class BackendApiClient {
     return response.data as T;
   }
 
-  Future<T> post<T>(String path, {dynamic data, Map<String, dynamic>? queryParameters}) async {
-    final response = await _dio.post(path, data: data, queryParameters: queryParameters);
+  Future<T> post<T>(String path,
+      {dynamic data, Map<String, dynamic>? queryParameters}) async {
+    final response =
+        await _dio.post(path, data: data, queryParameters: queryParameters);
     return response.data as T;
   }
 
@@ -54,7 +56,8 @@ class BackendApiClient {
   }
 
   // Existing API methods
-  Future<Map<String, dynamic>> searchTracks(String query, {Platform platform = Platform.unknown, int limit = 20}) async {
+  Future<Map<String, dynamic>> searchTracks(String query,
+      {Platform platform = Platform.unknown, int limit = 20}) async {
     final response = await _dio.get('/search', queryParameters: {
       'q': query,
       'type': 'track',
@@ -64,7 +67,8 @@ class BackendApiClient {
     return response.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> searchArtists(String query, {Platform platform = Platform.unknown, int limit = 20}) async {
+  Future<Map<String, dynamic>> searchArtists(String query,
+      {Platform platform = Platform.unknown, int limit = 20}) async {
     final response = await _dio.get('/search', queryParameters: {
       'q': query,
       'type': 'artist',
@@ -74,7 +78,8 @@ class BackendApiClient {
     return response.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> searchAlbums(String query, {Platform platform = Platform.unknown, int limit = 20}) async {
+  Future<Map<String, dynamic>> searchAlbums(String query,
+      {Platform platform = Platform.unknown, int limit = 20}) async {
     final response = await _dio.get('/search', queryParameters: {
       'q': query,
       'type': 'album',
@@ -84,14 +89,16 @@ class BackendApiClient {
     return response.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> getTrack(String sourceId, Platform platform) async {
+  Future<Map<String, dynamic>> getTrack(
+      String sourceId, Platform platform) async {
     final response = await _dio.get('/tracks/$sourceId', queryParameters: {
       'platform': platform.name,
     });
     return response.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> getPlaylist(String playlistId, Platform platform, {int limit = 50, int offset = 0}) async {
+  Future<Map<String, dynamic>> getPlaylist(String playlistId, Platform platform,
+      {int limit = 50, int offset = 0}) async {
     final response = await _dio.get('/playlists/$playlistId', queryParameters: {
       'platform': platform.name,
       'limit': limit,
@@ -100,7 +107,8 @@ class BackendApiClient {
     return response.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> proxyStream(String trackId, Platform platform, {AudioQuality quality = AudioQuality.high}) async {
+  Future<Map<String, dynamic>> proxyStream(String trackId, Platform platform,
+      {AudioQuality quality = AudioQuality.high}) async {
     final response = await _dio.get('/stream/proxy', queryParameters: {
       'trackId': trackId,
       'platform': platform.name,
@@ -116,7 +124,8 @@ class BackendApiClient {
     return response.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> getSavedTracks(Platform platform, {int limit = 50, int offset = 0}) async {
+  Future<Map<String, dynamic>> getSavedTracks(Platform platform,
+      {int limit = 50, int offset = 0}) async {
     final response = await _dio.get('/library/tracks', queryParameters: {
       'platform': platform.name,
       'limit': limit,
@@ -125,7 +134,8 @@ class BackendApiClient {
     return response.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> getPlaylists(Platform platform, {int limit = 50, int offset = 0}) async {
+  Future<Map<String, dynamic>> getPlaylists(Platform platform,
+      {int limit = 50, int offset = 0}) async {
     final response = await _dio.get('/library/playlists', queryParameters: {
       'platform': platform.name,
       'limit': limit,

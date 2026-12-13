@@ -19,7 +19,8 @@ class SupporterApi {
       NetworkLogger.d('Supporter status fetched: ${data['tier']}');
       return Success(SupporterStatus.fromJson(data));
     } catch (e, stackTrace) {
-      NetworkLogger.e('getSupporterStatus failed', error: e, stackTrace: stackTrace);
+      NetworkLogger.e('getSupporterStatus failed',
+          error: e, stackTrace: stackTrace);
       return Failure(AppError.network);
     }
   }
@@ -34,7 +35,8 @@ class SupporterApi {
           .map((e) => SupporterTier.fromJson(e as Map<String, dynamic>))
           .toList());
     } catch (e, stackTrace) {
-      NetworkLogger.e('getSupporterTiers failed', error: e, stackTrace: stackTrace);
+      NetworkLogger.e('getSupporterTiers failed',
+          error: e, stackTrace: stackTrace);
       return Failure(AppError.network);
     }
   }
@@ -55,7 +57,8 @@ class SupporterApi {
       NetworkLogger.d('Checkout session created for tier: $tier');
       return Success(CheckoutSession.fromJson(data));
     } catch (e, stackTrace) {
-      NetworkLogger.e('createCheckoutSession failed', error: e, stackTrace: stackTrace);
+      NetworkLogger.e('createCheckoutSession failed',
+          error: e, stackTrace: stackTrace);
       return Failure(AppError.network);
     }
   }

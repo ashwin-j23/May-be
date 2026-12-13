@@ -91,7 +91,8 @@ extension FutureResultExtension<T> on Future<T> {
     } on AppError catch (e) {
       return Failure(e);
     } catch (e, stackTrace) {
-      AppLogger.e('FutureResultExtension', 'Unexpected error', error: e, stackTrace: stackTrace);
+      AppLogger.e('FutureResultExtension', 'Unexpected error',
+          error: e, stackTrace: stackTrace);
       return const Failure(AppError.unknown);
     }
   }
@@ -99,7 +100,7 @@ extension FutureResultExtension<T> on Future<T> {
 
 extension ResultMapping<T> on AppResult<T> {
   AppResult<U> map<U>(U Function(T) transform) {
-    return this is Success<T> 
+    return this is Success<T>
         ? Success(transform((this as Success<T>).data))
         : Failure((this as Failure<T>).error);
   }
@@ -112,7 +113,8 @@ extension ResultMapping<T> on AppResult<T> {
     } on AppError catch (e) {
       return Failure(e);
     } catch (e, stackTrace) {
-      AppLogger.e('ResultMapping', 'Async map error', error: e, stackTrace: stackTrace);
+      AppLogger.e('ResultMapping', 'Async map error',
+          error: e, stackTrace: stackTrace);
       return const Failure(AppError.unknown);
     }
   }

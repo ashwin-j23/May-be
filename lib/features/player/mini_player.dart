@@ -25,7 +25,8 @@ class MiniPlayer extends ConsumerWidget {
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: currentTheme.cardTheme.color ?? currentTheme.colorScheme.surface,
+              color: currentTheme.cardTheme.color ??
+                  currentTheme.colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -87,16 +88,16 @@ class MiniPlayer extends ConsumerWidget {
                     ),
                     onPressed: () {
                       ref.read(audioHandlerProvider).when(
-                        data: (handler) {
-                          if (isPlaying) {
-                            handler.pause();
-                          } else {
-                            handler.play();
-                          }
-                        },
-                        loading: () {},
-                        error: (_, __) {},
-                      );
+                            data: (handler) {
+                              if (isPlaying) {
+                                handler.pause();
+                              } else {
+                                handler.play();
+                              }
+                            },
+                            loading: () {},
+                            error: (_, __) {},
+                          );
                     },
                   ),
                 ],

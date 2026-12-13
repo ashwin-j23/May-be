@@ -2,7 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maybe/core/audio/audio_factory.dart';
 import 'package:maybe/core/audio/audio_handler.dart';
 
+import '../../helpers/mock_audio_channels.dart';
+
 void main() {
+  setUpAll(mockAudioPlatformChannels);
+
   group('AudioFactory', () {
     test('getAudioHandler returns a handler', () async {
       final handler = await AudioFactory.getAudioHandler();
