@@ -57,18 +57,12 @@ case $choice in
             echo -e "${YELLOW}⚠ Please edit backend/.env with your credentials${NC}"
         fi
         
-        echo "Installing backend dependencies..."
-        npm install
-        
-        echo "Generating Prisma client..."
-        npm run prisma:generate
-        
-        echo "Running database migrations..."
-        npm run prisma:migrate
+        echo "Building backend (Rust)..."
+        cargo build
         
         echo ""
         echo -e "${GREEN}✓ Backend setup complete${NC}"
-        echo "  Start backend with: cd backend && npm run dev"
+        echo "  Start backend with: cd backend && cargo run (migrations run at startup)"
         
         # Flutter setup
         echo ""

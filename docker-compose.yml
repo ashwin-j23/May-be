@@ -20,15 +20,15 @@ services:
 
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
       DATABASE_URL: "postgresql://maybe:maybe_password@postgres:5432/maybe?schema=public"
       JWT_SECRET: "change-me-in-production-use-a-long-random-string"
-      NODE_ENV: production
+      APP_ENV: production
       LOG_LEVEL: info
       PORT: 3000
       HOST: 0.0.0.0

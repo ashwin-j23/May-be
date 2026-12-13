@@ -62,12 +62,13 @@ A cross-platform music aggregator that unifies streaming from Spotify, YouTube M
 - **Theming**: material_color_utilities
 - **Background**: workmanager + flutter_background_service
 
-### Backend (Node.js/TypeScript)
-- **Framework**: Fastify 4
-- **Database**: PostgreSQL + Prisma ORM
-- **Auth**: WebAuthn/Passkey (jose)
-- **Rate Limiting**: @fastify/rate-limit
+### Backend (Rust)
+- **Framework**: Axum 0.8 on Tokio
+- **Database**: PostgreSQL + SQLx (migrations embedded, run at startup)
+- **Auth**: WebAuthn/Passkey sign-up, HS256 app tokens (jsonwebtoken)
+- **Rate Limiting**: tower_governor (100 requests/minute per IP)
 - **Webhooks**: Patreon, GitHub Sponsors, Open Collective
+- **Group Speaker**: in-memory session hub + WebSocket clock sync
 
 ### Platform-Specific Audio
 - **iOS**: AVAudioEngine + AVAudioPlayerNode + 10-band parametric EQ
@@ -107,12 +108,10 @@ Edit `lib/shared/constants/platforms.dart` with your API credentials:
 4. **Configure backend**
 ```bash
 cd backend
-npm install
 cp .env.example .env
 # Edit .env with your database URL and secrets
-npm run prisma:generate
-npm run prisma:migrate
-npm run dev
+cargo run            # applies migrations, then listens on :3000
+cargo test           # set TEST_DATABASE_URL to also run the API tests
 ```
 
 5. **Run the app**
@@ -151,11 +150,12 @@ soundbridge/
 │   │   ├── router/         # GoRouter configuration
 │   │   └── utils/          # Result types, logger
 │   └── main.dart
-├── backend/
+├── backend/                # Rust (Axum + SQLx) API
 │   ├── src/
-│   │   ├── routes/         # API routes (auth, supporter, webhooks, analytics)
-│   │   └── utils/          # Passkey, JWT utilities
-│   └── prisma/             # Database schema
+│   │   ├── routes/         # auth, oauth, supporter, webhooks, analytics
+│   │   └── group/          # Group Speaker hub, protocol, WebSocket
+│   ├── migrations/         # SQL schema (sqlx)
+│   └── tests/              # API tests against Postgres
 ├── android/                # Android configuration
 ├── ios/                    # iOS configuration
 └── .github/workflows/      # CI/CD pipelines
