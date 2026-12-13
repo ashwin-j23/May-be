@@ -7,29 +7,31 @@ import '../../helpers/test_app.dart';
 void main() {
   setUpAll(setUpWidgetTestEnvironment);
 
-  testWidgets('shows the four library tabs', (tester) async {
+  testWidgets('shows the header and four library tabs', (tester) async {
     await pumpScreen(tester, const LibraryScreen());
 
     expect(find.text('Library'), findsOneWidget);
-    expect(find.text('Playlists'), findsOneWidget);
-    expect(find.text('Tracks'), findsOneWidget);
-    expect(find.text('Albums'), findsOneWidget);
-    expect(find.text('Artists'), findsOneWidget);
-    expect(find.byIcon(Icons.filter_list), findsOneWidget);
+    expect(find.byTooltip('New playlist'), findsOneWidget);
+    for (final tab in ['Playlists', 'Songs', 'Albums', 'Artists']) {
+      expect(find.descendant(of: find.byType(TabBar), matching: find.text(tab)),
+          findsOneWidget,
+          reason: tab);
+    }
   });
 
-  testWidgets('shows empty states as each tab is opened', (tester) async {
+  testWidgets('shows an empty state as each tab is opened', (tester) async {
     await pumpScreen(tester, const LibraryScreen());
-    expect(find.text('No playlists found'), findsOneWidget);
 
+    expect(find.text('No playlists yet'), findsOneWidget);
     for (final (tab, message) in [
-      ('Tracks', 'No saved tracks'),
-      ('Albums', 'No saved albums'),
-      ('Artists', 'No followed artists'),
+      ('Songs', 'No saved songs yet'),
+      ('Albums', 'No albums yet'),
+      ('Artists', 'No artists yet'),
     ]) {
-      await tester.tap(find.text(tab));
+      await tester.tap(
+          find.descendant(of: find.byType(TabBar), matching: find.text(tab)));
       await tester.pumpAndSettle();
-      expect(find.text(message), findsOneWidget);
+      expect(find.text(message), findsOneWidget, reason: tab);
     }
   });
 }
