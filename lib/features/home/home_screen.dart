@@ -78,6 +78,12 @@ class HomeScreen extends ConsumerWidget {
                         children: [
                           const Expanded(child: Align(alignment: Alignment.centerLeft, child: MaybeWordmark())),
                           RoundIconButton(
+                            icon: Icons.speaker_group_outlined,
+                            tooltip: 'Group speaker',
+                            onPressed: () => GoRouter.of(context).push('/group'),
+                          ),
+                          const SizedBox(width: 8),
+                          RoundIconButton(
                             icon: Icons.link_rounded,
                             tooltip: 'Connected services',
                             onPressed: () => GoRouter.of(context).go('/settings/services'),

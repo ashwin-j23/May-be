@@ -13,6 +13,7 @@ import '../../features/settings/notifications_screen.dart';
 import '../../features/settings/privacy_screen.dart';
 import '../../features/settings/about_screen.dart';
 import '../../features/player/mini_player.dart';
+import '../../features/group/group_screen.dart';
 import '../../core/theme/adaptive_theme_provider.dart';
 import '../providers/player_providers.dart';
 import '../theme/maybe_colors.dart';
@@ -69,6 +70,15 @@ final GoRouter appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    // Group Speaker. /g/CODE is the path of invite links (web and app).
+    GoRoute(
+      path: '/group',
+      builder: (context, state) => const GroupScreen(),
+    ),
+    GoRoute(
+      path: '/g/:code',
+      builder: (context, state) => GroupScreen(initialCode: state.pathParameters['code']),
     ),
     GoRoute(
       path: '/player/:trackId',
