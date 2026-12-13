@@ -193,7 +193,17 @@ jobs:
           exit 1
 
       - name: Build iOS
-        run: flutter build ios --release --no-codesign --obfuscate --split-debug-info=build/ios/symbols
+        # Xcode fetches Swift packages (e.g. AppAuth-iOS) from GitHub during
+        # the build, and that fetch occasionally fails with a transient 403.
+        # Retry the build up to 3 times before failing.
+        run: |
+          for attempt in 1 2 3; do
+            flutter build ios --release --no-codesign --obfuscate --split-debug-info=build/ios/symbols && exit 0
+            echo "flutter build ios failed (attempt $attempt), retrying in $((attempt * 30))s..."
+            sleep $((attempt * 30))
+          done
+          echo "::error::flutter build ios failed after 3 attempts"
+          exit 1
 
       - name: Upload artifacts
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
