@@ -175,24 +175,9 @@ export class SessionHub {
     if (!s) throw new HubError('session_not_found', 'No session with that code');
     const now = this.clock.now();
 
-    if (msg.resume && s.kicked.has(msg.resume.resumeToken)) {
-      throw new HubError('kicked', 'The host removed this phone from the session');
-    }
-
-    // Resume an existing slot.
     if (msg.resume) {
-      const m = s.members.get(msg.resume.memberId);
-      if (m && safeEqual(m.resumeToken, msg.resume.resumeToken)) {
-        m.peer?.close();
-        m.peer = peer;
-        m.connected = true;
-        m.disconnectedAt = null;
-        s.emptySince = null;
-        if (s.hostId === null) this.promoteHost(s);
-        this.welcome(s, m);
-        this.broadcast(s);
-        return m.id;
-      }
+      const resumed = this.resume(s, peer, msg.resume);
+      if (resumed) return resumed;
     }
 
     if (s.members.size >= MAX_MEMBERS) throw new HubError('full', 'This session is full');
@@ -226,6 +211,24 @@ export class SessionHub {
     if (current && s.playback.status !== 'idle') {
       peer.send({ type: 'prepare', epoch: s.playback.epoch, track: current });
     }
+    this.broadcast(s);
+    return m.id;
+  }
+
+  /** Rebinds a returning phone to its old slot. Returns null if the token doesn't match. */
+  private resume(s: Session, peer: Peer, r: { memberId: string; resumeToken: string }): string | null {
+    if (s.kicked.has(r.resumeToken)) {
+      throw new HubError('kicked', 'The host removed this phone from the session');
+    }
+    const m = s.members.get(r.memberId);
+    if (!m || !safeEqual(m.resumeToken, r.resumeToken)) return null;
+    m.peer?.close();
+    m.peer = peer;
+    m.connected = true;
+    m.disconnectedAt = null;
+    s.emptySince = null;
+    if (s.hostId === null) this.promoteHost(s);
+    this.welcome(s, m);
     this.broadcast(s);
     return m.id;
   }
