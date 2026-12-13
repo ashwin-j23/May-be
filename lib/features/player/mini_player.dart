@@ -46,6 +46,25 @@ class MiniPlayer extends ConsumerWidget {
             child: SizedBox(
               height: 64,
               child: Stack(
+        return GestureDetector(
+          onTap: onTap,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: currentTheme.cardTheme.color ??
+                  currentTheme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: primary.withValues(alpha: 0.25),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 8, 6, 8),
@@ -123,6 +142,19 @@ class MiniPlayer extends ConsumerWidget {
                         backgroundColor: MaybeColors.paper.withValues(alpha: 0.15),
                       ),
                     ),
+                    onPressed: () {
+                      ref.read(audioHandlerProvider).when(
+                            data: (handler) {
+                              if (isPlaying) {
+                                handler.pause();
+                              } else {
+                                handler.play();
+                              }
+                            },
+                            loading: () {},
+                            error: (_, __) {},
+                          );
+                    },
                   ),
                 ],
               ),

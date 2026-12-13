@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maybe/core/auth/token_vault.dart';
 import 'package:maybe/shared/providers/platform_providers.dart';
 
 void main() {

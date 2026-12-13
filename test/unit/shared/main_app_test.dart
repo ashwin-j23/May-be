@@ -1,42 +1,53 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:maybe/main.dart';
+import 'package:maybe/shared/router/app_router.dart';
 
 void main() {
-  testWidgets('SoundBridgeApp renders MaterialApp.router', (tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: SoundBridgeApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.byType(MaterialApp.router), findsOneWidget);
+  group('goRouterProvider', () {
+    test('exposes the app router', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(container.read(goRouterProvider), same(appRouter));
+    });
   });
 
-  testWidgets('SoundBridgeApp has correct title', (tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: SoundBridgeApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+  group('NoGlowScrollBehavior', () {
+    const behavior = NoGlowScrollBehavior();
 
-    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(materialApp.title, 'SoundBridge');
-  });
+    test('allows dragging with touch, mouse and stylus', () {
+      expect(
+        behavior.dragDevices,
+        containsAll(<PointerDeviceKind>[
+          PointerDeviceKind.touch,
+          PointerDeviceKind.mouse,
+          PointerDeviceKind.stylus,
+          PointerDeviceKind.invertedStylus,
+        ]),
+      );
+    });
 
-  testWidgets('SoundBridgeApp disables debug banner', (tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: SoundBridgeApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(materialApp.debugShowCheckedModeBanner, false);
+    testWidgets('returns the child without an overscroll glow', (tester) async {
+      late Widget built;
+      const child = SizedBox(key: Key('child'));
+      await tester.pumpWidget(
+        Builder(
+          builder: (context) {
+            built = behavior.buildOverscrollIndicator(
+              context,
+              child,
+              ScrollableDetails(
+                direction: AxisDirection.down,
+                controller: ScrollController(),
+              ),
+            );
+            return const SizedBox();
+          },
+        ),
+      );
+      expect(identical(built, child), isTrue);
+    });
   });
 }

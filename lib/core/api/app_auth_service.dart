@@ -18,7 +18,8 @@ class AppAuthService {
 
   AppAuthService(this._client, this._tokenProvider);
 
-  Future<AppResult<ChallengeResponse>> startRegistration(String username) async {
+  Future<AppResult<ChallengeResponse>> startRegistration(
+      String username) async {
     try {
       final data = await _client.post<Map<String, dynamic>>(
         _registerStartPath,
@@ -30,7 +31,8 @@ class AppAuthService {
         userId: data['userId'] as String?,
       ));
     } catch (e, stackTrace) {
-      NetworkLogger.e('startRegistration failed', error: e, stackTrace: stackTrace);
+      NetworkLogger.e('startRegistration failed',
+          error: e, stackTrace: stackTrace);
       return Failure(AppError.network);
     }
   }
@@ -54,7 +56,8 @@ class AppAuthService {
       unawaited(_tokenProvider.saveAppToken(token.token));
       return Success(token);
     } catch (e, stackTrace) {
-      NetworkLogger.e('completeRegistration failed', error: e, stackTrace: stackTrace);
+      NetworkLogger.e('completeRegistration failed',
+          error: e, stackTrace: stackTrace);
       return Failure(AppError.network);
     }
   }

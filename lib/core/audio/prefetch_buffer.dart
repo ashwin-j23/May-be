@@ -21,10 +21,11 @@ class PrefetchBuffer {
   StreamSubscription<PlaybackEvent>? _prefetchSubscription;
 
   PrefetchBuffer([Dio? dio])
-      : _dio = dio ?? Dio(BaseOptions(
-          connectTimeout: const Duration(seconds: 5),
-          receiveTimeout: const Duration(seconds: 10),
-        )) {
+      : _dio = dio ??
+            Dio(BaseOptions(
+              connectTimeout: const Duration(seconds: 5),
+              receiveTimeout: const Duration(seconds: 10),
+            )) {
     // Player will be attached later
   }
 
@@ -119,14 +120,12 @@ class PrefetchBuffer {
         _bufferCache[url] = buffer;
         _cacheTimestamps[url] = DateTime.now();
 
-        AudioLogger.d(
-            'Prefetched ${buffer.length} bytes for $url');
+        AudioLogger.d('Prefetched ${buffer.length} bytes for $url');
       }
     } on DioException catch (e) {
       AudioLogger.w('Prefetch failed for $url', error: e);
     } catch (e) {
-      AudioLogger.e('Prefetch error for $url',
-          error: e);
+      AudioLogger.e('Prefetch error for $url', error: e);
     }
   }
 
@@ -143,14 +142,11 @@ class PrefetchBuffer {
       _bufferCache[nextTrackUrl] = bytes;
       _cacheTimestamps[nextTrackUrl] = DateTime.now();
 
-      AudioLogger.d(
-          'Preloaded ${bytes.length} bytes for $nextTrackUrl');
+      AudioLogger.d('Preloaded ${bytes.length} bytes for $nextTrackUrl');
     } on DioException catch (e) {
-      AudioLogger.w('Preload failed for $nextTrackUrl',
-          error: e);
+      AudioLogger.w('Preload failed for $nextTrackUrl', error: e);
     } catch (e) {
-      AudioLogger.e('Preload error for $nextTrackUrl',
-          error: e);
+      AudioLogger.e('Preload error for $nextTrackUrl', error: e);
     }
   }
 
@@ -162,8 +158,8 @@ class PrefetchBuffer {
     if (currentIndex < 0 || queue.isEmpty) return;
 
     final tracksToPrefetch = queue
-        .sublist(currentIndex + 1,
-            (currentIndex + 1 + count).clamp(0, queue.length))
+        .sublist(
+            currentIndex + 1, (currentIndex + 1 + count).clamp(0, queue.length))
         .toList();
 
     for (final track in tracksToPrefetch) {

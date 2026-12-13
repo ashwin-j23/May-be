@@ -48,7 +48,8 @@ class AppleMusicAuthService {
     );
 
     if (response.statusCode != 200) {
-      throw Exception('Failed to exchange Apple Music tokens: ${response.body}');
+      throw Exception(
+          'Failed to exchange Apple Music tokens: ${response.body}');
     }
 
     final data = jsonDecode(response.body) as Map<String, dynamic>;

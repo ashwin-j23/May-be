@@ -15,9 +15,11 @@ import 'auth_result.dart';
 
 class YouTubeMusicAuthService {
   static const String _redirectUri = 'maybe://callback/youtube';
-  static const String _authorizationEndpoint = 'https://accounts.google.com/o/oauth2/v2/auth';
+  static const String _authorizationEndpoint =
+      'https://accounts.google.com/o/oauth2/v2/auth';
   static const String _tokenEndpoint = 'https://oauth2.googleapis.com/token';
-  static const String _youtubeScope = 'https://www.googleapis.com/auth/youtube.readonly';
+  static const String _youtubeScope =
+      'https://www.googleapis.com/auth/youtube.readonly';
 
   final FlutterAppAuth _appAuth = const FlutterAppAuth();
   final TokenVault _vault;
@@ -66,7 +68,8 @@ class YouTubeMusicAuthService {
     } on FormatException catch (e) {
       return AuthResult.failure('Invalid response from Google: ${e.message}');
     } on PlatformException catch (e) {
-      return AuthResult.failure('Authentication cancelled or failed: ${e.message}');
+      return AuthResult.failure(
+          'Authentication cancelled or failed: ${e.message}');
     } catch (e) {
       return AuthResult.failure('Unexpected error: $e');
     }
@@ -153,7 +156,8 @@ class YouTubeMusicAuthService {
     const chars =
         'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
     final random = Random.secure();
-    return List.generate(length, (_) => chars[random.nextInt(chars.length)]).join();
+    return List.generate(length, (_) => chars[random.nextInt(chars.length)])
+        .join();
   }
 
   Future<String> _generateCodeChallenge(String verifier) async {
