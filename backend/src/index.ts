@@ -9,6 +9,7 @@ import { registerWebhookRoutes } from './routes/webhooks.js';
 import { registerAnalyticsRoutes } from './routes/analytics.js';
 import { registerOAuthRoutes } from './routes/oauth.js';
 import { registerGroupRoutes } from './routes/group.js';
+import { MAX_MESSAGE_BYTES } from './group/protocol.js';
 
 const fastify = Fastify({
   logger: {
@@ -31,7 +32,7 @@ const prisma = new PrismaClient();
   });
 
   await fastify.register(websocket, {
-    options: { maxPayload: 16 * 1024 },
+    options: { maxPayload: MAX_MESSAGE_BYTES },
   });
 
   // Health check

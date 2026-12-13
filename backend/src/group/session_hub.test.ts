@@ -212,3 +212,58 @@ test('empty sessions expire', () => {
   clock.advance(11 * 60_000);
   assert.equal(hub.exists(code), false);
 });
+
+function startPlaying(ctx: ReturnType<typeof setup>, tracks = [track('a', 10_000)]) {
+  const { hub, code, hostId, guestId } = ctx;
+  hub.handle(code, hostId, parse({ type: 'queue', op: 'set', tracks }));
+  hub.handle(code, hostId, parse({ type: 'ready', trackId: tracks[0].id }));
+  hub.handle(code, guestId, parse({ type: 'ready', trackId: tracks[0].id }));
+}
+
+test('play after the queue ends starts the track over', () => {
+  const ctx = setup();
+  startPlaying(ctx);
+  ctx.clock.advance(START_LEAD_MS + 10_000);
+  assert.equal(ctx.hub.snapshot(ctx.code)!.playback.status, 'paused');
+  ctx.hub.handle(ctx.code, ctx.hostId, parse({ type: 'cmd', action: 'play' }));
+  const p = ctx.hub.snapshot(ctx.code)!.playback;
+  assert.equal(p.status, 'playing');
+  assert.equal(p.positionMs, 0);
+});
+
+test('a seek while phones are loading is kept', () => {
+  const { hub, code, hostId, guestId } = setup();
+  hub.handle(code, hostId, parse({ type: 'queue', op: 'set', tracks: [track('a')] }));
+  hub.handle(code, hostId, parse({ type: 'cmd', action: 'seek', positionMs: 120_000 }));
+  hub.handle(code, hostId, parse({ type: 'ready', trackId: 'a' }));
+  hub.handle(code, guestId, parse({ type: 'ready', trackId: 'a' }));
+  assert.equal(hub.snapshot(code)!.playback.positionMs, 120_000);
+});
+
+test('a removed phone cannot come back through its reconnect loop', () => {
+  const { hub, code, hostId, guestId, guestPeer } = setup();
+  const { resumeToken } = guestPeer.last('welcome')!;
+  hub.disconnect(code, guestId, guestPeer);
+  hub.handle(code, hostId, parse({ type: 'kick', memberId: guestId }));
+  assert.throws(
+    () => hub.join(new FakePeer(), parse({ type: 'hello', code, name: 'Guest', resume: { memberId: guestId, resumeToken } }) as never),
+    (e: unknown) => e instanceof HubError && e.code === 'kicked',
+  );
+  assert.equal(hub.snapshot(code)!.members.length, 1);
+});
+
+test('acting on a phone that left is not reported as a dead session', () => {
+  const { hub, code, hostId, guestId } = setup();
+  hub.handle(code, guestId, parse({ type: 'leave' }));
+  assert.throws(
+    () => hub.handle(code, hostId, parse({ type: 'member', memberId: guestId, role: 'left' })),
+    (e: unknown) => e instanceof HubError && e.code === 'member_not_found',
+  );
+});
+
+test('a full 200-track queue fits in one message', async () => {
+  const { MAX_MESSAGE_BYTES } = await import('./protocol.js');
+  const long = (i: number) => ({ ...track(`t${i}`), streamUrl: `https://cdn.example.com/${'x'.repeat(1500)}${i}.mp3`, artUrl: `https://img.example.com/${'y'.repeat(1000)}` });
+  const msg = JSON.stringify({ type: 'queue', op: 'set', tracks: Array.from({ length: 200 }, (_, i) => long(i)) });
+  assert.ok(Buffer.byteLength(msg) < MAX_MESSAGE_BYTES);
+});
