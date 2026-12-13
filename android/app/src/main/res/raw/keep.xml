@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crashlytics looks this flag up by name at runtime, so stop the resource shrinker removing it. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@bool/com_crashlytics_RequireBuildId" />

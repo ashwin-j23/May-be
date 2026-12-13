@@ -131,183 +131,194 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
                 final fitsHeight = constraints.maxHeight - 470;
                 final art = (fitsWidth < fitsHeight ? fitsWidth : fitsHeight)
                     .clamp(96.0, 420.0);
+                // Below the smallest art size the rest no longer fits either,
+                // so scroll instead of clipping the controls.
+                final tooShort = fitsHeight < 96;
+                final gap = tooShort
+                    ? const SizedBox(height: 16)
+                    : const Spacer() as Widget;
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 460),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Column(
-                        children: [
-                          _TopBar(
-                              onClose: _close,
-                              source: track == null
-                                  ? null
-                                  : MaybeColors.platformName(track.platform)),
-                          const Spacer(),
-                          GestureDetector(
-                            onHorizontalDragEnd: (d) {
-                              final v = d.primaryVelocity ?? 0;
-                              if (v < -300) _handler?.skipToNext();
-                              if (v > 300) _handler?.skipToPrevious();
-                            },
-                            child: Hero(
-                              tag: 'now-playing-art',
-                              child: ScaleTransition(
-                                scale: Tween(begin: 1.0, end: 1.05).animate(
-                                  CurvedAnimation(
-                                      parent: _breath,
-                                      curve: Curves.easeInOutSine),
-                                ),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                          color: Color(0x40000000),
-                                          blurRadius: 40,
-                                          spreadRadius: -6),
-                                    ],
+                      child: _ScrollWhen(
+                        scroll: tooShort,
+                        child: Column(
+                          children: [
+                            _TopBar(
+                                onClose: _close,
+                                source: track == null
+                                    ? null
+                                    : MaybeColors.platformName(track.platform)),
+                            gap,
+                            GestureDetector(
+                              onHorizontalDragEnd: (d) {
+                                final v = d.primaryVelocity ?? 0;
+                                if (v < -300) _handler?.skipToNext();
+                                if (v > 300) _handler?.skipToPrevious();
+                              },
+                              child: Hero(
+                                tag: 'now-playing-art',
+                                child: ScaleTransition(
+                                  scale: Tween(begin: 1.0, end: 1.05).animate(
+                                    CurvedAnimation(
+                                        parent: _breath,
+                                        curve: Curves.easeInOutSine),
                                   ),
-                                  child: CoverArt(
-                                    url: track?.album.coverUrl,
-                                    seed: track?.album.id ?? 'none',
-                                    size: art,
-                                    radius: 20,
-                                    overlay: isPlaying && !reduceMotion
-                                        ? Align(
-                                            alignment: Alignment.bottomCenter,
-                                            child: FractionallySizedBox(
-                                              heightFactor: 0.28,
-                                              widthFactor: 1,
-                                              child: Opacity(
-                                                opacity: 0.22,
-                                                child: VisualizerEffect(
-                                                    animationSpeed:
-                                                        theme.animationSpeed),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                            color: Color(0x40000000),
+                                            blurRadius: 40,
+                                            spreadRadius: -6),
+                                      ],
+                                    ),
+                                    child: CoverArt(
+                                      url: track?.album.coverUrl,
+                                      seed: track?.album.id ?? 'none',
+                                      size: art,
+                                      radius: 20,
+                                      overlay: isPlaying && !reduceMotion
+                                          ? Align(
+                                              alignment: Alignment.bottomCenter,
+                                              child: FractionallySizedBox(
+                                                heightFactor: 0.28,
+                                                widthFactor: 1,
+                                                child: Opacity(
+                                                  opacity: 0.22,
+                                                  child: VisualizerEffect(
+                                                      animationSpeed:
+                                                          theme.animationSpeed),
+                                                ),
                                               ),
-                                            ),
-                                          )
-                                        : null,
+                                            )
+                                          : null,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                          const Spacer(),
-                          _TitleRow(track: track, accent: accent),
-                          const SizedBox(height: 12),
-                          if (track != null)
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Wrap(
-                                spacing: 8,
+                            gap,
+                            _TitleRow(track: track, accent: accent),
+                            const SizedBox(height: 12),
+                            if (track != null)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Wrap(
+                                  spacing: 8,
+                                  children: [
+                                    MetaPill(
+                                      '${MaybeColors.platformName(track.platform)} · ${track.bitrate} kbps',
+                                      tint: MaybeColors.forPlatform(
+                                          track.platform),
+                                    ),
+                                    MetaPill('mood: ${theme.currentMood.name}'),
+                                  ],
+                                ),
+                              ),
+                            const SizedBox(height: 18),
+                            Semantics(
+                              label: 'Seek',
+                              value:
+                                  '${_fmt(shownPosition)} of ${_fmt(duration)}',
+                              child: Slider(
+                                value: shown,
+                                onChanged: total > 0
+                                    ? (v) => setState(() => _dragValue = v)
+                                    : null,
+                                onChangeEnd: (v) {
+                                  _handler?.seek(Duration(
+                                      milliseconds: (total * v).round()));
+                                  setState(() => _dragValue = null);
+                                },
+                              ),
+                            ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  MetaPill(
-                                    '${MaybeColors.platformName(track.platform)} · ${track.bitrate} kbps',
-                                    tint:
-                                        MaybeColors.forPlatform(track.platform),
-                                  ),
-                                  MetaPill('mood: ${theme.currentMood.name}'),
+                                  Text(_fmt(shownPosition),
+                                      style: MaybeText.meta.copyWith(
+                                          color: MaybeColors.paperDim)),
+                                  Text(
+                                      '-${_fmt(remaining.isNegative ? Duration.zero : remaining)}',
+                                      style: MaybeText.meta.copyWith(
+                                          color: MaybeColors.paperDim)),
                                 ],
                               ),
                             ),
-                          const SizedBox(height: 18),
-                          Semantics(
-                            label: 'Seek',
-                            value:
-                                '${_fmt(shownPosition)} of ${_fmt(duration)}',
-                            child: Slider(
-                              value: shown,
-                              onChanged: total > 0
-                                  ? (v) => setState(() => _dragValue = v)
-                                  : null,
-                              onChangeEnd: (v) {
-                                _handler?.seek(Duration(
-                                    milliseconds: (total * v).round()));
-                                setState(() => _dragValue = null);
+                            const SizedBox(height: 12),
+                            _Controls(
+                              isPlaying: isPlaying,
+                              shuffle: shuffle,
+                              repeat: repeat,
+                              accent: accent,
+                              onShuffle: () {
+                                final next = !shuffle;
+                                ref.read(shuffleModeProvider.notifier).state =
+                                    next;
+                                _handler?.setShuffleMode(next
+                                    ? AudioServiceShuffleMode.all
+                                    : AudioServiceShuffleMode.none);
                               },
+                              onRepeat: () {
+                                final next = PlayerRepeatMode.values[
+                                    (repeat.index + 1) %
+                                        PlayerRepeatMode.values.length];
+                                ref.read(repeatModeProvider.notifier).state =
+                                    next;
+                                _handler?.setRepeatMode(switch (next) {
+                                  PlayerRepeatMode.off =>
+                                    AudioServiceRepeatMode.none,
+                                  PlayerRepeatMode.one =>
+                                    AudioServiceRepeatMode.one,
+                                  PlayerRepeatMode.all =>
+                                    AudioServiceRepeatMode.all,
+                                });
+                              },
+                              onPrevious: () => _handler?.skipToPrevious(),
+                              onNext: () => _handler?.skipToNext(),
+                              onPlayPause: () => isPlaying
+                                  ? _handler?.pause()
+                                  : _handler?.play(),
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            child: Row(
+                            const SizedBox(height: 8),
+                            Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(_fmt(shownPosition),
-                                    style: MaybeText.meta
-                                        .copyWith(color: MaybeColors.paperDim)),
-                                Text(
-                                    '-${_fmt(remaining.isNegative ? Duration.zero : remaining)}',
-                                    style: MaybeText.meta
-                                        .copyWith(color: MaybeColors.paperDim)),
+                                TextButton.icon(
+                                  onPressed: () {},
+                                  icon: const Icon(Icons.speaker_group_outlined,
+                                      size: 18),
+                                  label: const Text('This device'),
+                                  style: TextButton.styleFrom(
+                                      foregroundColor: MaybeColors.paperDim),
+                                ),
+                                TextButton.icon(
+                                  onPressed: () => showModalBottomSheet(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    showDragHandle: false,
+                                    backgroundColor: Colors.transparent,
+                                    builder: (_) => const QueueSheet(),
+                                  ),
+                                  icon: const Icon(Icons.queue_music_rounded,
+                                      size: 18),
+                                  label: const Text('Up next'),
+                                  style: TextButton.styleFrom(
+                                      foregroundColor: MaybeColors.paperDim),
+                                ),
                               ],
                             ),
-                          ),
-                          const SizedBox(height: 12),
-                          _Controls(
-                            isPlaying: isPlaying,
-                            shuffle: shuffle,
-                            repeat: repeat,
-                            accent: accent,
-                            onShuffle: () {
-                              final next = !shuffle;
-                              ref.read(shuffleModeProvider.notifier).state =
-                                  next;
-                              _handler?.setShuffleMode(next
-                                  ? AudioServiceShuffleMode.all
-                                  : AudioServiceShuffleMode.none);
-                            },
-                            onRepeat: () {
-                              final next = PlayerRepeatMode.values[
-                                  (repeat.index + 1) %
-                                      PlayerRepeatMode.values.length];
-                              ref.read(repeatModeProvider.notifier).state =
-                                  next;
-                              _handler?.setRepeatMode(switch (next) {
-                                PlayerRepeatMode.off =>
-                                  AudioServiceRepeatMode.none,
-                                PlayerRepeatMode.one =>
-                                  AudioServiceRepeatMode.one,
-                                PlayerRepeatMode.all =>
-                                  AudioServiceRepeatMode.all,
-                              });
-                            },
-                            onPrevious: () => _handler?.skipToPrevious(),
-                            onNext: () => _handler?.skipToNext(),
-                            onPlayPause: () => isPlaying
-                                ? _handler?.pause()
-                                : _handler?.play(),
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              TextButton.icon(
-                                onPressed: () {},
-                                icon: const Icon(Icons.speaker_group_outlined,
-                                    size: 18),
-                                label: const Text('This device'),
-                                style: TextButton.styleFrom(
-                                    foregroundColor: MaybeColors.paperDim),
-                              ),
-                              TextButton.icon(
-                                onPressed: () => showModalBottomSheet(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  showDragHandle: false,
-                                  backgroundColor: Colors.transparent,
-                                  builder: (_) => const QueueSheet(),
-                                ),
-                                icon: const Icon(Icons.queue_music_rounded,
-                                    size: 18),
-                                label: const Text('Up next'),
-                                style: TextButton.styleFrom(
-                                    foregroundColor: MaybeColors.paperDim),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: compactHeight ? 4 : 12),
-                        ],
+                            SizedBox(height: compactHeight ? 4 : 12),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -325,6 +336,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen>
     final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
     return '$m:$s';
   }
+}
+
+/// Wraps [child] in a scroll view only when the screen is too short for it.
+class _ScrollWhen extends StatelessWidget {
+  const _ScrollWhen({required this.scroll, required this.child});
+  final bool scroll;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      scroll ? SingleChildScrollView(child: child) : child;
 }
 
 class _TopBar extends StatelessWidget {

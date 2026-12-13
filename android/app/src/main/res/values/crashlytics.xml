@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Crashlytics Gradle plugin isn't set up yet (no google-services.json), so there is no
+         build ID. Without this flag Crashlytics throws at startup and the app crashes on launch.
+         Remove once Firebase is configured with the Crashlytics plugin. -->
+    <bool name="com.crashlytics.RequireBuildId">false</bool>
+</resources>

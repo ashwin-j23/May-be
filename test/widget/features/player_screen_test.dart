@@ -33,4 +33,16 @@ void main() {
     expect(find.byIcon(Icons.repeat_rounded), findsOneWidget);
     expect(find.text('Up next'), findsOneWidget);
   });
+
+  testWidgets('scrolls instead of overflowing on a very short screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(900, 380);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpScreen(tester, const PlayerScreen(trackId: 'track-1'));
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SingleChildScrollView), findsWidgets);
+    expect(find.byTooltip('Play'), findsOneWidget);
+  });
 }
