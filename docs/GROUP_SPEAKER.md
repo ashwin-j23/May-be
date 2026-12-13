@@ -104,7 +104,7 @@ multi-room use.
 
 ## 7. Joining
 
-* Link `https://maybe.app/g/CODE` and app link `maybe://group/CODE` open the
+* Link `https://maybe.app/g/CODE` and app link `maybe://maybe.app/g/CODE` open the
   join screen.
 * The session screen shows a QR code of that link. Phone camera apps open it.
 * Code entry: 6 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`.
