@@ -69,4 +69,5 @@ final durationProvider = StreamProvider<Duration?>((ref) {
 
 final shuffleModeProvider = StateProvider<bool>((ref) => false);
 
-final repeatModeProvider = StateProvider<PlayerRepeatMode>((ref) => PlayerRepeatMode.off);
+final repeatModeProvider =
+    StateProvider<PlayerRepeatMode>((ref) => PlayerRepeatMode.off);

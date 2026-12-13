@@ -6,8 +6,7 @@ import 'platform_exceptions.dart';
 class BackendFallbackAdapter implements PlatformAdapter {
   final BackendApiClient _backend;
 
-  BackendFallbackAdapter()
-      : _backend = BackendApiClient() {
+  BackendFallbackAdapter() : _backend = BackendApiClient() {
     _backend.initialize();
   }
 
@@ -31,7 +30,8 @@ class BackendFallbackAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedTrack>> search(String query, {int limit = 20, int offset = 0}) async {
+  Future<List<UnifiedTrack>> search(String query,
+      {int limit = 20, int offset = 0}) async {
     final data = await _backend.searchTracks(query, limit: limit);
     final items = data['data'] as List? ?? [];
     return items.map((item) => _normalizeTrack(item)).toList();
@@ -41,23 +41,29 @@ class BackendFallbackAdapter implements PlatformAdapter {
   Future<List<String>> searchSuggestions(String query, {int limit = 5}) async {
     final data = await _backend.searchTracks(query, limit: limit);
     final items = data['data'] as List? ?? [];
-    return items.map((item) => item['title']?.toString() ?? '').where((s) => s.isNotEmpty).toList();
+    return items
+        .map((item) => item['title']?.toString() ?? '')
+        .where((s) => s.isNotEmpty)
+        .toList();
   }
 
   @override
-  Future<List<UnifiedTrack>> searchTracks(String query, {int limit = 20, int offset = 0}) async {
+  Future<List<UnifiedTrack>> searchTracks(String query,
+      {int limit = 20, int offset = 0}) async {
     return search(query, limit: limit, offset: offset);
   }
 
   @override
-  Future<List<UnifiedAlbum>> searchAlbums(String query, {int limit = 20, int offset = 0}) async {
+  Future<List<UnifiedAlbum>> searchAlbums(String query,
+      {int limit = 20, int offset = 0}) async {
     final data = await _backend.searchAlbums(query, limit: limit);
     final items = data['data'] as List? ?? [];
     return items.map((item) => _normalizeAlbum(item)).toList();
   }
 
   @override
-  Future<List<UnifiedArtist>> searchArtists(String query, {int limit = 20, int offset = 0}) async {
+  Future<List<UnifiedArtist>> searchArtists(String query,
+      {int limit = 20, int offset = 0}) async {
     final data = await _backend.searchArtists(query, limit: limit);
     final items = data['data'] as List? ?? [];
     return items.map((item) => _normalizeArtist(item)).toList();
@@ -66,15 +72,18 @@ class BackendFallbackAdapter implements PlatformAdapter {
   @override
   Future<LibrarySummary> fetchLibrarySummary() async {
     throw PlatformException(
-      message: 'Backend fallback cannot fetch library summary without platform context',
+      message:
+          'Backend fallback cannot fetch library summary without platform context',
       code: PlatformErrorCode.invalidInput,
     );
   }
 
   @override
-  Future<List<UnifiedPlaylist>> fetchPlaylists({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedPlaylist>> fetchPlaylists(
+      {int limit = 50, int offset = 0}) async {
     throw PlatformException(
-      message: 'Backend fallback cannot fetch playlists without platform context',
+      message:
+          'Backend fallback cannot fetch playlists without platform context',
       code: PlatformErrorCode.invalidInput,
     );
   }
@@ -82,37 +91,45 @@ class BackendFallbackAdapter implements PlatformAdapter {
   @override
   Future<List<UnifiedTrack>> fetchPlaylistTracks(String playlistId) async {
     throw PlatformException(
-      message: 'Backend fallback cannot fetch playlist tracks without platform context',
+      message:
+          'Backend fallback cannot fetch playlist tracks without platform context',
       code: PlatformErrorCode.invalidInput,
     );
   }
 
   @override
-  Future<List<UnifiedTrack>> fetchSavedTracks({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedTrack>> fetchSavedTracks(
+      {int limit = 50, int offset = 0}) async {
     throw PlatformException(
-      message: 'Backend fallback cannot fetch saved tracks without platform context',
+      message:
+          'Backend fallback cannot fetch saved tracks without platform context',
       code: PlatformErrorCode.invalidInput,
     );
   }
 
   @override
-  Future<List<UnifiedAlbum>> fetchSavedAlbums({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedAlbum>> fetchSavedAlbums(
+      {int limit = 50, int offset = 0}) async {
     throw PlatformException(
-      message: 'Backend fallback cannot fetch saved albums without platform context',
+      message:
+          'Backend fallback cannot fetch saved albums without platform context',
       code: PlatformErrorCode.invalidInput,
     );
   }
 
   @override
-  Future<List<UnifiedArtist>> fetchFollowedArtists({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedArtist>> fetchFollowedArtists(
+      {int limit = 50, int offset = 0}) async {
     throw PlatformException(
-      message: 'Backend fallback cannot fetch followed artists without platform context',
+      message:
+          'Backend fallback cannot fetch followed artists without platform context',
       code: PlatformErrorCode.invalidInput,
     );
   }
 
   @override
-  Future<StreamConfig> getStreamUrl(UnifiedTrack track, AudioQuality preferredQuality) async {
+  Future<StreamConfig> getStreamUrl(
+      UnifiedTrack track, AudioQuality preferredQuality) async {
     throw PlatformException(
       message: 'Backend fallback cannot stream without platform context',
       code: PlatformErrorCode.invalidInput,
@@ -187,7 +204,8 @@ class BackendFallbackAdapter implements PlatformAdapter {
       ),
       title: data['title'] ?? '',
       coverUrl: data['coverUrl'] ?? '',
-      releaseDate: DateTime.tryParse(data['releaseDate'] ?? '') ?? DateTime.now(),
+      releaseDate:
+          DateTime.tryParse(data['releaseDate'] ?? '') ?? DateTime.now(),
       tracks: (data['tracks'] as List? ?? [])
           .map((t) => _normalizeTrack(t))
           .toList(),

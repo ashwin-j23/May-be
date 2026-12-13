@@ -15,7 +15,8 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SoundBridge', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('SoundBridge',
+            style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
@@ -138,15 +139,16 @@ class HomeScreen extends ConsumerWidget {
                             errorWidget: (context, url, error) => Container(
                               width: 56,
                               height: 56,
-                              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest,
                               child: const Icon(Icons.playlist_play),
                             ),
                           ),
                         ),
                         title: Text(playlist.name),
                         subtitle: Text('${playlist.trackCount} tracks'),
-                        onTap: () {
-                        },
+                        onTap: () {},
                       );
                     },
                   );

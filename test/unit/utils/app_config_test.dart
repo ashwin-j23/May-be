@@ -3,28 +3,25 @@ import 'package:maybe/shared/constants/app_config.dart';
 
 void main() {
   group('AppConfig', () {
-    test('appName is defined', () {
-      expect(appName, isA<String>());
-      expect(appName.isNotEmpty, isTrue);
+    test('development enables logging and disables analytics', () {
+      expect(AppConfig.development.appName, 'SoundBridge Dev');
+      expect(AppConfig.development.enableLogging, isTrue);
+      expect(AppConfig.development.enableAnalytics, isFalse);
     });
 
-    test('appVersion is defined', () {
-      expect(appVersion, isA<String>());
-      expect(appVersion.isNotEmpty, isTrue);
+    test('staging uses the staging API', () {
+      expect(AppConfig.staging.baseUrl, 'https://api-staging.maybe.app');
+      expect(AppConfig.staging.enableAnalytics, isTrue);
     });
 
-    test('defaultQuality is defined', () {
-      expect(defaultQuality, isA<String>());
+    test('production disables logging and uses the live API', () {
+      expect(AppConfig.production.baseUrl, 'https://api.maybe.app');
+      expect(AppConfig.production.enableLogging, isFalse);
+      expect(AppConfig.production.enableAnalytics, isTrue);
     });
 
-    test('maxConcurrentDownloads is defined', () {
-      expect(maxConcurrentDownloads, isA<int>());
-      expect(maxConcurrentDownloads, greaterThan(0));
-    });
-
-    test('maxStorageBytes is defined', () {
-      expect(maxStorageBytes, isA<int>());
-      expect(maxStorageBytes, greaterThan(0));
+    test('current resolves to development in tests', () {
+      expect(AppConfig.current, same(AppConfig.development));
     });
   });
 }

@@ -44,13 +44,16 @@ class MoodDetector {
     if (features == null) return [MoodTag.chill];
 
     final moods = <MoodTag>[];
-    
+
     if (features.energy > 0.7) moods.add(MoodTag.energetic);
     if (features.valence > 0.6) moods.add(MoodTag.happy);
     if (features.valence < 0.4) moods.add(MoodTag.sad);
-    if (features.energy < 0.3 && features.acousticness > 0.5) moods.add(MoodTag.calm);
-    if (features.acousticness < 0.3 && features.energy > 0.6) moods.add(MoodTag.dark);
-    if (features.tempo < 80 && features.valence > 0.5) moods.add(MoodTag.romantic);
+    if (features.energy < 0.3 && features.acousticness > 0.5)
+      moods.add(MoodTag.calm);
+    if (features.acousticness < 0.3 && features.energy > 0.6)
+      moods.add(MoodTag.dark);
+    if (features.tempo < 80 && features.valence > 0.5)
+      moods.add(MoodTag.romantic);
 
     return moods.isEmpty ? [MoodTag.chill] : moods;
   }

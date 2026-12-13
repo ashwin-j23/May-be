@@ -1,4 +1,3 @@
-
 enum Platform { spotify, youtubeMusic, appleMusic, unknown }
 
 enum AudioFormat { mp3, aac, mp4, flac, alac, unknown }

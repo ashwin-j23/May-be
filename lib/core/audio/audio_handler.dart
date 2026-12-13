@@ -23,8 +23,7 @@ class SoundBridgeAudioHandler extends BaseAudioHandler {
   AudioPlayer get player => _player;
   final BehaviorSubject<List<UnifiedTrack>> _queueSubject =
       BehaviorSubject.seeded([]);
-  final BehaviorSubject<int> _currentIndexSubject =
-      BehaviorSubject.seeded(-1);
+  final BehaviorSubject<int> _currentIndexSubject = BehaviorSubject.seeded(-1);
   final BehaviorSubject<UnifiedTrack?> _currentTrackSubject =
       BehaviorSubject.seeded(null);
   final QualitySelector _qualitySelector = QualitySelector();
@@ -133,20 +132,22 @@ class SoundBridgeAudioHandler extends BaseAudioHandler {
       },
       androidCompactActionIndices: const [0, 2, 3],
       processingState: const {
-        ProcessingState.idle: AudioProcessingState.idle,
-        ProcessingState.loading: AudioProcessingState.loading,
-        ProcessingState.buffering: AudioProcessingState.buffering,
-        ProcessingState.ready: AudioProcessingState.ready,
-        ProcessingState.completed: AudioProcessingState.completed,
-      }[processingState] ?? AudioProcessingState.idle,
+            ProcessingState.idle: AudioProcessingState.idle,
+            ProcessingState.loading: AudioProcessingState.loading,
+            ProcessingState.buffering: AudioProcessingState.buffering,
+            ProcessingState.ready: AudioProcessingState.ready,
+            ProcessingState.completed: AudioProcessingState.completed,
+          }[processingState] ??
+          AudioProcessingState.idle,
       playing: _player.playing,
       updatePosition: _player.position,
       bufferedPosition: _player.bufferedPosition,
       speed: _player.speed,
       queueIndex: currentIndex ?? 0,
       repeatMode: _convertRepeatMode(_player.loopMode),
-      shuffleMode:
-          _player.shuffleModeEnabled ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none,
+      shuffleMode: _player.shuffleModeEnabled
+          ? AudioServiceShuffleMode.all
+          : AudioServiceShuffleMode.none,
     );
   }
 
@@ -271,8 +272,8 @@ class SoundBridgeAudioHandler extends BaseAudioHandler {
       await _player.seekToPrevious();
       AudioLogger.i('Skipped to previous track');
     } catch (e, stackTrace) {
-      AudioLogger.e(
-          'Skip to previous failed', error: e, stackTrace: stackTrace);
+      AudioLogger.e('Skip to previous failed',
+          error: e, stackTrace: stackTrace);
     }
   }
 
@@ -286,5 +287,4 @@ class SoundBridgeAudioHandler extends BaseAudioHandler {
           error: e, stackTrace: stackTrace);
     }
   }
-
 }

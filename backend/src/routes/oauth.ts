@@ -196,9 +196,13 @@ export function registerOAuthRoutes(fastify: FastifyInstance, prisma: PrismaClie
       return reply.status(401).send({ error: 'Missing or invalid token' });
     }
 
+    // `token` isn't decoded yet — this handler returns a hardcoded mock
+    // regardless of who's asking, same as the comment below already says.
+    // A previous version of this line called generateAppToken(user.id, ...)
+    // with a `user` that was never defined anywhere in this function — dead,
+    // non-compiling code, not a real per-user lookup that got removed.
     const token = authHeader.slice(7);
-    const payload = await generateAppToken(user.id, user.username);
-    
+
     // For demo, return mock status
     // In production, decode JWT and query PlatformConnection
     return {
@@ -218,7 +222,11 @@ async function verifyGoogleIdToken(idToken: string): Promise<any> {
     const response = await fetch(
       `https://oauth2.googleapis.com/tokeninfo?id_token=${idToken}`
     );
-    const data = await response.json();
+    // @types/node types Response.json() as Promise<unknown>, not any — this
+    // function's own return type is already the same loose Promise<any> the
+    // rest of this file uses for third-party API responses, so match that
+    // rather than build out a real response interface here.
+    const data = (await response.json()) as any;
     if (data.error) return null;
     return data;
   } catch {

@@ -64,10 +64,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Disconnect Spotify?'),
-        content: const Text('You will lose access to Spotify playlists and library until you reconnect.'),
+        content: const Text(
+            'You will lose access to Spotify playlists and library until you reconnect.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Disconnect')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Disconnect')),
         ],
       ),
     );
@@ -84,7 +89,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await vault.lockVault();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vault locked. Biometric auth required for access.')),
+        const SnackBar(
+            content: Text('Vault locked. Biometric auth required for access.')),
       );
     }
   }
@@ -124,14 +130,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   onTap: () => context.push('/settings/account'),
                 ),
-
                 const SizedBox(height: 24),
-
-                _SectionHeader(title: 'Playback', icon: Icons.play_circle_outline),
+                _SectionHeader(
+                    title: 'Playback', icon: Icons.play_circle_outline),
                 const SizedBox(height: 8),
                 _SettingsTile(
                   title: 'Playback Quality',
-                  subtitle: 'Streaming quality, buffer, crossfade, and normalization',
+                  subtitle:
+                      'Streaming quality, buffer, crossfade, and normalization',
                   icon: Icons.tune,
                   onTap: () => context.push('/settings/playback-quality'),
                 ),
@@ -141,10 +147,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   icon: Icons.download_for_offline_outlined,
                   onTap: () {},
                 ),
-
                 const SizedBox(height: 24),
-
-                _SectionHeader(title: 'Notifications', icon: Icons.notifications_outlined),
+                _SectionHeader(
+                    title: 'Notifications', icon: Icons.notifications_outlined),
                 const SizedBox(height: 8),
                 _SettingsTile(
                   title: 'Notifications',
@@ -152,10 +157,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   icon: Icons.notifications_outlined,
                   onTap: () => context.push('/settings/notifications'),
                 ),
-
                 const SizedBox(height: 24),
-
-                _SectionHeader(title: 'Privacy & Security', icon: Icons.shield_outlined),
+                _SectionHeader(
+                    title: 'Privacy & Security', icon: Icons.shield_outlined),
                 const SizedBox(height: 8),
                 _SettingsTile(
                   title: 'Privacy',
@@ -163,9 +167,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   icon: Icons.shield_outlined,
                   onTap: () => context.push('/settings/privacy'),
                 ),
-
                 const SizedBox(height: 24),
-
                 _SectionHeader(title: 'About', icon: Icons.info_outline),
                 const SizedBox(height: 8),
                 _SettingsTile(
@@ -174,7 +176,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   icon: Icons.info_outline,
                   onTap: () => context.push('/settings/about'),
                 ),
-
                 const SizedBox(height: 32),
               ],
             ),

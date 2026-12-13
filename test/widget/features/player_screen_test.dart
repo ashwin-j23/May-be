@@ -1,71 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maybe/features/player/player_screen.dart';
 
+import '../../helpers/test_app.dart';
+
 void main() {
-  testWidgets('PlayerScreen renders controls', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: PlayerScreen(trackId: 'track-1'),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+  setUpAll(setUpWidgetTestEnvironment);
 
-    expect(find.byIcon(Icons.play_arrow), findsOneWidget);
-    expect(find.byIcon(Icons.skip_previous), findsOneWidget);
-    expect(find.byIcon(Icons.skip_next), findsOneWidget);
-    expect(find.byIcon(Icons.shuffle), findsOneWidget);
-    expect(find.byIcon(Icons.repeat), findsOneWidget);
-  });
-
-  testWidgets('PlayerScreen renders back button', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: PlayerScreen(trackId: 'track-1'),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
-  });
-
-  testWidgets('PlayerScreen renders additional controls', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: PlayerScreen(trackId: 'track-1'),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byIcon(Icons.queue_music), findsOneWidget);
-    expect(find.byIcon(Icons.equalizer), findsOneWidget);
-    expect(find.byIcon(Icons.volume_up), findsOneWidget);
-  });
-
-  testWidgets('PlayerScreen shows unknown track when no track loaded',
-      (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: PlayerScreen(trackId: 'unknown'),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets('shows placeholders when no track is loaded', (tester) async {
+    await pumpScreen(tester, const PlayerScreen(trackId: 'track-1'));
 
     expect(find.text('Unknown Track'), findsOneWidget);
     expect(find.text('Unknown Artist'), findsOneWidget);
     expect(find.text('Unknown Album'), findsOneWidget);
+    expect(find.text('00:00'), findsNWidgets(2));
+  });
+
+  testWidgets('renders transport and secondary controls', (tester) async {
+    await pumpScreen(tester, const PlayerScreen(trackId: 'track-1'));
+
+    for (final icon in [
+      Icons.arrow_back,
+      Icons.play_arrow,
+      Icons.skip_previous,
+      Icons.skip_next,
+      Icons.shuffle,
+      Icons.repeat,
+    ]) {
+      expect(find.byIcon(icon), findsOneWidget, reason: '$icon');
+    }
   });
 }

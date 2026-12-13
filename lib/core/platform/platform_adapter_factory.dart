@@ -59,27 +59,32 @@ class PlatformAdapterFactory {
     return tracks;
   }
 
-  static Future<List<UnifiedTrack>> searchAll(String query, {int limit = 20}) async {
+  static Future<List<UnifiedTrack>> searchAll(String query,
+      {int limit = 20}) async {
     final results = <UnifiedTrack>[];
     for (final adapter in _adapters.values) {
       try {
         final adapterResults = await adapter.search(query, limit: limit);
         results.addAll(adapterResults);
       } catch (e) {
-        AppLogger.w('PlatformAdapterFactory', 'Search failed for ${adapter.platform}: $e');
+        AppLogger.w('PlatformAdapterFactory',
+            'Search failed for ${adapter.platform}: $e');
       }
     }
     return results;
   }
 
-  static Future<List<String>> getAllSuggestions(String query, {int limit = 5}) async {
+  static Future<List<String>> getAllSuggestions(String query,
+      {int limit = 5}) async {
     final suggestions = <String>[];
     for (final adapter in _adapters.values) {
       try {
-        final adapterSuggestions = await adapter.searchSuggestions(query, limit: limit);
+        final adapterSuggestions =
+            await adapter.searchSuggestions(query, limit: limit);
         suggestions.addAll(adapterSuggestions);
       } catch (e) {
-        AppLogger.w('PlatformAdapterFactory', 'Suggestions failed for ${adapter.platform}: $e');
+        AppLogger.w('PlatformAdapterFactory',
+            'Suggestions failed for ${adapter.platform}: $e');
       }
     }
     return suggestions.toSet().toList()..take(limit);

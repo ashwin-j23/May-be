@@ -75,6 +75,7 @@ class QueuedChange {
 }
 
 enum ChangeType { create, update, delete, add, remove }
+
 enum ChangeStatus { pending, syncing, completed, failed }
 
 @collection

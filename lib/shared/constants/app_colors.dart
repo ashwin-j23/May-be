@@ -23,28 +23,28 @@ class AppColors {
   static const Color lightOnSurfaceVariant = Color(0xFF666666);
 
   static ColorScheme get darkColorScheme => const ColorScheme.dark(
-    primary: primary,
-    primaryContainer: Color(0xFF2E2E2E),
-    secondary: secondary,
-    surface: surface,
-    error: error,
-    onPrimary: onPrimary,
-    onSecondary: onPrimary,
-    onSurface: onSurface,
-    onSurfaceVariant: onSurfaceVariant,
-    outline: accent,
-  );
+        primary: primary,
+        primaryContainer: Color(0xFF2E2E2E),
+        secondary: secondary,
+        surface: surface,
+        error: error,
+        onPrimary: onPrimary,
+        onSecondary: onPrimary,
+        onSurface: onSurface,
+        onSurfaceVariant: onSurfaceVariant,
+        outline: accent,
+      );
 
   static ColorScheme get lightColorScheme => const ColorScheme.light(
-    primary: primary,
-    primaryContainer: Color(0xFFE8F5E9),
-    secondary: secondary,
-    surface: lightSurface,
-    error: error,
-    onPrimary: onPrimary,
-    onSecondary: Colors.black,
-    onSurface: lightOnSurface,
-    onSurfaceVariant: lightOnSurfaceVariant,
-    outline: accent,
-  );
+        primary: primary,
+        primaryContainer: Color(0xFFE8F5E9),
+        secondary: secondary,
+        surface: lightSurface,
+        error: error,
+        onPrimary: onPrimary,
+        onSecondary: Colors.black,
+        onSurface: lightOnSurface,
+        onSurfaceVariant: lightOnSurfaceVariant,
+        outline: accent,
+      );
 }

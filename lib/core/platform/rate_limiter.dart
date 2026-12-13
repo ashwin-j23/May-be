@@ -41,7 +41,8 @@ class RateLimiter {
 
     if (isRateLimit || failures >= _consecutiveFailureThreshold) {
       final backoff = _calculateBackoff(endpoint) * 2;
-      final clampedBackoff = backoff > _maxBackoffDelay ? _maxBackoffDelay : backoff;
+      final clampedBackoff =
+          backoff > _maxBackoffDelay ? _maxBackoffDelay : backoff;
       _cooldownUntil[endpoint] = DateTime.now().add(clampedBackoff);
     }
   }

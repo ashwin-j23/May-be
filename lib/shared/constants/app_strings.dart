@@ -12,8 +12,10 @@ class AppStrings {
   static const String artists = 'Artists';
   static const String tracks = 'Tracks';
   static const String recentlyPlayed = 'Recently Played';
-  static const String noRecentlyPlayed = 'No recently played tracks yet. Play something!';
-  static const String noPlaylistsFound = 'No playlists found. Connect a service!';
+  static const String noRecentlyPlayed =
+      'No recently played tracks yet. Play something!';
+  static const String noPlaylistsFound =
+      'No playlists found. Connect a service!';
   static const String connectService = 'Connect a music service';
   static const String goodMorning = 'Good morning,';
   static const String goodAfternoon = 'Good afternoon,';
@@ -23,13 +25,20 @@ class AppStrings {
   static const String retry = 'Retry';
   static const String error = 'Error';
   static const String unknownError = 'An unexpected error occurred.';
-  static const String networkUnavailable = 'Network unavailable. Please check your connection.';
-  static const String sessionExpired = 'Session expired. Please re-authenticate.';
-  static const String trackUnavailable = 'This track is unavailable for streaming.';
-  static const String storageFull = 'Storage full. Please free space or reduce download quality.';
-  static const String permissionDenied = 'Permission denied. Please grant required permissions.';
-  static const String connectServiceFirst = 'Please connect a music service first.';
-  static const String invalidInput = 'Invalid input. Please check and try again.';
+  static const String networkUnavailable =
+      'Network unavailable. Please check your connection.';
+  static const String sessionExpired =
+      'Session expired. Please re-authenticate.';
+  static const String trackUnavailable =
+      'This track is unavailable for streaming.';
+  static const String storageFull =
+      'Storage full. Please free space or reduce download quality.';
+  static const String permissionDenied =
+      'Permission denied. Please grant required permissions.';
+  static const String connectServiceFirst =
+      'Please connect a music service first.';
+  static const String invalidInput =
+      'Invalid input. Please check and try again.';
   static const String serverError = 'Server error. Please try again later.';
   static const String settingsTitle = 'Settings';
   static const String connectedServices = 'Connected Services';

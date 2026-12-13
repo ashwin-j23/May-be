@@ -12,7 +12,8 @@ void main() {
     });
 
     test('w logs warning with optional error', () {
-      expect(() => AppLogger.w('TAG', 'message', error: 'err'), returnsNormally);
+      expect(
+          () => AppLogger.w('TAG', 'message', error: 'err'), returnsNormally);
     });
 
     test('e logs error with optional stack trace', () {

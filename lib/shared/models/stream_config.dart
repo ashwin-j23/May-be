@@ -1,4 +1,3 @@
-
 class StreamConfig {
   final String url;
   final int bitrate;
