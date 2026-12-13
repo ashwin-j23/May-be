@@ -8,8 +8,7 @@ class GaplessPlayer {
   final BehaviorSubject<bool> _crossfadeActiveSubject =
       BehaviorSubject.seeded(false);
 
-  GaplessPlayer([AudioPlayer? player])
-      : _player = player ?? AudioPlayer();
+  GaplessPlayer([AudioPlayer? player]) : _player = player ?? AudioPlayer();
 
   void attach(AudioPlayer player) {
     // No setup needed with new API
@@ -24,8 +23,7 @@ class GaplessPlayer {
           shuffleOrder: DefaultShuffleOrder(),
         ),
       );
-      AudioLogger.i(
-          'Queue set with crossfade: ${sources.length} tracks');
+      AudioLogger.i('Queue set with crossfade: ${sources.length} tracks');
     } catch (e, stackTrace) {
       AudioLogger.e('Set queue with crossfade failed',
           error: e, stackTrace: stackTrace);
@@ -60,16 +58,14 @@ class GaplessPlayer {
 
   Future<void> enableGaplessTransition(bool enabled) async {
     try {
-      AudioLogger.i(
-          'Gapless transition ${enabled ? "enabled" : "disabled"}');
+      AudioLogger.i('Gapless transition ${enabled ? "enabled" : "disabled"}');
     } catch (e, stackTrace) {
       AudioLogger.e('Gapless transition config failed',
           error: e, stackTrace: stackTrace);
     }
   }
 
-  Stream<bool> get crossfadeActiveStream =>
-      _crossfadeActiveSubject.stream;
+  Stream<bool> get crossfadeActiveStream => _crossfadeActiveSubject.stream;
 
   void dispose() {
     _crossfadeActiveSubject.close();

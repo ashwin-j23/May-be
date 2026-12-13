@@ -17,8 +17,10 @@ class SpotifyAuthResult {
 
   const SpotifyAuthResult._({this.tokens, this.error});
 
-  factory SpotifyAuthResult.success(TokenSet tokens) => SpotifyAuthResult._(tokens: tokens);
-  factory SpotifyAuthResult.failure(String error) => SpotifyAuthResult._(error: error);
+  factory SpotifyAuthResult.success(TokenSet tokens) =>
+      SpotifyAuthResult._(tokens: tokens);
+  factory SpotifyAuthResult.failure(String error) =>
+      SpotifyAuthResult._(error: error);
 
   bool get isSuccess => tokens != null;
   bool get isFailure => error != null;
@@ -36,7 +38,8 @@ class SpotifyAuthService {
     'user-follow-read',
   ];
 
-  static const String _authorizationEndpoint = 'https://accounts.spotify.com/authorize';
+  static const String _authorizationEndpoint =
+      'https://accounts.spotify.com/authorize';
   static const String _tokenEndpoint = 'https://accounts.spotify.com/api/token';
 
   final FlutterAppAuth _appAuth = const FlutterAppAuth();
@@ -56,21 +59,19 @@ class SpotifyAuthService {
       final codeVerifier = _generateRandomString(128);
       final codeChallenge = await _generateCodeChallenge(codeVerifier);
 
-      final request = AuthorizationTokenRequest(
-        _clientId,
-        _redirectUri,
-        clientSecret: null,
-        serviceConfiguration: const AuthorizationServiceConfiguration(
-          authorizationEndpoint: _authorizationEndpoint,
-          tokenEndpoint: _tokenEndpoint,
-        ),
-        scopes: _scopes
-      );
+      final request = AuthorizationTokenRequest(_clientId, _redirectUri,
+          clientSecret: null,
+          serviceConfiguration: const AuthorizationServiceConfiguration(
+            authorizationEndpoint: _authorizationEndpoint,
+            tokenEndpoint: _tokenEndpoint,
+          ),
+          scopes: _scopes);
 
       final result = await _appAuth.authorizeAndExchangeCode(request);
 
       if (result == null || result.accessToken == null) {
-        return SpotifyAuthResult.failure('No access token received from Spotify');
+        return SpotifyAuthResult.failure(
+            'No access token received from Spotify');
       }
 
       final expiresAt = _computeExpiry(result.accessTokenExpirationDateTime);
@@ -89,9 +90,11 @@ class SpotifyAuthService {
 
       return SpotifyAuthResult.success(tokenSet);
     } on FormatException catch (e) {
-      return SpotifyAuthResult.failure('Invalid response from Spotify: ${e.message}');
+      return SpotifyAuthResult.failure(
+          'Invalid response from Spotify: ${e.message}');
     } on PlatformException catch (e) {
-      return SpotifyAuthResult.failure('Authentication cancelled or failed: ${e.message}');
+      return SpotifyAuthResult.failure(
+          'Authentication cancelled or failed: ${e.message}');
     } catch (e) {
       return SpotifyAuthResult.failure('Unexpected error: $e');
     }
@@ -155,16 +158,19 @@ class SpotifyAuthService {
   }
 
   DateTime _computeExpiry(DateTime? expirationDateTime) {
-    if (expirationDateTime != null && expirationDateTime.isAfter(DateTime.now())) {
+    if (expirationDateTime != null &&
+        expirationDateTime.isAfter(DateTime.now())) {
       return expirationDateTime;
     }
     return DateTime.now().add(const Duration(seconds: 3600));
   }
 
   String _generateRandomString(int length) {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+    const chars =
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
     final random = Random.secure();
-    return List.generate(length, (_) => chars[random.nextInt(chars.length)]).join();
+    return List.generate(length, (_) => chars[random.nextInt(chars.length)])
+        .join();
   }
 
   Future<String> _generateCodeChallenge(String verifier) async {
@@ -175,6 +181,7 @@ class SpotifyAuthService {
 
   void _logAuthSuccess(models.TokenSet tokens) {
     mask(s) => s.length > 8 ? '${s.substring(0, 8)}...' : s;
-    debugPrint('Spotify auth success: access=${mask(tokens.accessToken)}, refresh=${mask(tokens.refreshToken ?? '')}');
+    debugPrint(
+        'Spotify auth success: access=${mask(tokens.accessToken)}, refresh=${mask(tokens.refreshToken ?? '')}');
   }
 }

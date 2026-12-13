@@ -28,19 +28,22 @@ final GoRouter appRouter = GoRouter(
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => const HomeScreen(),
+          pageBuilder: (context, state) => _tabPage(state, const HomeScreen()),
         ),
         GoRoute(
           path: '/library',
-          builder: (context, state) => const LibraryScreen(),
+          pageBuilder: (context, state) =>
+              _tabPage(state, const LibraryScreen()),
         ),
         GoRoute(
           path: '/search',
-          builder: (context, state) => const SearchScreen(),
+          pageBuilder: (context, state) =>
+              _tabPage(state, const SearchScreen()),
         ),
         GoRoute(
           path: '/settings',
-          builder: (context, state) => const SettingsScreen(),
+          pageBuilder: (context, state) =>
+              _tabPage(state, const SettingsScreen()),
           routes: [
             GoRoute(
               path: 'account',
@@ -81,7 +84,10 @@ final GoRouter appRouter = GoRouter(
           transitionDuration: const Duration(milliseconds: 300),
           reverseTransitionDuration: const Duration(milliseconds: 250),
           transitionsBuilder: (context, animation, _, child) {
-            final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+            final curved = CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+                reverseCurve: Curves.easeInCubic);
             return FadeTransition(opacity: curved, child: child);
           },
         );
@@ -89,6 +95,18 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
 );
+
+// assets/images/README.md: tab switches cross-fade over 150ms.
+Page<void> _tabPage(GoRouterState state, Widget child) => CustomTransitionPage(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 150),
+      reverseTransitionDuration: const Duration(milliseconds: 150),
+      transitionsBuilder: (context, animation, _, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: child,
+      ),
+    );
 
 class _Destination {
   final String path;
@@ -101,7 +119,8 @@ class _Destination {
 const _destinations = [
   _Destination('/', 'Home', Icons.home_outlined, Icons.home_rounded),
   _Destination('/search', 'Search', Icons.search_rounded, Icons.search_rounded),
-  _Destination('/library', 'Library', Icons.library_music_outlined, Icons.library_music_rounded),
+  _Destination('/library', 'Library', Icons.library_music_outlined,
+      Icons.library_music_rounded),
   _Destination('/settings', 'Settings', Icons.tune_rounded, Icons.tune_rounded),
 ];
 
@@ -138,13 +157,10 @@ class MainShell extends ConsumerWidget {
     });
 
     final miniPlayer = MiniPlayer(onTap: () => _openPlayer(context, ref));
-    // assets/images/README.md: tab switches cross-fade over 150ms.
-    final body = AnimatedSwitcher(
-      duration: const Duration(milliseconds: 150),
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
-      child: KeyedSubtree(key: ValueKey(_selectedIndex), child: child),
-    );
+    // Tab switches fade in via _tabPage; [child] is go_router's shell
+    // navigator, so it must not be wrapped in an AnimatedSwitcher (two copies
+    // of the same navigator would be in the tree mid-fade).
+    final body = child;
     final wide = MediaQuery.sizeOf(context).width >= 600;
 
     if (wide) {
@@ -224,4 +240,3 @@ class MainShell extends ConsumerWidget {
     );
   }
 }
-

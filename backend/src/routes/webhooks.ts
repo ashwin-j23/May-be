@@ -3,19 +3,35 @@ import { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 import crypto from 'crypto';
 
+// `crypto.timingSafeEqual` throws on a length mismatch instead of just
+// returning false, and a naive `!==` string compare leaks timing
+// information an attacker can use to guess a signature byte-by-byte — this
+// wraps both concerns in one safe helper used by every handler below.
+function timingSafeEqualStrings(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 export function registerWebhookRoutes(fastify: FastifyInstance, prisma: PrismaClient) {
   // Patreon webhook
   fastify.post('/webhooks/patreon', async (request, reply) => {
-    // Verify Patreon webhook signature
+    // Fail closed: `process.env.X || ''` used to fall back to an empty-string
+    // HMAC key when the secret wasn't configured — a key anyone can compute,
+    // making the signature check below pass for a forged payload. An unset
+    // secret must reject the request, not verify against a guessable key.
+    const secret = process.env.PATREON_WEBHOOK_SECRET;
+    if (!secret) {
+      return reply.status(503).send({ error: 'Webhook not configured' });
+    }
+
     const signature = request.headers['x-patreon-signature'] as string;
     const payload = JSON.stringify(request.body);
-    
-    const expectedSignature = crypto
-      .createHmac('md5', process.env.PATREON_WEBHOOK_SECRET || '')
-      .update(payload)
-      .digest('hex');
 
-    if (signature !== expectedSignature) {
+    const expectedSignature = crypto.createHmac('md5', secret).update(payload).digest('hex');
+
+    if (!signature || !timingSafeEqualStrings(signature, expectedSignature)) {
       return reply.status(401).send({ error: 'Invalid signature' });
     }
 
@@ -37,15 +53,19 @@ export function registerWebhookRoutes(fastify: FastifyInstance, prisma: PrismaCl
 
   // GitHub Sponsors webhook
   fastify.post('/webhooks/github', async (request, reply) => {
+    // Same fail-closed reasoning as the Patreon handler above.
+    const secret = process.env.GITHUB_WEBHOOK_SECRET;
+    if (!secret) {
+      return reply.status(503).send({ error: 'Webhook not configured' });
+    }
+
     const signature = request.headers['x-hub-signature-256'] as string;
     const payload = JSON.stringify(request.body);
-    
-    const expectedSignature = 'sha256=' + crypto
-      .createHmac('sha256', process.env.GITHUB_WEBHOOK_SECRET || '')
-      .update(payload)
-      .digest('hex');
 
-    if (signature !== expectedSignature) {
+    const expectedSignature =
+      'sha256=' + crypto.createHmac('sha256', secret).update(payload).digest('hex');
+
+    if (!signature || !timingSafeEqualStrings(signature, expectedSignature)) {
       return reply.status(401).send({ error: 'Invalid signature' });
     }
 
@@ -62,9 +82,16 @@ export function registerWebhookRoutes(fastify: FastifyInstance, prisma: PrismaCl
 
   // Open Collective webhook
   fastify.post('/webhooks/opencollective', async (request, reply) => {
+    // UNVERIFIED — unlike the two handlers above, this endpoint performs no
+    // authentication of the request at all ("simpler verification" was
+    // never actually implemented, just commented). OPENCOLLECTIVE_WEBHOOK_SECRET
+    // is declared in .env.example but nothing here reads it. Anyone who
+    // finds this URL can POST a fabricated ORDER_CREATED/ORDER_UPDATED event
+    // and it will be processed as real. Flagging rather than inventing an
+    // unverified fix: confirm Open Collective's actual webhook signing
+    // scheme (their docs, not a guess) before wiring real verification here.
     const event = request.body as any;
-    
-    // Open Collective uses a simpler verification
+
     if (event.type === 'ORDER_CREATED' || event.type === 'ORDER_UPDATED') {
       await handleOpenCollectiveOrder(event.data, prisma);
     }

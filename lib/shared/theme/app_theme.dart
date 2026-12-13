@@ -53,7 +53,8 @@ class AppTheme {
       brightness: Brightness.dark,
       primary: accent,
       onPrimary: MaybeColors.ink,
-      primaryContainer: Color.alphaBlend(accent.withValues(alpha: 0.22), MaybeColors.ink),
+      primaryContainer:
+          Color.alphaBlend(accent.withValues(alpha: 0.22), MaybeColors.ink),
       onPrimaryContainer: MaybeColors.paper,
       secondary: MaybeColors.paper,
       onSecondary: MaybeColors.ink,
@@ -76,21 +77,75 @@ class AppTheme {
     );
 
     const text = TextTheme(
-      displayLarge: TextStyle(fontFamily: MaybeFonts.serif, fontSize: 56, height: 1.05, fontWeight: FontWeight.w400, letterSpacing: -0.5),
-      displayMedium: TextStyle(fontFamily: MaybeFonts.serif, fontSize: 44, height: 1.08, fontWeight: FontWeight.w400, letterSpacing: -0.4),
-      displaySmall: TextStyle(fontFamily: MaybeFonts.serif, fontSize: 34, height: 1.12, fontWeight: FontWeight.w400, letterSpacing: -0.3),
-      headlineLarge: TextStyle(fontFamily: MaybeFonts.serif, fontSize: 36, height: 1.1, fontWeight: FontWeight.w400),
-      headlineMedium: TextStyle(fontFamily: MaybeFonts.serif, fontSize: 28, height: 1.15, fontWeight: FontWeight.w400),
-      headlineSmall: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 20, height: 1.3, fontWeight: FontWeight.w600),
-      titleLarge: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 17, height: 1.3, fontWeight: FontWeight.w600),
-      titleMedium: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 15, height: 1.35, fontWeight: FontWeight.w500),
-      titleSmall: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 13, height: 1.35, fontWeight: FontWeight.w600),
-      bodyLarge: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 16, height: 1.5),
-      bodyMedium: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 14, height: 1.45),
-      bodySmall: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 12, height: 1.35, color: MaybeColors.muted),
-      labelLarge: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 14, fontWeight: FontWeight.w600),
-      labelMedium: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 12, fontWeight: FontWeight.w500),
-      labelSmall: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 11, fontWeight: FontWeight.w500),
+      displayLarge: TextStyle(
+          fontFamily: MaybeFonts.serif,
+          fontSize: 56,
+          height: 1.05,
+          fontWeight: FontWeight.w400,
+          letterSpacing: -0.5),
+      displayMedium: TextStyle(
+          fontFamily: MaybeFonts.serif,
+          fontSize: 44,
+          height: 1.08,
+          fontWeight: FontWeight.w400,
+          letterSpacing: -0.4),
+      displaySmall: TextStyle(
+          fontFamily: MaybeFonts.serif,
+          fontSize: 34,
+          height: 1.12,
+          fontWeight: FontWeight.w400,
+          letterSpacing: -0.3),
+      headlineLarge: TextStyle(
+          fontFamily: MaybeFonts.serif,
+          fontSize: 36,
+          height: 1.1,
+          fontWeight: FontWeight.w400),
+      headlineMedium: TextStyle(
+          fontFamily: MaybeFonts.serif,
+          fontSize: 28,
+          height: 1.15,
+          fontWeight: FontWeight.w400),
+      headlineSmall: TextStyle(
+          fontFamily: MaybeFonts.sans,
+          fontSize: 20,
+          height: 1.3,
+          fontWeight: FontWeight.w600),
+      titleLarge: TextStyle(
+          fontFamily: MaybeFonts.sans,
+          fontSize: 17,
+          height: 1.3,
+          fontWeight: FontWeight.w600),
+      titleMedium: TextStyle(
+          fontFamily: MaybeFonts.sans,
+          fontSize: 15,
+          height: 1.35,
+          fontWeight: FontWeight.w500),
+      titleSmall: TextStyle(
+          fontFamily: MaybeFonts.sans,
+          fontSize: 13,
+          height: 1.35,
+          fontWeight: FontWeight.w600),
+      bodyLarge:
+          TextStyle(fontFamily: MaybeFonts.sans, fontSize: 16, height: 1.5),
+      bodyMedium:
+          TextStyle(fontFamily: MaybeFonts.sans, fontSize: 14, height: 1.45),
+      bodySmall: TextStyle(
+          fontFamily: MaybeFonts.sans,
+          fontSize: 12,
+          height: 1.35,
+          color: MaybeColors.muted),
+      labelLarge: TextStyle(
+          fontFamily: MaybeFonts.sans,
+          fontSize: 14,
+          fontWeight: FontWeight.w600),
+      labelMedium: TextStyle(
+          fontFamily: MaybeFonts.sans,
+          fontSize: 12,
+          fontWeight: FontWeight.w500),
+      labelSmall: TextStyle(
+          fontFamily: MaybeFonts.sans,
+          fontSize: 11,
+          fontWeight: FontWeight.w500),
     );
     final textTheme = text.apply(
       bodyColor: MaybeColors.paper,
@@ -108,7 +163,8 @@ class AppTheme {
       scaffoldBackgroundColor: MaybeColors.ink,
       canvasColor: MaybeColors.ink,
       splashFactory: InkSparkle.splashFactory,
-      dividerTheme: const DividerThemeData(color: MaybeColors.hairline, thickness: 1, space: 1),
+      dividerTheme: const DividerThemeData(
+          color: MaybeColors.hairline, thickness: 1, space: 1),
       appBarTheme: const AppBarTheme(
         backgroundColor: MaybeColors.ink,
         surfaceTintColor: Colors.transparent,
@@ -132,8 +188,15 @@ class AppTheme {
         contentPadding: EdgeInsets.symmetric(horizontal: 20),
         minVerticalPadding: 8,
         iconColor: MaybeColors.muted,
-        titleTextStyle: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 15, fontWeight: FontWeight.w500, color: MaybeColors.paper),
-        subtitleTextStyle: TextStyle(fontFamily: MaybeFonts.sans, fontSize: 12, color: MaybeColors.muted),
+        titleTextStyle: TextStyle(
+            fontFamily: MaybeFonts.sans,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: MaybeColors.paper),
+        subtitleTextStyle: TextStyle(
+            fontFamily: MaybeFonts.sans,
+            fontSize: 12,
+            color: MaybeColors.muted),
       ),
       iconTheme: const IconThemeData(color: MaybeColors.paper),
       filledButtonTheme: FilledButtonThemeData(
@@ -166,15 +229,24 @@ class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: accent, minimumSize: const Size(44, 44)),
+        style: TextButton.styleFrom(
+            foregroundColor: accent, minimumSize: const Size(44, 44)),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.transparent,
         selectedColor: MaybeColors.paper,
         side: const BorderSide(color: MaybeColors.chipBorder),
         shape: pill,
-        labelStyle: const TextStyle(fontFamily: MaybeFonts.sans, fontSize: 13, fontWeight: FontWeight.w500, color: MaybeColors.paper),
-        secondaryLabelStyle: const TextStyle(fontFamily: MaybeFonts.sans, fontSize: 13, fontWeight: FontWeight.w500, color: MaybeColors.ink),
+        labelStyle: const TextStyle(
+            fontFamily: MaybeFonts.sans,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: MaybeColors.paper),
+        secondaryLabelStyle: const TextStyle(
+            fontFamily: MaybeFonts.sans,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: MaybeColors.ink),
         checkmarkColor: MaybeColors.ink,
         showCheckmark: false,
         padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -185,7 +257,8 @@ class AppTheme {
         hintStyle: const TextStyle(color: MaybeColors.muted),
         prefixIconColor: MaybeColors.muted,
         suffixIconColor: MaybeColors.muted,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,
@@ -205,8 +278,14 @@ class AppTheme {
         indicatorColor: accent,
         indicatorSize: TabBarIndicatorSize.label,
         dividerColor: MaybeColors.hairline,
-        labelStyle: const TextStyle(fontFamily: MaybeFonts.sans, fontSize: 14, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: const TextStyle(fontFamily: MaybeFonts.sans, fontSize: 14, fontWeight: FontWeight.w500),
+        labelStyle: const TextStyle(
+            fontFamily: MaybeFonts.sans,
+            fontSize: 14,
+            fontWeight: FontWeight.w600),
+        unselectedLabelStyle: const TextStyle(
+            fontFamily: MaybeFonts.sans,
+            fontSize: 14,
+            fontWeight: FontWeight.w500),
         tabAlignment: TabAlignment.start,
         overlayColor: WidgetStateProperty.all(Colors.transparent),
       ),
@@ -217,14 +296,20 @@ class AppTheme {
         height: 64,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
-              color: states.contains(WidgetState.selected) ? MaybeColors.paper : MaybeColors.faint,
+              color: states.contains(WidgetState.selected)
+                  ? MaybeColors.paper
+                  : MaybeColors.faint,
               size: 24,
             )),
         labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
               fontFamily: MaybeFonts.sans,
               fontSize: 11,
-              fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
-              color: states.contains(WidgetState.selected) ? MaybeColors.paper : MaybeColors.faint,
+              fontWeight: states.contains(WidgetState.selected)
+                  ? FontWeight.w600
+                  : FontWeight.w500,
+              color: states.contains(WidgetState.selected)
+                  ? MaybeColors.paper
+                  : MaybeColors.faint,
             )),
       ),
       sliderTheme: SliderThemeData(
@@ -241,8 +326,14 @@ class AppTheme {
         linearTrackColor: MaybeColors.hairline,
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? MaybeColors.ink : MaybeColors.muted),
-        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? accent : MaybeColors.surfaceHigh),
+        thumbColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.selected)
+                ? MaybeColors.ink
+                : MaybeColors.muted),
+        trackColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.selected)
+                ? accent
+                : MaybeColors.surfaceHigh),
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
@@ -250,7 +341,8 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         dragHandleColor: MaybeColors.faint,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: MaybeColors.surface,
@@ -259,7 +351,8 @@ class AppTheme {
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: MaybeColors.paper,
-        contentTextStyle: TextStyle(fontFamily: MaybeFonts.sans, color: MaybeColors.ink),
+        contentTextStyle:
+            TextStyle(fontFamily: MaybeFonts.sans, color: MaybeColors.ink),
         behavior: SnackBarBehavior.floating,
       ),
       pageTransitionsTheme: const PageTransitionsTheme(

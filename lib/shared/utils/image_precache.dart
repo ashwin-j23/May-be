@@ -10,7 +10,8 @@ Future<void> precacheNetworkImage(BuildContext context, String url) async {
   }
 }
 
-Future<void> precacheMultipleImages(BuildContext context, List<String> urls) async {
+Future<void> precacheMultipleImages(
+    BuildContext context, List<String> urls) async {
   await Future.wait(
     urls.map((url) => precacheNetworkImage(context, url)),
   );

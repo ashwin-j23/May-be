@@ -7,7 +7,8 @@ import 'album_color_extractor.dart';
 import 'mood_detector.dart';
 import 'mood_palette_blender.dart';
 
-final adaptiveThemeProvider = ChangeNotifierProvider<AdaptiveThemeNotifier>((ref) {
+final adaptiveThemeProvider =
+    ChangeNotifierProvider<AdaptiveThemeNotifier>((ref) {
   return AdaptiveThemeNotifier();
 });
 

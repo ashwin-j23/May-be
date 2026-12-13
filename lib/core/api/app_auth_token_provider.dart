@@ -11,7 +11,8 @@ class AppAuthTokenProvider {
     try {
       return await _storage.read(key: _storageKey);
     } catch (e, stackTrace) {
-      AuthLogger.e('Failed to read app token', error: e, stackTrace: stackTrace);
+      AuthLogger.e('Failed to read app token',
+          error: e, stackTrace: stackTrace);
       return null;
     }
   }
@@ -20,7 +21,8 @@ class AppAuthTokenProvider {
     try {
       await _storage.delete(key: _storageKey);
     } catch (e, stackTrace) {
-      AuthLogger.e('Failed to clear app token', error: e, stackTrace: stackTrace);
+      AuthLogger.e('Failed to clear app token',
+          error: e, stackTrace: stackTrace);
     }
   }
 
@@ -28,7 +30,8 @@ class AppAuthTokenProvider {
     try {
       await _storage.write(key: _storageKey, value: token);
     } catch (e, stackTrace) {
-      AuthLogger.e('Failed to save app token', error: e, stackTrace: stackTrace);
+      AuthLogger.e('Failed to save app token',
+          error: e, stackTrace: stackTrace);
     }
   }
 

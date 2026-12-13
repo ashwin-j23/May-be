@@ -23,7 +23,10 @@ class LibraryScreen extends ConsumerWidget {
                 child: ScreenHeader(
                   title: 'Library',
                   actions: [
-                    RoundIconButton(icon: Icons.add_rounded, tooltip: 'New playlist', onPressed: () {}),
+                    RoundIconButton(
+                        icon: Icons.add_rounded,
+                        tooltip: 'New playlist',
+                        onPressed: () {}),
                   ],
                 ),
               ),
@@ -70,11 +73,14 @@ class _Stats extends ConsumerWidget {
             excludeSemantics: true,
             child: Container(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              decoration: BoxDecoration(color: MaybeColors.fill, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(
+                  color: MaybeColors.fill,
+                  borderRadius: BorderRadius.circular(14)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(value, style: Theme.of(context).textTheme.headlineMedium),
+                  Text(value,
+                      style: Theme.of(context).textTheme.headlineMedium),
                   Text(label, style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),
@@ -141,20 +147,31 @@ class _Row extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 6, 8, 6),
         child: Row(
           children: [
-            CoverArt(url: coverUrl, seed: seed, size: 56, radius: 10, circle: circle),
+            CoverArt(
+                url: coverUrl,
+                seed: seed,
+                size: 56,
+                radius: 10,
+                circle: circle),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleMedium),
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleMedium),
                   const SizedBox(height: 3),
                   Row(
                     children: [
                       ServiceDot(platform),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodySmall),
+                        child: Text(subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall),
                       ),
                     ],
                   ),
@@ -164,7 +181,8 @@ class _Row extends StatelessWidget {
             IconButton(
               tooltip: 'More for $title',
               onPressed: () {},
-              icon: const Icon(Icons.more_vert_rounded, color: MaybeColors.muted, size: 20),
+              icon: const Icon(Icons.more_vert_rounded,
+                  color: MaybeColors.muted, size: 20),
             ),
           ],
         ),
@@ -191,7 +209,8 @@ Widget _connectPrompt(BuildContext context, String what) => ListView(
         EmptyState(
           icon: Icons.library_music_outlined,
           title: 'No $what yet',
-          message: 'Connect a service and your $what from every app land here together.',
+          message:
+              'Connect a service and your $what from every app land here together.',
           actionLabel: 'Connect a service',
           onAction: () => GoRouter.of(context).go('/settings/services'),
         ),
@@ -205,7 +224,8 @@ class _PlaylistsTab extends ConsumerStatefulWidget {
   ConsumerState<_PlaylistsTab> createState() => _PlaylistsTabState();
 }
 
-class _PlaylistsTabState extends ConsumerState<_PlaylistsTab> with AutomaticKeepAliveClientMixin {
+class _PlaylistsTabState extends ConsumerState<_PlaylistsTab>
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -224,7 +244,8 @@ class _PlaylistsTabState extends ConsumerState<_PlaylistsTab> with AutomaticKeep
                   coverUrl: p.coverUrl,
                   seed: p.id,
                   title: p.name,
-                  subtitle: '${MaybeColors.platformName(p.platform)} · ${p.trackCount} songs',
+                  subtitle:
+                      '${MaybeColors.platformName(p.platform)} · ${p.trackCount} songs',
                   platform: p.platform,
                 );
               },
@@ -243,7 +264,8 @@ class _TracksTab extends ConsumerStatefulWidget {
   ConsumerState<_TracksTab> createState() => _TracksTabState();
 }
 
-class _TracksTabState extends ConsumerState<_TracksTab> with AutomaticKeepAliveClientMixin {
+class _TracksTabState extends ConsumerState<_TracksTab>
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -281,7 +303,8 @@ class _AlbumsTab extends ConsumerStatefulWidget {
   ConsumerState<_AlbumsTab> createState() => _AlbumsTabState();
 }
 
-class _AlbumsTabState extends ConsumerState<_AlbumsTab> with AutomaticKeepAliveClientMixin {
+class _AlbumsTabState extends ConsumerState<_AlbumsTab>
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -305,20 +328,34 @@ class _AlbumsTabState extends ConsumerState<_AlbumsTab> with AutomaticKeepAliveC
               itemCount: albums.length,
               itemBuilder: (context, i) {
                 final album = albums[i];
-                final first = album.tracks.isNotEmpty ? album.tracks.first : null;
-                final artist = first is UnifiedTrack ? first.artistNames : MaybeColors.platformName(album.platform);
+                final first =
+                    album.tracks.isNotEmpty ? album.tracks.first : null;
+                final artist = first is UnifiedTrack
+                    ? first.artistNames
+                    : MaybeColors.platformName(album.platform);
                 return LayoutBuilder(
                   builder: (context, c) => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CoverArt(url: album.coverUrl, seed: album.id, size: c.maxWidth, radius: 14),
+                      CoverArt(
+                          url: album.coverUrl,
+                          seed: album.id,
+                          size: c.maxWidth,
+                          radius: 14),
                       const SizedBox(height: 8),
-                      Text(album.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleSmall),
+                      Text(album.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.titleSmall),
                       const SizedBox(height: 2),
                       Row(children: [
                         ServiceDot(album.platform),
                         const SizedBox(width: 6),
-                        Expanded(child: Text(artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodySmall)),
+                        Expanded(
+                            child: Text(artist,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.bodySmall)),
                       ]),
                     ],
                   ),
@@ -344,7 +381,8 @@ class _ArtistsTab extends ConsumerStatefulWidget {
   ConsumerState<_ArtistsTab> createState() => _ArtistsTabState();
 }
 
-class _ArtistsTabState extends ConsumerState<_ArtistsTab> with AutomaticKeepAliveClientMixin {
+class _ArtistsTabState extends ConsumerState<_ArtistsTab>
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -363,7 +401,9 @@ class _ArtistsTabState extends ConsumerState<_ArtistsTab> with AutomaticKeepAliv
                   coverUrl: a.imageUrl,
                   seed: a.id,
                   title: a.name,
-                  subtitle: a.genres.isEmpty ? MaybeColors.platformName(a.platform) : a.genres.take(2).join(', '),
+                  subtitle: a.genres.isEmpty
+                      ? MaybeColors.platformName(a.platform)
+                      : a.genres.take(2).join(', '),
                   platform: a.platform,
                   circle: true,
                 );

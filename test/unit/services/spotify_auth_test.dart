@@ -4,6 +4,8 @@ import 'package:maybe/core/auth/token_vault.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 void main() {
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
   group('SpotifyAuthService', () {
     test('can be instantiated', () {
       final vault = TokenVault(const FlutterSecureStorage());
@@ -11,11 +13,12 @@ void main() {
       expect(auth, isA<SpotifyAuthService>());
     });
 
-    test('authenticate returns null when auth fails', () async {
+    test('authenticate fails while the client ID is a placeholder', () async {
       final vault = TokenVault(const FlutterSecureStorage());
       final auth = SpotifyAuthService(vault, const FlutterSecureStorage());
       final result = await auth.authenticate();
-      expect(result, isNull);
+      expect(result.isFailure, isTrue);
+      expect(result.tokens, isNull);
     });
 
     test('logout calls vault deleteTokens', () async {

@@ -48,7 +48,7 @@ class BackgroundTaskManager {
 
   static Future<void> initializeBackgroundService() async {
     final service = FlutterBackgroundService();
-    
+
     await service.configure(
       androidConfiguration: AndroidConfiguration(
         onStart: onStart,
@@ -113,7 +113,7 @@ void onStart(ServiceInstance service) async {
   // Keep service alive
   while (true) {
     await Future.delayed(const Duration(seconds: 30));
-    
+
     if (service is AndroidServiceInstance) {
       if (await service.isForegroundService()) {
         service.setForegroundNotificationInfo(

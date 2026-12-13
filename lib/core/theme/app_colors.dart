@@ -16,7 +16,8 @@ class AppColors {
     final int g = (argb >> 8) & 0xFF;
     final int b = argb & 0xFF;
     final int a = (argb >> 24) & 0xFF;
-    return '#${a.toRadixString(16).padLeft(2, '0')}${r.toRadixString(16).padLeft(2, '0')}${g.toRadixString(16).padLeft(2, '0')}${b.toRadixString(16).padLeft(2, '0')}'.toUpperCase();
+    return '#${a.toRadixString(16).padLeft(2, '0')}${r.toRadixString(16).padLeft(2, '0')}${g.toRadixString(16).padLeft(2, '0')}${b.toRadixString(16).padLeft(2, '0')}'
+        .toUpperCase();
   }
 
   static Color withAlpha(Color color, double alpha) {

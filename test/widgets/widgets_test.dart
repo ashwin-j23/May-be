@@ -13,12 +13,14 @@ void main() {
       sourceId: 'spotify:track:123',
       platform: Platform.spotify,
       title: 'Test Track',
-      artists: [UnifiedArtist(
-        id: 'artist-1',
-        sourceId: 'artist-1',
-        platform: Platform.spotify,
-        name: 'Test Artist',
-      )],
+      artists: [
+        UnifiedArtist(
+          id: 'artist-1',
+          sourceId: 'artist-1',
+          platform: Platform.spotify,
+          name: 'Test Artist',
+        )
+      ],
       album: UnifiedAlbum(
         id: 'album-1',
         sourceId: 'album-1',
@@ -51,7 +53,10 @@ void main() {
       sourceId: '1',
       platform: Platform.spotify,
       title: 'Test',
-      artists: [UnifiedArtist(id: 'a', sourceId: 'a', platform: Platform.spotify, name: 'A')],
+      artists: [
+        UnifiedArtist(
+            id: 'a', sourceId: 'a', platform: Platform.spotify, name: 'A')
+      ],
       album: UnifiedAlbum(
         id: '1',
         sourceId: '1',
@@ -79,13 +84,17 @@ void main() {
     expect(tapped, isTrue);
   });
 
-  testWidgets('SongTile hides duration when showDuration is false', (tester) async {
+  testWidgets('SongTile hides duration when showDuration is false',
+      (tester) async {
     final track = UnifiedTrack(
       id: '1',
       sourceId: '1',
       platform: Platform.spotify,
       title: 'Test',
-      artists: [UnifiedArtist(id: 'a', sourceId: 'a', platform: Platform.spotify, name: 'A')],
+      artists: [
+        UnifiedArtist(
+            id: 'a', sourceId: 'a', platform: Platform.spotify, name: 'A')
+      ],
       album: UnifiedAlbum(
         id: '1',
         sourceId: '1',
@@ -113,13 +122,17 @@ void main() {
     expect(find.text('Test'), findsOneWidget);
   });
 
-  testWidgets('SongTile shows more button when onMoreTap is provided', (tester) async {
+  testWidgets('SongTile shows more button when onMoreTap is provided',
+      (tester) async {
     final track = UnifiedTrack(
       id: '1',
       sourceId: '1',
       platform: Platform.spotify,
       title: 'Test',
-      artists: [UnifiedArtist(id: 'a', sourceId: 'a', platform: Platform.spotify, name: 'A')],
+      artists: [
+        UnifiedArtist(
+            id: 'a', sourceId: 'a', platform: Platform.spotify, name: 'A')
+      ],
       album: UnifiedAlbum(
         id: '1',
         sourceId: '1',

@@ -1,77 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maybe/features/search/search_screen.dart';
 
+import '../../helpers/test_app.dart';
+
 void main() {
-  testWidgets('SearchScreen shows empty state initially', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const SearchScreen(),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+  setUpAll(setUpWidgetTestEnvironment);
 
-    expect(find.text('Start searching for music'), findsOneWidget);
-    expect(find.byIcon(Icons.search), findsOneWidget);
-  });
-
-  testWidgets('SearchScreen enters text into search field', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const SearchScreen(),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField), 'query');
-    await tester.pump();
-
-    expect(find.text('No results found'), findsOneWidget);
-  });
-
-  testWidgets('SearchScreen shows clear button when text entered',
+  testWidgets('shows the search field, platform filters and empty state',
       (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const SearchScreen(),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await pumpScreen(tester, const SearchScreen());
 
-    await tester.enterText(find.byType(TextField), 'query');
-    await tester.pump();
-
-    expect(find.byIcon(Icons.clear), findsOneWidget);
+    expect(find.text('Search'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Songs, artists, albums, everywhere'), findsOneWidget);
+    expect(find.byType(FilterChip), findsNWidgets(3));
+    expect(find.text('Spotify'), findsOneWidget);
+    expect(find.text('YouTube Music'), findsOneWidget);
+    expect(find.text('Apple Music'), findsOneWidget);
+    expect(find.text('Find anything, anywhere'), findsOneWidget);
   });
 
-  testWidgets('SearchScreen clears text when clear button tapped',
+  testWidgets('shows a clear button once text is entered and clears it',
       (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const SearchScreen(),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await pumpScreen(tester, const SearchScreen());
+    expect(find.byTooltip('Clear search'), findsNothing);
 
-    await tester.enterText(find.byType(TextField), 'query');
-    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'daft punk');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('daft punk'), findsOneWidget);
+    expect(find.byTooltip('Clear search'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.clear));
-    await tester.pump();
-
-    expect(find.byIcon(Icons.clear), findsNothing);
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('daft punk'), findsNothing);
   });
 }

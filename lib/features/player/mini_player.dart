@@ -34,7 +34,8 @@ class MiniPlayer extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       child: Semantics(
         button: true,
-        label: 'Now playing: ${track.title} by ${track.artistNames}. Open player',
+        label:
+            'Now playing: ${track.title} by ${track.artistNames}. Open player',
         excludeSemantics: false,
         child: Material(
           color: background,
@@ -70,20 +71,28 @@ class MiniPlayer extends ConsumerWidget {
                                 track.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(height: 2),
                               Text.rich(
                                 TextSpan(children: [
                                   TextSpan(text: track.artistNames),
                                   TextSpan(
-                                    text: '  ·  ${MaybeColors.platformName(track.platform)}',
-                                    style: MaybeText.meta.copyWith(color: MaybeColors.paperDim),
+                                    text:
+                                        '  ·  ${MaybeColors.platformName(track.platform)}',
+                                    style: MaybeText.meta
+                                        .copyWith(color: MaybeColors.paperDim),
                                   ),
                                 ]),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: MaybeColors.paperDim),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(color: MaybeColors.paperDim),
                               ),
                             ],
                           ),
@@ -91,7 +100,8 @@ class MiniPlayer extends ConsumerWidget {
                         IconButton(
                           tooltip: isPlaying ? 'Pause' : 'Play',
                           onPressed: () {
-                            final handler = ref.read(audioHandlerProvider).valueOrNull;
+                            final handler =
+                                ref.read(audioHandlerProvider).valueOrNull;
                             if (handler == null) return;
                             isPlaying ? handler.pause() : handler.play();
                           },
@@ -103,7 +113,9 @@ class MiniPlayer extends ConsumerWidget {
                           icon: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 150),
                             child: Icon(
-                              isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                              isPlaying
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
                               key: ValueKey(isPlaying),
                             ),
                           ),
@@ -120,7 +132,8 @@ class MiniPlayer extends ConsumerWidget {
                         value: progress,
                         minHeight: 2,
                         color: theme.accentColor,
-                        backgroundColor: MaybeColors.paper.withValues(alpha: 0.15),
+                        backgroundColor:
+                            MaybeColors.paper.withValues(alpha: 0.15),
                       ),
                     ),
                   ),

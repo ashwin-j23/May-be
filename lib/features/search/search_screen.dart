@@ -81,7 +81,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   void _removeRecentSearch(String query) {
     final recent = ref.read(recentSearchesProvider);
-    ref.read(recentSearchesProvider.notifier).state = recent.where((s) => s != query).toList();
+    ref.read(recentSearchesProvider.notifier).state =
+        recent.where((s) => s != query).toList();
   }
 
   @override
@@ -89,59 +90,65 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final query = ref.watch(searchQueryProvider);
     final recentSearches = ref.watch(recentSearchesProvider);
     final selectedPlatforms = ref.watch(selectedPlatformsProvider);
-    final resultsAsync = query.trim().isNotEmpty ? ref.watch(searchResultsProvider(query)) : null;
-    final suggestionsAsync = query.trim().isNotEmpty ? ref.watch(searchSuggestionsProvider(query)) : null;
-    final historySuggestionsAsync = query.trim().isNotEmpty ? ref.watch(searchSuggestionsHistoryProvider(query)) : null;
+    final resultsAsync = query.trim().isNotEmpty
+        ? ref.watch(searchResultsProvider(query))
+        : null;
+    final suggestionsAsync = query.trim().isNotEmpty
+        ? ref.watch(searchSuggestionsProvider(query))
+        : null;
+    final historySuggestionsAsync = query.trim().isNotEmpty
+        ? ref.watch(searchSuggestionsHistoryProvider(query))
+        : null;
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
-        children: [
-          const ScreenHeader(title: 'Search'),
-          // Search Bar
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Songs, artists, albums, everywhere',
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: query.isNotEmpty
-                    ? IconButton(
-                        tooltip: 'Clear search',
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: _clearSearch,
-                      )
-                    : null,
+          children: [
+            const ScreenHeader(title: 'Search'),
+            // Search Bar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: 'Songs, artists, albums, everywhere',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: query.isNotEmpty
+                      ? IconButton(
+                          tooltip: 'Clear search',
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: _clearSearch,
+                        )
+                      : null,
+                ),
+                textInputAction: TextInputAction.search,
+                onChanged: _onQueryChanged,
+                onSubmitted: _onSearchSubmitted,
               ),
-              textInputAction: TextInputAction.search,
-              onChanged: _onQueryChanged,
-              onSubmitted: _onSearchSubmitted,
             ),
-          ),
 
-          // Platform Filter Chips
-          _PlatformFilterChips(
-            selectedPlatforms: selectedPlatforms,
-            onToggle: _togglePlatform,
-          ),
-
-          const SizedBox(height: 16),
-
-          // Content
-          Expanded(
-            child: _buildContent(
-              context,
-              ref,
-              query,
-              recentSearches,
-              resultsAsync,
-              suggestionsAsync,
-              historySuggestionsAsync,
+            // Platform Filter Chips
+            _PlatformFilterChips(
+              selectedPlatforms: selectedPlatforms,
+              onToggle: _togglePlatform,
             ),
-          ),
-        ],
+
+            const SizedBox(height: 16),
+
+            // Content
+            Expanded(
+              child: _buildContent(
+                context,
+                ref,
+                query,
+                recentSearches,
+                resultsAsync,
+                suggestionsAsync,
+                historySuggestionsAsync,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -169,7 +176,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           SliverToBoxAdapter(
             child: suggestionsAsync.when(
               data: (suggestions) => suggestions.isNotEmpty
-                  ? _buildSuggestionsSection(context, 'Suggestions', suggestions, ref)
+                  ? _buildSuggestionsSection(
+                      context, 'Suggestions', suggestions, ref)
                   : const SizedBox.shrink(),
               loading: () => const SizedBox.shrink(),
               error: (_, __) => const SizedBox.shrink(),
@@ -181,7 +189,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           SliverToBoxAdapter(
             child: historySuggestionsAsync.when(
               data: (suggestions) => suggestions.isNotEmpty
-                  ? _buildSuggestionsSection(context, 'Recent', suggestions, ref)
+                  ? _buildSuggestionsSection(
+                      context, 'Recent', suggestions, ref)
                   : const SizedBox.shrink(),
               loading: () => const SizedBox.shrink(),
               error: (_, __) => const SizedBox.shrink(),
@@ -225,9 +234,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             Text(
               'Recent Searches',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
             if (recentSearches.isNotEmpty)
               TextButton.icon(
@@ -243,11 +252,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: recentSearches.map((q) => _RecentSearchChip(
-            query: q,
-            onTap: () => _onRecentSearchTap(q),
-            onDelete: () => _removeRecentSearch(q),
-          )).toList(),
+          children: recentSearches
+              .map((q) => _RecentSearchChip(
+                    query: q,
+                    onTap: () => _onRecentSearchTap(q),
+                    onDelete: () => _removeRecentSearch(q),
+                  ))
+              .toList(),
         ),
         const SizedBox(height: 24),
         _buildTrendingSection(context),
@@ -270,9 +281,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         Text(
           'Trending',
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w600,
-          ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
         ),
         const SizedBox(height: 8),
         ListView.separated(
@@ -310,9 +321,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           child: Text(
             title,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
           ),
         ),
         ListView.separated(
@@ -331,7 +342,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               onTap: () {
                 _searchController.text = suggestions[index];
                 addRecentSearch(ref, suggestions[index]);
-                ref.read(searchQueryProvider.notifier).state = suggestions[index];
+                ref.read(searchQueryProvider.notifier).state =
+                    suggestions[index];
                 ref.invalidate(searchResultsProvider(suggestions[index]));
                 FocusScope.of(context).unfocus();
               },
@@ -343,7 +355,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
-  Widget _buildResultsList(BuildContext context, WidgetRef ref, List<UnifiedTrack> results) {
+  Widget _buildResultsList(
+      BuildContext context, WidgetRef ref, List<UnifiedTrack> results) {
     if (results.isEmpty) {
       return SliverFillRemaining(
         child: Center(
@@ -353,7 +366,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               Icon(
                 Icons.search_off,
                 size: 64,
-                color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurfaceVariant
+                    .withValues(alpha: 0.5),
               ),
               const SizedBox(height: 16),
               Text(
@@ -364,8 +380,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               Text(
                 'Try a different search term or adjust platform filters',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -398,7 +414,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           Icon(
             Icons.wifi_off_rounded,
             size: 64,
-            color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+            color: Theme.of(context)
+                .colorScheme
+                .onSurfaceVariant
+                .withValues(alpha: 0.5),
           ),
           const SizedBox(height: 16),
           Text(
@@ -409,8 +428,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           Text(
             'Please check your connection and try again',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
@@ -441,7 +460,11 @@ class _PlatformFilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const platforms = [Platform.spotify, Platform.youtubeMusic, Platform.appleMusic];
+    const platforms = [
+      Platform.spotify,
+      Platform.youtubeMusic,
+      Platform.appleMusic
+    ];
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -457,7 +480,8 @@ class _PlatformFilterChips extends StatelessWidget {
                   selected: isSelected,
                   onSelected: (_) => onToggle(p),
                   avatar: ServiceDot(p),
-                  avatarBoxConstraints: const BoxConstraints.tightFor(width: 14, height: 14),
+                  avatarBoxConstraints:
+                      const BoxConstraints.tightFor(width: 14, height: 14),
                   labelPadding: const EdgeInsets.only(left: 6, right: 8),
                   label: Text(MaybeColors.platformName(p)),
                   labelStyle: TextStyle(
@@ -466,7 +490,10 @@ class _PlatformFilterChips extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                     color: isSelected ? MaybeColors.ink : MaybeColors.muted,
                   ),
-                  side: BorderSide(color: isSelected ? MaybeColors.paper : MaybeColors.chipBorder),
+                  side: BorderSide(
+                      color: isSelected
+                          ? MaybeColors.paper
+                          : MaybeColors.chipBorder),
                 );
               }),
             ),
@@ -552,13 +579,20 @@ class _TrackResultTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 6, 20, 6),
         child: Row(
           children: [
-            CoverArt(url: track.album.coverUrl, seed: track.album.id, size: 52, radius: 8),
+            CoverArt(
+                url: track.album.coverUrl,
+                seed: track.album.id,
+                size: 52,
+                radius: 8),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleMedium),
+                  Text(track.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleMedium),
                   const SizedBox(height: 3),
                   Row(
                     children: [
@@ -590,4 +624,3 @@ class _TrackResultTile extends StatelessWidget {
     return '$minutes:${seconds.toString().padLeft(2, '0')}';
   }
 }
-

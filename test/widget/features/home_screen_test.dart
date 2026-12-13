@@ -1,87 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:maybe/shared/providers/platform_providers.dart';
 import 'package:maybe/features/home/home_screen.dart';
+import 'package:maybe/shared/models/unified.dart';
+
+import '../../helpers/fake_platform_adapter.dart';
+import '../../helpers/test_app.dart';
 
 void main() {
-  testWidgets('HomeScreen shows greeting based on time of day', (tester) async {
-    final binding = TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(setUpWidgetTestEnvironment);
 
-    final morning = DateTime(2024, 6, 1, 9, 0);
-    binding.binaryMessenger.setMockMessageHandler(
-      'flutter/platform',
-      (ByteData? data) async {
-        final method = String.fromCharCode(data!.getUint8(0));
-        if (method == 'SystemChrome.setSystemUIOverlayStyle') {
-          return null;
-        }
-        return null;
-      },
-    );
-
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const HomeScreen(),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('Good'), findsOneWidget);
-  });
-
-  testWidgets('HomeScreen refresh indicator triggers provider invalidation',
+  testWidgets('shows the wordmark, a time-of-day greeting and service filter',
       (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const HomeScreen(),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpScreen(tester, const HomeScreen());
 
-    await tester.fling(
-      find.byType(RefreshIndicator),
-      const Offset(0, 300),
-      1000,
+    expect(find.text('May~be'), findsOneWidget);
+    expect(
+      find.textContaining(
+          RegExp(r'^(MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY) '
+              r'(MORNING|AFTERNOON|EVENING|NIGHT)$')),
+      findsOneWidget,
     );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(RefreshIndicator), findsOneWidget);
+    expect(find.textContaining('maybe?', findRichText: true), findsOneWidget);
+    for (final label in ['All', 'Spotify', 'YouTube', 'Apple']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
   });
 
-  testWidgets('HomeScreen stat cards display loading state', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const HomeScreen(),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pump();
+  testWidgets('asks to connect a service when the library is empty',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpScreen(tester, const HomeScreen());
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Bring your music in'), findsOneWidget);
+    expect(find.text('Connect a service'), findsOneWidget);
+    expect(find.text('Jump back in'), findsNothing);
   });
 
-  testWidgets('HomeScreen renders stat card widgets', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const HomeScreen(),
-          debugShowCheckedModeBanner: false,
-        ),
+  testWidgets('lists playlists from the library', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final playlist = UnifiedPlaylist(
+      id: 'p1',
+      sourceId: 'p1',
+      platform: Platform.spotify,
+      name: 'Road Trip',
+      coverUrl: '',
+      trackCount: 12,
+      isOwner: true,
+      collaborative: false,
+      lastModified: DateTime(2024, 1, 1),
+    );
+    await pumpScreen(
+      tester,
+      const HomeScreen(),
+      overrides: emptyLibraryOverrides(
+        playlists: [playlist],
+        tracks: [fakeTrack()],
       ),
     );
-    await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.playlist_play), findsOneWidget);
-    expect(find.byIcon(Icons.music_note), findsOneWidget);
-    expect(find.byIcon(Icons.album), findsOneWidget);
+    expect(find.text('Jump back in'), findsOneWidget);
+    expect(find.text('Your playlists'), findsOneWidget);
+    // Shown once as a quick tile and once as a playlist card.
+    expect(find.text('Road Trip'), findsNWidgets(2));
+    expect(find.text('12 songs'), findsOneWidget);
+    expect(find.text('Bring your music in'), findsNothing);
   });
 }

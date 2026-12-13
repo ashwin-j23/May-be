@@ -36,8 +36,8 @@ class OptimizedNetworkImage extends StatelessWidget {
       memCacheHeight: height?.toInt() ?? 200,
       maxWidthDiskCache: 800,
       maxHeightDiskCache: 800,
-      placeholder: (context, url) => placeholder ??
-          _defaultPlaceholder(context),
+      placeholder: (context, url) =>
+          placeholder ?? _defaultPlaceholder(context),
       errorWidget: (context, url, error) => errorWidget != null
           ? errorWidget!(context, url, error)
           : _defaultErrorWidget(context),

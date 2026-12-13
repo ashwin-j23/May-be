@@ -25,8 +25,9 @@ class MetadataNormalizer {
         sourceId: json['album']['id'],
         platform: Platform.spotify,
         title: json['album']['name'],
-        coverUrl: json['album']['images']?.first['url'] ?? '',
-        releaseDate: DateTime.tryParse(json['album']['release_date']) ?? DateTime.now(),
+        coverUrl: _firstUrl(json['album']['images']),
+        releaseDate: DateTime.tryParse(json['album']['release_date'] ?? '') ??
+            DateTime.now(),
         tracks: [],
       ),
       durationMs: json['duration_ms'],
@@ -49,24 +50,28 @@ class MetadataNormalizer {
       sourceId: videoDetails['videoId'],
       platform: Platform.youtubeMusic,
       title: videoDetails['title'],
-      artists: [UnifiedArtist(
-        id: videoDetails['channelId'],
-        sourceId: videoDetails['channelId'],
-        platform: Platform.youtubeMusic,
-        name: videoDetails['author'],
-        imageUrl: null,
-        genres: [],
-      )],
+      artists: [
+        UnifiedArtist(
+          id: videoDetails['channelId'],
+          sourceId: videoDetails['channelId'],
+          platform: Platform.youtubeMusic,
+          name: videoDetails['author'],
+          imageUrl: null,
+          genres: [],
+        )
+      ],
       album: UnifiedAlbum(
         id: videoDetails['videoId'],
         sourceId: videoDetails['videoId'],
         platform: Platform.youtubeMusic,
         title: videoDetails['title'],
-        coverUrl: videoDetails['thumbnail']['thumbnails']?.last['url'] ?? '',
-        releaseDate: DateTime.tryParse(videoDetails['uploadDate']) ?? DateTime.now(),
+        coverUrl: _lastUrl(videoDetails['thumbnail']?['thumbnails']),
+        releaseDate: DateTime.tryParse(videoDetails['uploadDate'] ?? '') ??
+            DateTime.now(),
         tracks: [],
       ),
-      durationMs: (int.tryParse(videoDetails['lengthSeconds'] ?? '0') ?? 0) * 1000,
+      durationMs:
+          (int.tryParse(videoDetails['lengthSeconds'] ?? '0') ?? 0) * 1000,
       genres: [],
       mood: [],
       colorPalette: null,
@@ -77,5 +82,19 @@ class MetadataNormalizer {
       lastPlayed: DateTime.now(),
       isLocal: false,
     );
+  }
+
+  static String _firstUrl(dynamic images) {
+    if (images is List && images.isNotEmpty) {
+      return images.first['url'] as String? ?? '';
+    }
+    return '';
+  }
+
+  static String _lastUrl(dynamic images) {
+    if (images is List && images.isNotEmpty) {
+      return images.last['url'] as String? ?? '';
+    }
+    return '';
   }
 }

@@ -1,54 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maybe/features/library/library_screen.dart';
 
+import '../../helpers/test_app.dart';
+
+Finder _tab(String label) =>
+    find.descendant(of: find.byType(TabBar), matching: find.text(label));
+
 void main() {
-  testWidgets('LibraryScreen renders tab bar', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const LibraryScreen(),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+  setUpAll(setUpWidgetTestEnvironment);
 
-    expect(find.text('Playlists'), findsOneWidget);
-    expect(find.text('Tracks'), findsOneWidget);
-    expect(find.text('Albums'), findsOneWidget);
-    expect(find.text('Artists'), findsOneWidget);
+  testWidgets('shows the title, counts and four library tabs', (tester) async {
+    await pumpScreen(tester, const LibraryScreen());
+
+    expect(find.text('Library'), findsOneWidget);
+    expect(find.byType(Tab), findsNWidgets(4));
+    for (final label in ['Playlists', 'Songs', 'Albums', 'Artists']) {
+      expect(_tab(label), findsOneWidget, reason: label);
+    }
+    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
   });
 
-  testWidgets('LibraryScreen shows empty states when no data', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const LibraryScreen(),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets('shows empty states as each tab is opened', (tester) async {
+    await pumpScreen(tester, const LibraryScreen());
+    expect(find.text('No playlists yet'), findsOneWidget);
 
-    expect(find.text('No playlists found'), findsOneWidget);
-    expect(find.text('No saved tracks'), findsOneWidget);
-    expect(find.text('No saved albums'), findsOneWidget);
-    expect(find.text('No followed artists'), findsOneWidget);
-  });
-
-  testWidgets('LibraryScreen shows filter icon', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const LibraryScreen(),
-          debugShowCheckedModeBanner: false,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byIcon(Icons.filter_list), findsOneWidget);
+    for (final (tab, message) in [
+      ('Songs', 'No saved songs yet'),
+      ('Albums', 'No albums yet'),
+      ('Artists', 'No artists yet'),
+    ]) {
+      await tester.tap(_tab(tab));
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsOneWidget, reason: tab);
+    }
   });
 }

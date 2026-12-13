@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +24,8 @@ class PlayerScreen extends ConsumerStatefulWidget {
   ConsumerState<PlayerScreen> createState() => _PlayerScreenState();
 }
 
-class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerProviderStateMixin {
+class _PlayerScreenState extends ConsumerState<PlayerScreen>
+    with SingleTickerProviderStateMixin {
   /// Slow 1.0 → 1.05 zoom on the cover while playing (DESIGN_SYSTEM.md, 7.4).
   late final AnimationController _breath = AnimationController(
     vsync: this,
@@ -36,7 +39,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
     super.dispose();
   }
 
-  SoundBridgeAudioHandler? get _handler => ref.read(audioHandlerProvider).valueOrNull;
+  SoundBridgeAudioHandler? get _handler =>
+      ref.read(audioHandlerProvider).valueOrNull;
 
   void _close() {
     final router = GoRouter.of(context);
@@ -64,13 +68,15 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
     }
 
     final total = duration.inMilliseconds;
-    final progress = total > 0 ? (position.inMilliseconds / total).clamp(0.0, 1.0) : 0.0;
+    final progress =
+        total > 0 ? (position.inMilliseconds / total).clamp(0.0, 1.0) : 0.0;
     final shown = _dragValue ?? progress;
     final shownPosition = Duration(milliseconds: (total * shown).round());
     final remaining = duration - shownPosition;
 
     return Scaffold(
-      backgroundColor: Color.alphaBlend(glow.withValues(alpha: 0.12), MaybeColors.ink),
+      backgroundColor:
+          Color.alphaBlend(glow.withValues(alpha: 0.12), MaybeColors.ink),
       body: Stack(
         children: [
           Positioned.fill(
@@ -96,7 +102,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
               builder: (context, constraints) {
                 final artSize = (constraints.maxWidth - 40).clamp(200.0, 420.0);
                 final compactHeight = constraints.maxHeight < 720;
-                final art = compactHeight ? artSize * 0.82 : artSize;
+                // Cap the art by height too, so short landscape windows
+                // (tablets, desktop) keep every control on screen. ~430px
+                // is what the bar, titles, scrubber and controls need.
+                final art = math.min(
+                  compactHeight ? artSize * 0.82 : artSize,
+                  math.max(120.0, constraints.maxHeight - 430),
+                );
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 460),
@@ -104,7 +116,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Column(
                         children: [
-                          _TopBar(onClose: _close, source: track == null ? null : MaybeColors.platformName(track.platform)),
+                          _TopBar(
+                              onClose: _close,
+                              source: track == null
+                                  ? null
+                                  : MaybeColors.platformName(track.platform)),
                           const Spacer(),
                           GestureDetector(
                             onHorizontalDragEnd: (d) {
@@ -116,13 +132,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                               tag: 'now-playing-art',
                               child: ScaleTransition(
                                 scale: Tween(begin: 1.0, end: 1.05).animate(
-                                  CurvedAnimation(parent: _breath, curve: Curves.easeInOutSine),
+                                  CurvedAnimation(
+                                      parent: _breath,
+                                      curve: Curves.easeInOutSine),
                                 ),
                                 child: Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
                                     boxShadow: const [
-                                      BoxShadow(color: Color(0x40000000), blurRadius: 40, spreadRadius: -6),
+                                      BoxShadow(
+                                          color: Color(0x40000000),
+                                          blurRadius: 40,
+                                          spreadRadius: -6),
                                     ],
                                   ),
                                   child: CoverArt(
@@ -138,7 +159,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                                               widthFactor: 1,
                                               child: Opacity(
                                                 opacity: 0.22,
-                                                child: VisualizerEffect(animationSpeed: theme.animationSpeed),
+                                                child: VisualizerEffect(
+                                                    animationSpeed:
+                                                        theme.animationSpeed),
                                               ),
                                             ),
                                           )
@@ -159,7 +182,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                                 children: [
                                   MetaPill(
                                     '${MaybeColors.platformName(track.platform)} · ${track.bitrate} kbps',
-                                    tint: MaybeColors.forPlatform(track.platform),
+                                    tint:
+                                        MaybeColors.forPlatform(track.platform),
                                   ),
                                   MetaPill('mood: ${theme.currentMood.name}'),
                                 ],
@@ -168,12 +192,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                           const SizedBox(height: 18),
                           Semantics(
                             label: 'Seek',
-                            value: '${_fmt(shownPosition)} of ${_fmt(duration)}',
+                            value:
+                                '${_fmt(shownPosition)} of ${_fmt(duration)}',
                             child: Slider(
                               value: shown,
-                              onChanged: total > 0 ? (v) => setState(() => _dragValue = v) : null,
+                              onChanged: total > 0
+                                  ? (v) => setState(() => _dragValue = v)
+                                  : null,
                               onChangeEnd: (v) {
-                                _handler?.seek(Duration(milliseconds: (total * v).round()));
+                                _handler?.seek(Duration(
+                                    milliseconds: (total * v).round()));
                                 setState(() => _dragValue = null);
                               },
                             ),
@@ -183,9 +211,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(_fmt(shownPosition), style: MaybeText.meta.copyWith(color: MaybeColors.paperDim)),
-                                Text('-${_fmt(remaining.isNegative ? Duration.zero : remaining)}',
-                                    style: MaybeText.meta.copyWith(color: MaybeColors.paperDim)),
+                                Text(_fmt(shownPosition),
+                                    style: MaybeText.meta
+                                        .copyWith(color: MaybeColors.paperDim)),
+                                Text(
+                                    '-${_fmt(remaining.isNegative ? Duration.zero : remaining)}',
+                                    style: MaybeText.meta
+                                        .copyWith(color: MaybeColors.paperDim)),
                               ],
                             ),
                           ),
@@ -197,21 +229,32 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                             accent: accent,
                             onShuffle: () {
                               final next = !shuffle;
-                              ref.read(shuffleModeProvider.notifier).state = next;
-                              _handler?.setShuffleMode(next ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none);
+                              ref.read(shuffleModeProvider.notifier).state =
+                                  next;
+                              _handler?.setShuffleMode(next
+                                  ? AudioServiceShuffleMode.all
+                                  : AudioServiceShuffleMode.none);
                             },
                             onRepeat: () {
-                              final next = PlayerRepeatMode.values[(repeat.index + 1) % PlayerRepeatMode.values.length];
-                              ref.read(repeatModeProvider.notifier).state = next;
+                              final next = PlayerRepeatMode.values[
+                                  (repeat.index + 1) %
+                                      PlayerRepeatMode.values.length];
+                              ref.read(repeatModeProvider.notifier).state =
+                                  next;
                               _handler?.setRepeatMode(switch (next) {
-                                PlayerRepeatMode.off => AudioServiceRepeatMode.none,
-                                PlayerRepeatMode.one => AudioServiceRepeatMode.one,
-                                PlayerRepeatMode.all => AudioServiceRepeatMode.all,
+                                PlayerRepeatMode.off =>
+                                  AudioServiceRepeatMode.none,
+                                PlayerRepeatMode.one =>
+                                  AudioServiceRepeatMode.one,
+                                PlayerRepeatMode.all =>
+                                  AudioServiceRepeatMode.all,
                               });
                             },
                             onPrevious: () => _handler?.skipToPrevious(),
                             onNext: () => _handler?.skipToNext(),
-                            onPlayPause: () => isPlaying ? _handler?.pause() : _handler?.play(),
+                            onPlayPause: () => isPlaying
+                                ? _handler?.pause()
+                                : _handler?.play(),
                           ),
                           const SizedBox(height: 8),
                           Row(
@@ -219,9 +262,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                             children: [
                               TextButton.icon(
                                 onPressed: () {},
-                                icon: const Icon(Icons.speaker_group_outlined, size: 18),
+                                icon: const Icon(Icons.speaker_group_outlined,
+                                    size: 18),
                                 label: const Text('This device'),
-                                style: TextButton.styleFrom(foregroundColor: MaybeColors.paperDim),
+                                style: TextButton.styleFrom(
+                                    foregroundColor: MaybeColors.paperDim),
                               ),
                               TextButton.icon(
                                 onPressed: () => showModalBottomSheet(
@@ -231,9 +276,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with SingleTickerPr
                                   backgroundColor: Colors.transparent,
                                   builder: (_) => const QueueSheet(),
                                 ),
-                                icon: const Icon(Icons.queue_music_rounded, size: 18),
+                                icon: const Icon(Icons.queue_music_rounded,
+                                    size: 18),
                                 label: const Text('Up next'),
-                                style: TextButton.styleFrom(foregroundColor: MaybeColors.paperDim),
+                                style: TextButton.styleFrom(
+                                    foregroundColor: MaybeColors.paperDim),
                               ),
                             ],
                           ),
@@ -278,9 +325,12 @@ class _TopBar extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('NOW PLAYING', style: MaybeText.eyebrow.copyWith(fontSize: 10, color: MaybeColors.paperDim)),
+                Text('NOW PLAYING',
+                    style: MaybeText.eyebrow
+                        .copyWith(fontSize: 10, color: MaybeColors.paperDim)),
                 if (source != null)
-                  Text('from $source', style: Theme.of(context).textTheme.titleSmall),
+                  Text('from $source',
+                      style: Theme.of(context).textTheme.titleSmall),
               ],
             ),
           ),
@@ -317,10 +367,15 @@ class _TitleRow extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                track == null ? 'Pick something from your library' : track!.artistNames,
+                track == null
+                    ? 'Pick something from your library'
+                    : track!.artistNames,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(color: MaybeColors.paperDim),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(color: MaybeColors.paperDim),
               ),
             ],
           ),
@@ -372,7 +427,8 @@ class _Controls extends StatelessWidget {
           tooltip: shuffle ? 'Shuffle on' : 'Shuffle off',
           isSelected: shuffle,
           onPressed: onShuffle,
-          icon: Icon(Icons.shuffle_rounded, color: shuffle ? accent : MaybeColors.paperDim),
+          icon: Icon(Icons.shuffle_rounded,
+              color: shuffle ? accent : MaybeColors.paperDim),
         ),
         IconButton(
           tooltip: 'Previous',
@@ -393,7 +449,8 @@ class _Controls extends StatelessWidget {
             iconSize: 36,
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 150),
-              transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+              transitionBuilder: (child, a) =>
+                  ScaleTransition(scale: a, child: child),
               child: Icon(
                 isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                 key: ValueKey(isPlaying),
@@ -415,8 +472,11 @@ class _Controls extends StatelessWidget {
           },
           onPressed: onRepeat,
           icon: Icon(
-            repeat == PlayerRepeatMode.one ? Icons.repeat_one_rounded : Icons.repeat_rounded,
-            color: repeat == PlayerRepeatMode.off ? MaybeColors.paperDim : accent,
+            repeat == PlayerRepeatMode.one
+                ? Icons.repeat_one_rounded
+                : Icons.repeat_rounded,
+            color:
+                repeat == PlayerRepeatMode.off ? MaybeColors.paperDim : accent,
           ),
         ),
       ],

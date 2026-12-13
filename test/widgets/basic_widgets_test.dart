@@ -41,7 +41,8 @@ void main() {
     expect(find.byIcon(Icons.play_circle_filled), findsOneWidget);
   });
 
-  testWidgets('PlatformIcon shows correct icon for YouTube Music', (tester) async {
+  testWidgets('PlatformIcon shows correct icon for YouTube Music',
+      (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -53,7 +54,8 @@ void main() {
     expect(find.byIcon(Icons.play_circle_filled), findsOneWidget);
   });
 
-  testWidgets('PlatformIcon shows correct icon for Apple Music', (tester) async {
+  testWidgets('PlatformIcon shows correct icon for Apple Music',
+      (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -69,7 +71,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          child: PlatformIcon(platform: Platform.unknown),
+          body: PlatformIcon(platform: Platform.unknown),
         ),
       ),
     );
