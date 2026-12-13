@@ -123,14 +123,19 @@ class AdaptiveThemeNotifier extends ChangeNotifier {
   }
 
   Future<void> applyTrackTheme(UnifiedTrack track) async {
-    if (track.album.coverUrl == _themedCoverUrl && _albumPalette != null)
-      return;
+    // Same cover as the last track: reuse its colours, but still work out
+    // this track's own mood and pace below.
+    final cached =
+        track.album.coverUrl == _themedCoverUrl ? _albumPalette : null;
     final request = ++_request;
     try {
-      _isTransitioning = true;
-      notifyListeners();
+      if (cached == null) {
+        _isTransitioning = true;
+        notifyListeners();
+      }
 
       final extracted = track.colorPalette ??
+          cached ??
           await AlbumColorExtractor.extractFromUrl(track.album.coverUrl);
       // A newer track arrived while this cover was being read.
       if (request != _request) return;

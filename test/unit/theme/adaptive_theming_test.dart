@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maybe/core/theme/adaptive_theme_provider.dart';
 import 'package:maybe/core/theme/album_color_extractor.dart';
+import 'package:maybe/shared/models/audio_features.dart';
+import 'package:maybe/shared/models/mood.dart';
 import 'package:maybe/shared/models/platform.dart';
 import 'package:maybe/shared/models/unified.dart';
 import 'package:maybe/shared/theme/maybe_colors.dart';
@@ -27,7 +29,9 @@ Uint8List _pixels(List<(int, int, int, int)> runs) {
   return Uint8List.fromList(out);
 }
 
-UnifiedTrack _track(String cover, ColorPalette palette) => UnifiedTrack(
+UnifiedTrack _track(String cover, ColorPalette palette,
+        {AudioFeatures? features}) =>
+    UnifiedTrack(
       id: cover,
       sourceId: cover,
       platform: Platform.spotify,
@@ -47,6 +51,7 @@ UnifiedTrack _track(String cover, ColorPalette palette) => UnifiedTrack(
       durationMs: 200000,
       lastPlayed: DateTime(2026),
       colorPalette: palette,
+      audioFeatures: features,
     );
 
 const _bluePalette = ColorPalette(
@@ -155,6 +160,27 @@ void main() {
       await engine.setLevel(AdaptiveLevel.accent);
       expect(engine.currentTheme.scaffoldBackgroundColor, MaybeColors.ink);
       expect(engine.accentColor, isNot(MaybeColors.ember));
+    });
+
+    test('updates the mood when the next track shares the cover', () async {
+      final engine = AdaptiveThemeNotifier();
+      await engine.applyTrackTheme(_track('same', _bluePalette,
+          features: const AudioFeatures(
+              danceability: 0.8,
+              energy: 0.9,
+              valence: 0.8,
+              acousticness: 0.1,
+              tempo: 140)));
+      expect(engine.currentMood, MoodTag.energetic);
+
+      await engine.applyTrackTheme(_track('same', _bluePalette,
+          features: const AudioFeatures(
+              danceability: 0.2,
+              energy: 0.1,
+              valence: 0.2,
+              acousticness: 0.9,
+              tempo: 80)));
+      expect(engine.currentMood, MoodTag.sad);
     });
 
     test('reset returns to ember on ink', () async {
