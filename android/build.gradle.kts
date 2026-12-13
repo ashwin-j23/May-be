@@ -28,18 +28,18 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-afterEvaluate {
-    subprojects.forEach { project ->
-        val androidExtension = project.extensions.findByName("android")
-        if (androidExtension != null) {
-            val android = androidExtension as org.gradle.api.plugins.ExtensionAware
-            val extensions = android.extensions
-            val namespaceProperty = extensions.extraProperties.properties["namespace"]
-            if (namespaceProperty == null) {
-                extensions.extraProperties.set("namespace", project.group.toString())
+// Older plugins (e.g. isar_flutter_libs 3.1.0) don't declare a namespace, which AGP 8+ requires,
+// and compile against an SDK older than current AndroidX libraries need.
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.configure<com.android.build.gradle.LibraryExtension>("android") {
+            if (namespace == null) {
+                namespace = if (project.name == "isar_flutter_libs") "dev.isar.isar_flutter_libs" else project.group.toString()
             }
-            if (project.name == "isar_flutter_libs") {
-                extensions.extraProperties.set("namespace", "dev.isar.isar_flutter_libs")
+        }
+        extensions.configure<com.android.build.api.variant.LibraryAndroidComponentsExtension>("androidComponents") {
+            finalizeDsl { android ->
+                if ((android.compileSdk ?: 0) < 36) android.compileSdk = 36
             }
         }
     }
