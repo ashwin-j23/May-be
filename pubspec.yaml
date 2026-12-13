@@ -19,13 +19,13 @@ dependencies:
 
   # Audio
   just_audio: ^0.9.46
-  audio_service: ^0.18.19
+  audio_service: ^0.18.17
   just_audio_web: ^0.4.16
   # Group Speaker: per-voice pan, speed and filters for synced playback
   flutter_soloud: ^5.5.2
 
   # Authentication
-  flutter_appauth: 12.0.2
+  flutter_appauth: 9.0.0
   flutter_secure_storage: ^9.2.4
   local_auth: ^2.3.0
   google_sign_in: ^6.2.1
@@ -43,7 +43,7 @@ dependencies:
   # Local Database
   isar: ^3.1.0+1
   isar_flutter_libs: ^3.1.0+1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.5
 
   # Networking
   dio: ^5.11.0
@@ -52,7 +52,6 @@ dependencies:
   web_socket_channel: ^3.0.3
 
   # UI & Theming
-  material_color_utilities: ^0.13.0
   cached_network_image: ^3.4.1
   qr_flutter: ^4.1.0
 
@@ -60,18 +59,17 @@ dependencies:
   logger: ^2.7.0
   uuid: ^4.6.0
   crypto: ^3.0.7
-  url_launcher: ^6.3.2
+  url_launcher: ^6.3.1
   permission_handler: ^11.4.0
   webview_flutter: ^4.10.0
 
   # Background Tasks
-  workmanager: ^0.10.7
+  workmanager: ^0.7.0
   flutter_background_service: ^5.1.0
 
   # Reactive
   rxdart: ^0.28.0
-  flutter_appauth_platform_interface: 12.0.1
-
+  
 dev_dependencies:
   flutter_test:
     sdk: flutter

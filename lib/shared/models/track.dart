@@ -22,6 +22,7 @@ class UnifiedTrack {
   final int playCount;
   final DateTime lastPlayed;
   final bool isLocal;
+  final AudioFeatures? audioFeatures;
 
   const UnifiedTrack({
     required this.id,
@@ -40,6 +41,7 @@ class UnifiedTrack {
     this.playCount = 0,
     required this.lastPlayed,
     this.isLocal = false,
+    this.audioFeatures,
   });
 
   UnifiedTrack copyWith({
@@ -59,6 +61,7 @@ class UnifiedTrack {
     int? playCount,
     DateTime? lastPlayed,
     bool? isLocal,
+    AudioFeatures? audioFeatures,
   }) {
     return UnifiedTrack(
       id: id ?? this.id,
@@ -77,9 +80,9 @@ class UnifiedTrack {
       playCount: playCount ?? this.playCount,
       lastPlayed: lastPlayed ?? this.lastPlayed,
       isLocal: isLocal ?? this.isLocal,
+      audioFeatures: audioFeatures ?? this.audioFeatures,
     );
   }
 
   String get artistNames => artists.map((a) => a.name).join(', ');
-  AudioFeatures? get audioFeatures => null;
 }

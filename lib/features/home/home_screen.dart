@@ -24,24 +24,40 @@ class HomeScreen extends ConsumerWidget {
         filter == null ? all : all.where((p) => p.platform == filter).toList();
 
     return Scaffold(
-      body: Stack(
-        children: [
-          // Warm glow in the corner, tinted by the current accent.
-          Positioned(
-            left: -140,
-            top: -180,
-            child: IgnorePointer(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 800),
-                width: 520,
-                height: 440,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [
-                    accent.withValues(alpha: 0.26),
-                    accent.withValues(alpha: 0),
-                  ]),
-                ),
+      appBar: AppBar(
+        title: const Text('SoundBridge',
+            style: TextStyle(fontWeight: FontWeight.bold)),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () => GoRouter.of(context).go('/settings'),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(librarySummaryProvider);
+          ref.invalidate(playlistsProvider(0));
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Welcome Section
+              Text(
+                'Good ${_getGreeting()},',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Your unified music library awaits',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
               ),
             ),
           ),
@@ -193,39 +209,59 @@ class _Greeting extends StatelessWidget {
 
   static const _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final hour = now.hour;
-    final part = hour < 12 ? 'morning' : (hour < 17 ? 'afternoon' : (hour < 22 ? 'evening' : 'night'));
-    final (lead, word) = switch (part) {
-      'morning' => ('Something ', 'bright'),
-      'afternoon' => ('Keep it ', 'moving'),
-      'evening' => ('Something ', 'soft'),
-      _ => ('Something ', 'slow'),
-    };
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('${_days[now.weekday - 1]} $part'.toUpperCase(), style: MaybeText.eyebrow),
-          const SizedBox(height: 6),
-          Semantics(
-            header: true,
-            child: Text.rich(
-              TextSpan(children: [
-                TextSpan(text: lead),
-                TextSpan(text: word, style: TextStyle(fontStyle: FontStyle.italic, color: accent)),
-                const TextSpan(text: ',\nmaybe?'),
-              ]),
-              style: const TextStyle(
-                fontFamily: MaybeFonts.serif,
-                fontSize: 38,
-                height: 42 / 38,
-                letterSpacing: -0.4,
-                color: MaybeColors.paper,
+              // Your Playlists
+              Text(
+                'Your Playlists',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              const SizedBox(height: 16),
+              playlistsAsync.when(
+                data: (playlists) {
+                  if (playlists.isEmpty) {
+                    return const Center(
+                      child: Text('No playlists found. Connect a service!'),
+                    );
+                  }
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: playlists.length,
+                    itemBuilder: (context, index) {
+                      final playlist = playlists[index];
+                      return ListTile(
+                        leading: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: OptimizedNetworkImage(
+                            imageUrl: playlist.coverUrl,
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.cover,
+                            errorWidget: (context, url, error) => Container(
+                              width: 56,
+                              height: 56,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest,
+                              child: const Icon(Icons.playlist_play),
+                            ),
+                          ),
+                        ),
+                        title: Text(playlist.name),
+                        subtitle: Text('${playlist.trackCount} tracks'),
+                        onTap: () {},
+                      );
+                    },
+                  );
+                },
+                loading: () => ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 5,
+                  itemBuilder: (context, index) => const SkeletonListTile(),
+                ),
+                error: (e, _) => Text('Error: $e'),
               ),
             ),
           ),

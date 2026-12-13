@@ -7,7 +7,8 @@ import 'album_color_extractor.dart';
 import 'mood_detector.dart';
 import 'mood_palette_blender.dart';
 
-final adaptiveThemeProvider = ChangeNotifierProvider<AdaptiveThemeNotifier>((ref) {
+final adaptiveThemeProvider =
+    ChangeNotifierProvider<AdaptiveThemeNotifier>((ref) {
   return AdaptiveThemeNotifier();
 });
 
@@ -72,6 +73,13 @@ class AdaptiveThemeNotifier extends ChangeNotifier {
         extracted: extracted,
         mood: mood,
         features: features,
+      );
+
+      final brightness =
+          MoodPaletteBlender.deriveBrightness(blended.background);
+      final colorScheme = MoodPaletteBlender.generateColorScheme(
+        palette: blended,
+        brightness: brightness,
       );
 
       _currentPalette = blended;

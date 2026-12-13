@@ -1,193 +1,122 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:maybe/shared/models/unified.dart';
 import 'package:maybe/core/audio/quality_selector.dart';
+import 'package:maybe/core/platform/platform_adapter_factory.dart';
+import 'package:maybe/shared/models/unified.dart';
 
-class FakeAdapter implements PlatformAdapter {
-  final StreamConfig config;
-  FakeAdapter(this.config);
+import '../../helpers/fake_platform_adapter.dart';
 
-  @override
-  Platform get platform => Platform.spotify;
-
-  @override
-  Future<bool> isAuthenticated() async => true;
-
-  @override
-  Future<void> logout() async {}
-
-  @override
-  Future<LibrarySummary> fetchLibrarySummary() async =>
-      throw UnimplementedError();
-
-  @override
-  Future<List<UnifiedPlaylist>> fetchPlaylists({int limit = 50, int offset = 0}) async =>
-      throw UnimplementedError();
-
-  @override
-  Future<List<UnifiedTrack>> fetchPlaylistTracks(String playlistId) async =>
-      throw UnimplementedError();
-
-  @override
-  Future<List<UnifiedTrack>> fetchSavedTracks({int limit = 50, int offset = 0}) async =>
-      throw UnimplementedError();
-
-  @override
-  Future<List<UnifiedAlbum>> fetchSavedAlbums({int limit = 50, int offset = 0}) async =>
-      throw UnimplementedError();
-
-  @override
-  Future<List<UnifiedArtist>> fetchFollowedArtists({int limit = 50, int offset = 0}) async =>
-      throw UnimplementedError();
-
-  @override
-  Future<StreamConfig> getStreamUrl(UnifiedTrack track, AudioQuality preferredQuality) async =>
-      config;
-
-  @override
-  Future<AudioFeatures?> getAudioFeatures(String trackId) async => null;
+void _register(StreamConfig config) {
+  PlatformAdapterFactory.registerAdapter(
+    Platform.spotify,
+    FakePlatformAdapter(streamConfig: config),
+  );
 }
 
-void main() {
-  group('QualitySelector', () {
-    final track = UnifiedTrack(
-      id: 'track-1',
-      sourceId: 'src-1',
-      platform: Platform.spotify,
-      title: 'Test Track',
-      artists: [],
-      album: UnifiedAlbum(
-        id: 'a1',
-        sourceId: 's1',
-        platform: Platform.spotify,
-        title: 'Album',
-        coverUrl: '',
-        releaseDate: DateTime.now(),
-      ),
-      durationMs: 180000,
-      lastPlayed: DateTime.now(),
+StreamConfig _config({List<StreamOption>? streams}) => StreamConfig(
+      url: 'https://example.com/stream.mp3',
+      bitrate: 320,
+      format: 'mp3',
+      expiresAt: DateTime(2030, 1, 1),
+      streams: streams,
     );
 
-    test('selectBestStream returns original config when streams is null', () async {
-      final adapter = FakeAdapter(const StreamConfig(
-        url: 'https://example.com/stream.mp3',
-        bitrate: 320,
-        format: 'mp3',
-        expiresAt: DateTime(2025, 1, 1),
-      ));
+void main() {
+  final selector = QualitySelector();
+  final track = fakeTrack(streamUrl: 'https://example.com/local.mp3');
 
-      final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.premium, AudioQuality.lossless,
-      );
+  setUp(() async => PlatformAdapterFactory.logoutAll());
 
-      expect(result.url, 'https://example.com/stream.mp3');
-      expect(result.bitrate, 320);
-    });
-
-    test('selectBestStream returns original config when streams is empty', () async {
-      final adapter = FakeAdapter(const StreamConfig(
-        url: 'https://example.com/stream.mp3',
-        bitrate: 320,
-        format: 'mp3',
-        expiresAt: DateTime(2025, 1, 1),
-        streams: [],
-      ));
-
-      final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.premium, AudioQuality.lossless,
-      );
-
-      expect(result.url, 'https://example.com/stream.mp3');
-    });
-
-    test('selectBestStream filters free tier by bitrate', () async {
-      final adapter = FakeAdapter(StreamConfig(
-        url: 'https://example.com/stream.mp3',
-        bitrate: 320,
-        format: 'mp3',
-        expiresAt: DateTime(2025, 1, 1),
-        streams: [
-          const StreamOption(url: 'https://example.com/320.mp3', bitrate: 320, format: 'mp3'),
-          const StreamOption(url: 'https://example.com/160.mp3', bitrate: 160, format: 'mp3'),
-          const StreamOption(url: 'https://example.com/128.mp3', bitrate: 128, format: 'mp3'),
-        ],
-      ));
-
-      final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.free, AudioQuality.high,
-      );
-
-      expect(result.bitrate, 160);
-      expect(result.url, 'https://example.com/160.mp3');
-    });
-
-    test('selectBestStream returns all streams for premium', () async {
-      final adapter = FakeAdapter(StreamConfig(
-        url: 'https://example.com/stream.mp3',
-        bitrate: 320,
-        format: 'mp3',
-        expiresAt: DateTime(2025, 1, 1),
-        streams: [
-          const StreamOption(url: 'https://example.com/320.mp3', bitrate: 320, format: 'mp3'),
-          const StreamOption(url: 'https://example.com/160.mp3', bitrate: 160, format: 'mp3'),
-        ],
-      ));
-
-      final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.premium, AudioQuality.lossless,
-      );
-
-      expect(result.bitrate, 320);
-      expect(result.url, 'https://example.com/320.mp3');
-    });
-
-    test('selectBestStream sorts by format priority when bitrates match', () async {
-      final adapter = FakeAdapter(StreamConfig(
-        url: 'https://example.com/stream.mp3',
-        bitrate: 320,
-        format: 'mp3',
-        expiresAt: DateTime(2025, 1, 1),
-        streams: [
-          const StreamOption(url: 'https://example.com/aac.mp3', bitrate: 320, format: 'aac'),
-          const StreamOption(url: 'https://example.com/mp3.mp3', bitrate: 320, format: 'mp3'),
-        ],
-      ));
-
-      final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.premium, AudioQuality.lossless,
-      );
-
+  group('QualitySelector.selectBestStream', () {
+    test('falls back to the track stream when no adapter is registered',
+        () async {
+      final result =
+          await selector.selectBestStream(track, UserSubscriptionTier.premium);
+      expect(result.url, 'https://example.com/local.mp3');
+      expect(result.bitrate, track.bitrate);
       expect(result.format, 'mp3');
-      expect(result.url, 'https://example.com/mp3.mp3');
     });
 
-    test('selectBestStream returns original when tier filtering yields empty', () async {
-      final adapter = FakeAdapter(StreamConfig(
-        url: 'https://example.com/stream.mp3',
-        bitrate: 320,
-        format: 'mp3',
-        expiresAt: DateTime(2025, 1, 1),
-        streams: [
-          const StreamOption(url: 'https://example.com/320.mp3', bitrate: 320, format: 'mp3'),
-        ],
-      ));
-
-      final result = await QualitySelector.selectBestStream(
-        adapter, track, UserSubscriptionTier.free, AudioQuality.high,
-      );
-
+    test('returns the adapter config when it lists no stream options',
+        () async {
+      _register(_config());
+      final result =
+          await selector.selectBestStream(track, UserSubscriptionTier.premium);
       expect(result.url, 'https://example.com/stream.mp3');
+    });
+
+    test('returns the adapter config when the option list is empty', () async {
+      _register(_config(streams: const []));
+      final result =
+          await selector.selectBestStream(track, UserSubscriptionTier.premium);
+      expect(result.url, 'https://example.com/stream.mp3');
+    });
+
+    test('caps free users at 160 kbps', () async {
+      _register(_config(streams: const [
+        StreamOption(url: 'u320', bitrate: 320, format: 'mp3'),
+        StreamOption(url: 'u160', bitrate: 160, format: 'mp3'),
+        StreamOption(url: 'u128', bitrate: 128, format: 'mp3'),
+      ]));
+      final result =
+          await selector.selectBestStream(track, UserSubscriptionTier.free);
+      expect(result.url, 'u160');
+      expect(result.bitrate, 160);
+    });
+
+    test('gives premium users the highest bitrate', () async {
+      _register(_config(streams: const [
+        StreamOption(url: 'u160', bitrate: 160, format: 'mp3'),
+        StreamOption(url: 'u1411', bitrate: 1411, format: 'flac'),
+      ]));
+      final result =
+          await selector.selectBestStream(track, UserSubscriptionTier.premium);
+      expect(result.url, 'u1411');
+      expect(result.format, 'flac');
+    });
+
+    test('prefers mp3 over aac at the same bitrate', () async {
+      _register(_config(streams: const [
+        StreamOption(url: 'aac', bitrate: 320, format: 'aac'),
+        StreamOption(url: 'mp3', bitrate: 320, format: 'mp3'),
+      ]));
+      final result =
+          await selector.selectBestStream(track, UserSubscriptionTier.premium);
+      expect(result.url, 'mp3');
+    });
+
+    test('uses the full list when nothing fits the free tier', () async {
+      _register(_config(streams: const [
+        StreamOption(url: 'u320', bitrate: 320, format: 'mp3'),
+      ]));
+      final result =
+          await selector.selectBestStream(track, UserSubscriptionTier.free);
+      expect(result.url, 'u320');
     });
   });
 
-  group('QualitySelector.getPreferredQuality', () {
-    test('returns lossless for premium', () {
-      expect(QualitySelector.getPreferredQuality(UserSubscriptionTier.premium),
+  group('QualitySelector helpers', () {
+    test('getPreferredQuality maps tiers', () {
+      expect(selector.getPreferredQuality(UserSubscriptionTier.premium),
           AudioQuality.lossless);
+      expect(selector.getPreferredQuality(UserSubscriptionTier.free),
+          AudioQuality.high);
     });
 
-    test('returns high for free', () {
-      expect(QualitySelector.getPreferredQuality(UserSubscriptionTier.free),
-          AudioQuality.high);
+    test('isStreamUrlExpired treats the last five minutes as expired', () {
+      final soon = StreamConfig(
+        url: '',
+        bitrate: 0,
+        format: 'mp3',
+        expiresAt: DateTime.now().add(const Duration(minutes: 2)),
+      );
+      final later = StreamConfig(
+        url: '',
+        bitrate: 0,
+        format: 'mp3',
+        expiresAt: DateTime.now().add(const Duration(hours: 1)),
+      );
+      expect(selector.isStreamUrlExpired(soon), isTrue);
+      expect(selector.isStreamUrlExpired(later), isFalse);
     });
   });
 }

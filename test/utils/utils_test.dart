@@ -60,7 +60,6 @@ void main() {
       expect(StringUtils.capitalize('hello'), 'Hello');
       expect(StringUtils.capitalize('HELLO'), 'HELLO');
       expect(StringUtils.capitalize(''), '');
-      expect(StringUtils.capitalize(null as String), '');
     });
 
     test('capitalizeWords capitalizes each word', () {
@@ -88,7 +87,8 @@ void main() {
 
     test('sanitizeFilename removes invalid characters', () {
       expect(StringUtils.sanitizeFilename('file<name>.mp3'), 'file_name_.mp3');
-      expect(StringUtils.sanitizeFilename('normal_file.mp3'), 'normal_file.mp3');
+      expect(
+          StringUtils.sanitizeFilename('normal_file.mp3'), 'normal_file.mp3');
     });
 
     test('splitAndTrim splits and trims', () {

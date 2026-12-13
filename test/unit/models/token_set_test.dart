@@ -5,10 +5,10 @@ void main() {
   group('TokenSet', () {
     test('constructor sets fields', () {
       final expiresAt = DateTime(2025, 1, 1);
-      const tokenSet = TokenSet(
+      final tokenSet = TokenSet(
         accessToken: 'access-123',
         refreshToken: 'refresh-456',
-        expiresAt: null,
+        expiresAt: expiresAt,
       );
 
       expect(tokenSet.accessToken, 'access-123');

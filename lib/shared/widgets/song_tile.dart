@@ -90,7 +90,8 @@ class SongTile extends StatelessWidget {
             ],
             if (onMoreTap != null)
               IconButton(
-                icon: const Icon(Icons.more_vert, size: AppDimensions.iconSizeM),
+                icon:
+                    const Icon(Icons.more_vert, size: AppDimensions.iconSizeM),
                 onPressed: onMoreTap,
                 visualDensity: VisualDensity.compact,
               ),

@@ -15,9 +15,9 @@ class AppleMusicAdapter implements PlatformAdapter {
 
   AppleMusicAdapter(this._vault)
       : _dio = Dio(BaseOptions(
-            baseUrl: 'https://api.music.apple.com/v1',
-            headers: {'Content-Type': 'application/json'},
-          )) {
+          baseUrl: 'https://api.music.apple.com/v1',
+          headers: {'Content-Type': 'application/json'},
+        )) {
     _dio.interceptors.add(PrettyDioLogger(
       requestHeader: true,
       requestBody: true,
@@ -89,7 +89,8 @@ class AppleMusicAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedPlaylist>> fetchPlaylists({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedPlaylist>> fetchPlaylists(
+      {int limit = 50, int offset = 0}) async {
     if (_developerToken == null) throw Exception('Developer token not set');
 
     await _setTokens();
@@ -100,18 +101,24 @@ class AppleMusicAdapter implements PlatformAdapter {
     });
 
     final items = response.data['data'] as List? ?? [];
-    return items.map((item) => UnifiedPlaylist(
-      id: item['id'],
-      sourceId: item['id'],
-      platform: Platform.appleMusic,
-      name: item['attributes']?['name'] ?? '',
-      description: item['attributes']?['description']?['standard'],
-      coverUrl: item['attributes']?['artwork']?['url']?.replaceAll('{w}x{h}', '300x300') ?? 'https://via.placeholder.com/300',
-      trackCount: item['attributes']?['trackCount'] ?? 0,
-      isOwner: true,
-      collaborative: false,
-      lastModified: DateTime.tryParse(item['attributes']?['lastModifiedDate'] ?? '') ?? DateTime.now(),
-    )).toList();
+    return items
+        .map((item) => UnifiedPlaylist(
+              id: item['id'],
+              sourceId: item['id'],
+              platform: Platform.appleMusic,
+              name: item['attributes']?['name'] ?? '',
+              description: item['attributes']?['description']?['standard'],
+              coverUrl: item['attributes']?['artwork']?['url']
+                      ?.replaceAll('{w}x{h}', '300x300') ??
+                  'https://via.placeholder.com/300',
+              trackCount: item['attributes']?['trackCount'] ?? 0,
+              isOwner: true,
+              collaborative: false,
+              lastModified: DateTime.tryParse(
+                      item['attributes']?['lastModifiedDate'] ?? '') ??
+                  DateTime.now(),
+            ))
+        .toList();
   }
 
   @override
@@ -120,7 +127,8 @@ class AppleMusicAdapter implements PlatformAdapter {
 
     await _setTokens();
 
-    final response = await _dio.get('/me/library/playlists/$playlistId/tracks', queryParameters: {
+    final response = await _dio
+        .get('/me/library/playlists/$playlistId/tracks', queryParameters: {
       'limit': 100,
     });
 
@@ -132,21 +140,25 @@ class AppleMusicAdapter implements PlatformAdapter {
         sourceId: item['id'],
         platform: Platform.appleMusic,
         title: attrs['name'] ?? '',
-        artists: [UnifiedArtist(
-          id: attrs['artistName'] ?? '',
-          sourceId: attrs['artistName'] ?? '',
-          platform: Platform.appleMusic,
-          name: attrs['artistName'] ?? '',
-          imageUrl: null,
-          genres: [],
-        )],
+        artists: [
+          UnifiedArtist(
+            id: attrs['artistName'] ?? '',
+            sourceId: attrs['artistName'] ?? '',
+            platform: Platform.appleMusic,
+            name: attrs['artistName'] ?? '',
+            imageUrl: null,
+            genres: [],
+          )
+        ],
         album: UnifiedAlbum(
           id: attrs['albumName'] ?? '',
           sourceId: attrs['albumName'] ?? '',
           platform: Platform.appleMusic,
           title: attrs['albumName'] ?? '',
-          coverUrl: attrs['artwork']?['url']?.replaceAll('{w}x{h}', '300x300') ?? '',
-          releaseDate: DateTime.tryParse(attrs['releaseDate'] ?? '') ?? DateTime.now(),
+          coverUrl:
+              attrs['artwork']?['url']?.replaceAll('{w}x{h}', '300x300') ?? '',
+          releaseDate:
+              DateTime.tryParse(attrs['releaseDate'] ?? '') ?? DateTime.now(),
           tracks: [],
         ),
         durationMs: (attrs['durationInMillis'] as num? ?? 0).toInt(),
@@ -164,7 +176,8 @@ class AppleMusicAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedTrack>> fetchSavedTracks({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedTrack>> fetchSavedTracks(
+      {int limit = 50, int offset = 0}) async {
     if (_developerToken == null) throw Exception('Developer token not set');
 
     await _setTokens();
@@ -182,21 +195,25 @@ class AppleMusicAdapter implements PlatformAdapter {
         sourceId: item['id'],
         platform: Platform.appleMusic,
         title: attrs['name'] ?? '',
-        artists: [UnifiedArtist(
-          id: attrs['artistName'] ?? '',
-          sourceId: attrs['artistName'] ?? '',
-          platform: Platform.appleMusic,
-          name: attrs['artistName'] ?? '',
-          imageUrl: null,
-          genres: [],
-        )],
+        artists: [
+          UnifiedArtist(
+            id: attrs['artistName'] ?? '',
+            sourceId: attrs['artistName'] ?? '',
+            platform: Platform.appleMusic,
+            name: attrs['artistName'] ?? '',
+            imageUrl: null,
+            genres: [],
+          )
+        ],
         album: UnifiedAlbum(
           id: attrs['albumName'] ?? '',
           sourceId: attrs['albumName'] ?? '',
           platform: Platform.appleMusic,
           title: attrs['albumName'] ?? '',
-          coverUrl: attrs['artwork']?['url']?.replaceAll('{w}x{h}', '300x300') ?? '',
-          releaseDate: DateTime.tryParse(attrs['releaseDate'] ?? '') ?? DateTime.now(),
+          coverUrl:
+              attrs['artwork']?['url']?.replaceAll('{w}x{h}', '300x300') ?? '',
+          releaseDate:
+              DateTime.tryParse(attrs['releaseDate'] ?? '') ?? DateTime.now(),
           tracks: [],
         ),
         durationMs: (attrs['durationInMillis'] as num? ?? 0).toInt(),
@@ -214,7 +231,8 @@ class AppleMusicAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedAlbum>> fetchSavedAlbums({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedAlbum>> fetchSavedAlbums(
+      {int limit = 50, int offset = 0}) async {
     if (_developerToken == null) throw Exception('Developer token not set');
 
     await _setTokens();
@@ -232,22 +250,26 @@ class AppleMusicAdapter implements PlatformAdapter {
         sourceId: item['id'],
         platform: Platform.appleMusic,
         title: attrs['name'] ?? '',
-        coverUrl: attrs['artwork']?['url']?.replaceAll('{w}x{h}', '300x300') ?? '',
-        releaseDate: DateTime.tryParse(attrs['releaseDate'] ?? '') ?? DateTime.now(),
+        coverUrl:
+            attrs['artwork']?['url']?.replaceAll('{w}x{h}', '300x300') ?? '',
+        releaseDate:
+            DateTime.tryParse(attrs['releaseDate'] ?? '') ?? DateTime.now(),
         tracks: [],
       );
     }).toList();
   }
 
   @override
-  Future<List<UnifiedArtist>> fetchFollowedArtists({int limit = 50, int offset = 0}) async {
+  Future<List<UnifiedArtist>> fetchFollowedArtists(
+      {int limit = 50, int offset = 0}) async {
     return [];
   }
 
   @override
-  Future<StreamConfig> getStreamUrl(UnifiedTrack track, AudioQuality preferredQuality) async {
+  Future<StreamConfig> getStreamUrl(
+      UnifiedTrack track, AudioQuality preferredQuality) async {
     if (_developerToken == null) throw Exception('Developer token not set');
-    
+
     // Apple Music uses MusicKit for playback, not direct URLs
     // Return a placeholder that will be handled by MusicKit on each platform
     return StreamConfig(
@@ -264,7 +286,8 @@ class AppleMusicAdapter implements PlatformAdapter {
   }
 
   @override
-  Future<List<UnifiedTrack>> search(String query, {int limit = 20, int offset = 0}) async {
+  Future<List<UnifiedTrack>> search(String query,
+      {int limit = 20, int offset = 0}) async {
     if (_developerToken == null) throw Exception('Developer token not set');
 
     await _setTokens();
@@ -278,31 +301,34 @@ class AppleMusicAdapter implements PlatformAdapter {
 
     final tracks = <UnifiedTrack>[];
     final data = response.data['results']?['songs']?['data'] as List? ?? [];
-    
+
     for (final item in data) {
       final attrs = item['attributes'] as Map? ?? {};
       final artwork = attrs['artwork'] as Map? ?? {};
-      
+
       tracks.add(UnifiedTrack(
         id: _uuid.v4(),
         sourceId: item['id'],
         platform: Platform.appleMusic,
         title: attrs['name'] ?? '',
-        artists: [UnifiedArtist(
-          id: attrs['artistName'] ?? '',
-          sourceId: attrs['artistName'] ?? '',
-          platform: Platform.appleMusic,
-          name: attrs['artistName'] ?? '',
-          imageUrl: null,
-          genres: [],
-        )],
+        artists: [
+          UnifiedArtist(
+            id: attrs['artistName'] ?? '',
+            sourceId: attrs['artistName'] ?? '',
+            platform: Platform.appleMusic,
+            name: attrs['artistName'] ?? '',
+            imageUrl: null,
+            genres: [],
+          )
+        ],
         album: UnifiedAlbum(
           id: attrs['albumName'] ?? '',
           sourceId: attrs['albumName'] ?? '',
           platform: Platform.appleMusic,
           title: attrs['albumName'] ?? '',
           coverUrl: artwork['url']?.replaceAll('{w}x{h}', '300x300') ?? '',
-          releaseDate: DateTime.tryParse(attrs['releaseDate'] ?? '') ?? DateTime.now(),
+          releaseDate:
+              DateTime.tryParse(attrs['releaseDate'] ?? '') ?? DateTime.now(),
           tracks: [],
         ),
         durationMs: (attrs['durationInMillis'] as num? ?? 0).toInt(),
@@ -335,10 +361,13 @@ class AppleMusicAdapter implements PlatformAdapter {
       });
 
       final data = response.data['results']?['songs']?['data'] as List? ?? [];
-      return data.map<String>((item) {
-        final attrs = item['attributes'] as Map? ?? {};
-        return attrs['name'] as String? ?? '';
-      }).where((name) => name.isNotEmpty).toList();
+      return data
+          .map<String>((item) {
+            final attrs = item['attributes'] as Map? ?? {};
+            return attrs['name'] as String? ?? '';
+          })
+          .where((name) => name.isNotEmpty)
+          .toList();
     } catch (e) {
       AppLogger.w('AppleMusicAdapter', 'Failed to fetch suggestions: $e');
       return [];

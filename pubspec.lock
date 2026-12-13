@@ -410,18 +410,18 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_appauth
-      sha256: aafcafdc7de1c412f361798c993de5737a3eddc6bf26fe38a71ad580b37b4ec0
+      sha256: "61cc577797bbc66dce7f9d09b469a2755f06393d19473605e236bf2c58008957"
       url: "https://pub.dev"
     source: hosted
-    version: "12.0.2"
+    version: "9.0.0"
   flutter_appauth_platform_interface:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: flutter_appauth_platform_interface
-      sha256: b7c7d4f288af7b3119a9db0ea00cf5e93135d0e83c3687172848bc5c4fdec992
+      sha256: "fd2920b853d09741aff2e1178e044ea2ade0c87799cd8e63f094ab35b00fdf70"
       url: "https://pub.dev"
     source: hosted
-    version: "12.0.1"
+    version: "9.0.0"
   flutter_background_service:
     dependency: "direct main"
     description:
@@ -881,7 +881,7 @@ packages:
     source: hosted
     version: "0.12.20"
   material_color_utilities:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: material_color_utilities
       sha256: "9c337007e82b1889149c82ed242ed1cb24a66044e30979c44912381e9be4c48b"
@@ -1341,6 +1341,10 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.14"
+      sha256: "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.7.12"
   time:
     dependency: transitive
     description:
@@ -1445,6 +1449,10 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.4.4"
+      sha256: "f36f9f3be64c6198714492bb455c11056e33e2f85d9a0b676a48301e44fdcf47"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.2"
   vm_service:
     dependency: transitive
     description:
@@ -1529,50 +1537,10 @@ packages:
     dependency: "direct main"
     description:
       name: workmanager
-      sha256: "6a919b83138e457dc8f68d725755e11f47e19a8943b4554f3abbb18fdafa8e2d"
+      sha256: "746a50c535af15b6dc225abbd9b52ab272bcd292c535a104c54b5bc02609c38a"
       url: "https://pub.dev"
     source: hosted
-    version: "0.10.8"
-  workmanager_android:
-    dependency: transitive
-    description:
-      name: workmanager_android
-      sha256: "08bbc7805b762bd93de6b137ef5c2651d305e43adf00b8e0e6da9bc525e40281"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.10.7"
-  workmanager_apple:
-    dependency: transitive
-    description:
-      name: workmanager_apple
-      sha256: "15558fb54415a010910c3529eaf8f61f94d23903dac620331895c472602d6f6e"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.9.10"
-  workmanager_linux:
-    dependency: transitive
-    description:
-      name: workmanager_linux
-      sha256: "7d8520e1103b910a43d8bafe37ec2415f4c7c148afcb1eee0ec73ae67b4cdd22"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.1.1+1"
-  workmanager_platform_interface:
-    dependency: transitive
-    description:
-      name: workmanager_platform_interface
-      sha256: "378b392db15ee88cd878ab983d3a0b4b1e460cfbb0f096ff74fda2614b1ba172"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.10.4"
-  workmanager_web:
-    dependency: transitive
-    description:
-      name: workmanager_web
-      sha256: "2ac481ade599bdd957ee2891be09a0c34be87923a2c3ca4dfe36add6fc735ffd"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.2.0"
+    version: "0.7.0"
   xdg_directories:
     dependency: transitive
     description:
