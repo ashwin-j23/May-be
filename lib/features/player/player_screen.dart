@@ -285,6 +285,11 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           IconButton(
+            tooltip: 'Play on several phones',
+            onPressed: () => GoRouter.of(context).push('/group'),
+            icon: const Icon(Icons.speaker_group_outlined),
+          ),
+          IconButton(
             tooltip: 'More options',
             onPressed: () {},
             icon: const Icon(Icons.more_horiz_rounded),

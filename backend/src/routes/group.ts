@@ -38,7 +38,7 @@ export function registerGroupRoutes(fastify: FastifyInstance, hub = new SessionH
         code,
         hostToken,
         joinUrl: `${base}/g/${code}`,
-        appUrl: `maybe://group/${code}`,
+        appUrl: `maybe://maybe.app/g/${code}`,
       });
     },
   );
