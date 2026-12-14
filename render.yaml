@@ -5,9 +5,7 @@ services:
     plan: free
     branch: main
     dockerfilePath: ./backend/Dockerfile
-    # backend/src/index.ts only registers GET /health, not GET / — the
-    # previous "/" here meant Render would mark the service unhealthy even
-    # after a successful build and boot.
+    # The Rust backend (backend/src/lib.rs) serves GET /health.
     healthCheckPath: /health
     autoDeploy: true
     envVars:
@@ -19,7 +17,7 @@ services:
         sync: false
       - key: JWT_SECRET
         sync: false
-      - key: NODE_ENV
+      - key: APP_ENV
         value: production
       - key: PORT
         value: 3000

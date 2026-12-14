@@ -30,7 +30,7 @@ one user will not work for guests.
  Guest (right)┘                      └─ Guest (bass)
 ```
 
-* **Backend session hub** (`backend/src/group/`): in-memory sessions keyed by a
+* **Backend session hub** (`backend/src/group/`, Rust/Axum): in-memory sessions keyed by a
   6-character code from an unambiguous alphabet. It is the time authority,
   holds the queue, playback anchor, member list and roles, and relays host
   commands. No audio passes through it.
@@ -126,7 +126,7 @@ multi-room use.
 * Codes are random (31^6 ≈ 887 million); join attempts are rate limited per IP.
 * Stream URLs must be `https`. The server never fetches them, so it cannot be
   used to reach internal hosts.
-* Messages are validated with zod and capped at 640 KB (a full 200-track queue).
+* Messages are parsed into typed serde structs and capped at 640 KB (a full 200-track queue).
 
 ## 10. Limits and next steps
 

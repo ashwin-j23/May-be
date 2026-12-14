@@ -3,6 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../shared/models/unified.dart';
+import '../../src/rust/api/services.dart' as rs;
+import '../native/convert.dart';
+import '../native/maybe_core.dart';
 
 class AlbumColorExtractor {
   static const _maxColors = 5;
@@ -19,6 +22,16 @@ class AlbumColorExtractor {
       if (cached != null &&
           DateTime.now().difference(cached.timestamp) < _cacheDuration) {
         return cached.palette;
+      }
+
+      // Native: download, decode and rank colours in the Rust core
+      // (`rust/src/core/color.rs`), off the UI isolate.
+      if (MaybeCore.isReady) {
+        final rustPalette = await rs.paletteFromUrl(url: imageUrl);
+        if (rustPalette == null) return _defaultPalette();
+        final palette = RustConvert.paletteFrom(rustPalette);
+        _cache[imageUrl] = _CachedPalette(palette, DateTime.now());
+        return palette;
       }
 
       final response = await http.get(Uri.parse(imageUrl));

@@ -26,7 +26,6 @@ permissions:
 env:
   FLUTTER_VERSION: '3.47.4'
   JAVA_VERSION: '17'
-  NODE_VERSION: '22'
 
 jobs:
   analyze:
@@ -76,6 +75,11 @@ jobs:
 
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
+
+      # Host build of the Rust core, so test/unit/native runs the real
+      # bindings against the Dart code they replace.
+      - name: Build Rust core
+        run: cargo build --release --locked --manifest-path rust/Cargo.toml
 
       - name: Run tests
         run: flutter test --coverage
@@ -272,37 +276,56 @@ jobs:
           name: web-build
           path: build/web/
 
-  backend-test:
-    name: Backend Tests
+  rust-core:
+    name: Rust Core (fmt, clippy, tests)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: backend/package-lock.json
+      - name: Format
+        run: cargo fmt --check
 
-      - name: Install dependencies
-        # --ignore-scripts: don't run install-time lifecycle scripts from
-        # dependencies (flagged by SonarCloud as security-sensitive). Safe
-        # here because Prisma client generation is already an explicit,
-        # separate step below rather than relying on a postinstall hook.
-        run: cd backend && npm ci --ignore-scripts
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
 
-      - name: Generate Prisma client
-        run: cd backend && npm run prisma:generate
-
-      # Type-checks and compiles everything under backend/src.
-      - name: Build
-        run: cd backend && npm run build
-
-      # node:test suites (src/**/*.test.ts), e.g. the Group Speaker hub.
-      # No lint script exists yet; add a step here once one does.
       - name: Test
-        run: cd backend && npm test
+        run: cargo test --locked
+
+  backend-test:
+    name: Backend Tests (Rust)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: maybe
+          POSTGRES_PASSWORD: maybe
+          POSTGRES_DB: maybe_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U maybe -d maybe_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      # Rust (rustup, cargo, clippy, rustfmt) is preinstalled on ubuntu-latest.
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Test (unit + API tests against Postgres)
+        env:
+          TEST_DATABASE_URL: postgres://maybe:maybe@localhost:5432/maybe_test
+        run: cargo test --locked
 
   deploy-android:
     name: Deploy to Firebase App Distribution
@@ -340,10 +363,9 @@ jobs:
         # firebase.tools installer script — SonarCloud flags piping a
         # downloaded script straight into a shell as security-sensitive
         # (no integrity verification of what's being executed). Pinned to
-        # an exact version (no floating "latest") and --ignore-scripts,
-        # same rationale as the backend `npm ci` step above, to satisfy
-        # SonarCloud's dependency-locking and lifecycle-script rules for
-        # a global install too.
+        # an exact version (no floating "latest") and --ignore-scripts to
+        # satisfy SonarCloud's dependency-locking and lifecycle-script rules
+        # for a global install.
         if: steps.creds.outputs.ready == 'true'
         run: npm install -g firebase-tools@15.30.0 --ignore-scripts
 
