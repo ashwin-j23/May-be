@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../shared/models/unified.dart';
+import '../../src/rust/api/theme.dart' as rs;
+import '../native/convert.dart';
+import '../native/maybe_core.dart';
 
 class MoodPaletteBlender {
   /// Mixes the album palette with the [mood] preset. Weights are how far
@@ -9,6 +12,13 @@ class MoodPaletteBlender {
     required MoodTag mood,
     required AudioFeatures features,
   }) {
+    if (MaybeCore.isReady) {
+      return RustConvert.paletteFrom(rs.blendPalette(
+        extracted: RustConvert.palette(extracted),
+        mood: RustConvert.mood(mood),
+        energy: features.energy,
+      ));
+    }
     final preset = MoodThemeConfig.presets[mood]!;
     final energyFactor = features.energy.clamp(0.0, 1.0);
 

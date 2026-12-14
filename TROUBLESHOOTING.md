@@ -360,7 +360,7 @@ sudo systemctl start postgresql
 
 # Run migrations
 cd /home/aj/Ashwin200423/project/May~be/backend
-npm run prisma:migrate
+cargo run --release   # migrations run automatically at startup
 ```
 
 ---
@@ -383,7 +383,7 @@ sudo ss -tulpn | grep 3000
 sudo netstat -tulpn | grep 3000
 
 # Get process details
-ps aux | grep node
+ps aux | grep maybe-backend
 ```
 
 #### Solutions:
@@ -406,26 +406,22 @@ lsof -i :3000 || echo "Port 3000 is now free"
 **Solution B: Use Different Port**
 ```bash
 # Temporarily use a different port
-PORT=3001 npm run dev
+PORT=3001 cargo run --release
 
 # Or update .env file
 echo "PORT=3001" >> backend/.env
 ```
 
-**Solution C: Kill All Node Processes**
+**Solution C: Kill the Backend Process**
 ```bash
-# Kill all node processes (use with caution)
-pkill -f node
-
-# Or more targeted
-pkill -f "npm run dev"
-pkill -f "node.*May~be"
+# Stop the Rust backend
+pkill -f maybe-backend
 ```
 
 **Solution D: Prevent Auto-Start Conflicts**
 ```bash
 # Check if another instance is auto-starting
-systemctl list-units | grep node
+systemctl list-units | grep maybe
 systemctl list-units | grep backend
 
 # Disable any conflicting services
@@ -511,7 +507,7 @@ echo ""
 echo -e "${YELLOW}[Fix 5] Installing dependencies...${NC}"
 flutter pub get
 cd "$PROJECT_ROOT/backend"
-npm install
+cargo build --release
 cd "$PROJECT_ROOT"
 echo -e "${GREEN}✓ Dependencies installed${NC}"
 echo ""
@@ -521,8 +517,8 @@ echo "  All fixes applied!"
 echo "=========================================="
 echo ""
 echo "Next steps:"
-echo "  1. Run migrations: cd backend && npm run prisma:migrate"
-echo "  2. Start backend: cd backend && npm run dev"
+echo "  1. Start backend (runs migrations): cd backend && cargo run --release"
+echo "  2. (migrations are embedded in the backend binary)"
 echo "  3. Build APK: flutter build apk --release"
 echo "  4. Install: adb install -r build/app/outputs/flutter-apk/app-release.apk"
 ```
@@ -541,7 +537,7 @@ For quick recovery from all common issues:
 
 ```bash
 # Complete reset and rebuild
-adb kill-server && sudo systemctl restart postgresql && pkill -f "node" && pkill -f "npm" && flutter clean && flutter pub get && cd backend && npm install && cd .. && echo "Environment reset complete. Run: cd backend && npm run prisma:migrate && npm run dev"
+adb kill-server && sudo systemctl restart postgresql && pkill -f maybe-backend; flutter clean && flutter pub get && cd backend && cargo build --release && cd .. && echo "Environment reset complete. Run: cd backend && cargo run --release"
 ```
 
 ---
@@ -570,8 +566,8 @@ flutter doctor
 # Expected: No issues
 
 # 5. Backend
-cd backend && npm run prisma:migrate
-# Expected: Migration successful
+cd backend && cargo run --release
+# Expected: migrations applied, server listening on :3000
 
 # 6. Build
 flutter build apk --release
@@ -618,5 +614,5 @@ This script will:
 4. Run `flutter pub get`
 5. Build release APK
 6. Install APK on device
-7. Setup backend (npm install, prisma migrate)
-8. Start backend server
+7. Build the Rust backend (`cargo build --release`)
+8. Start the backend server (database migrations run at startup)

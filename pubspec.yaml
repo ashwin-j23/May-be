@@ -64,6 +64,11 @@ dependencies:
   permission_handler: ^11.4.0
   webview_flutter: ^4.10.0
 
+  # Rust core (rust/), built by cargokit through rust_builder/.
+  flutter_rust_bridge: 2.13.0
+  maybe_core:
+    path: rust_builder
+
   # Background Tasks
   workmanager: ^0.7.0
   flutter_background_service: ^5.1.0

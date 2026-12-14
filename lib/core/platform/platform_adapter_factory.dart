@@ -4,6 +4,8 @@ import 'spotify_adapter.dart';
 import 'youtube_music_adapter.dart';
 import 'apple_music_adapter.dart';
 import 'backend_fallback_adapter.dart';
+import 'rust_platform_adapter.dart';
+import '../native/maybe_core.dart';
 import '../auth/token_vault.dart';
 import '../../shared/utils/logger.dart';
 
@@ -24,17 +26,27 @@ class PlatformAdapterFactory {
   }
 
   static Future<void> initializeAll(TokenVault tokenVault) async {
-    final spotify = SpotifyAdapter(tokenVault);
+    // Native builds talk to the services through the Rust core; the web
+    // build (no native library) keeps the Dart adapters.
+    final rust = MaybeCore.isReady;
+
+    final spotify = rust
+        ? RustPlatformAdapter(Platform.spotify, tokenVault)
+        : SpotifyAdapter(tokenVault);
     if (await spotify.isAuthenticated()) {
       registerAdapter(Platform.spotify, spotify);
     }
 
-    final ytm = YouTubeMusicAdapter(tokenVault);
+    final ytm = rust
+        ? RustPlatformAdapter(Platform.youtubeMusic, tokenVault)
+        : YouTubeMusicAdapter(tokenVault);
     if (await ytm.isAuthenticated()) {
       registerAdapter(Platform.youtubeMusic, ytm);
     }
 
-    final appleMusic = AppleMusicAdapter(tokenVault);
+    final appleMusic = rust
+        ? RustPlatformAdapter(Platform.appleMusic, tokenVault)
+        : AppleMusicAdapter(tokenVault);
     registerAdapter(Platform.appleMusic, appleMusic);
 
     final backend = BackendFallbackAdapter();

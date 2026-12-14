@@ -85,3 +85,6 @@ backend/prisma/migrations/.migration_lock.toml
 *.tmp
 *.temp
 node_modules
+
+# Rust core build output
+/rust/target/

@@ -20,15 +20,6 @@ if ! command -v flutter &> /dev/null; then
     exit 1
 fi
 
-if ! command -v node &> /dev/null; then
-    echo -e "${RED}ERROR: Node.js not found. Install Node.js 22+ first.${NC}" >&2
-    exit 1
-fi
-
-if ! command -v npm &> /dev/null; then
-    echo -e "${RED}ERROR: npm not found. Install npm first.${NC}" >&2
-    exit 1
-fi
 
 echo -e "${GREEN}✓ Prerequisites check passed${NC}"
 echo ""
@@ -57,18 +48,12 @@ case $choice in
             echo -e "${YELLOW}⚠ Please edit backend/.env with your credentials${NC}"
         fi
         
-        echo "Installing backend dependencies..."
-        npm ci --ignore-scripts
-        
-        echo "Generating Prisma client..."
-        npm run prisma:generate
-        
-        echo "Running database migrations..."
-        npm run prisma:migrate
+        echo "Building backend (Rust)..."
+        cargo build
         
         echo ""
         echo -e "${GREEN}✓ Backend setup complete${NC}"
-        echo "  Start backend with: cd backend && npm run dev"
+        echo "  Start backend with: cd backend && cargo run (migrations run at startup)"
         
         # Flutter setup
         echo ""
