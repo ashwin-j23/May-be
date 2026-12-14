@@ -3,7 +3,10 @@
 //! kept as data (`next_deadline` / `run_due`) so a driver task can run them in
 //! production and tests can step a fake clock.
 
-use std::{collections::HashMap, sync::Arc};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+};
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -72,6 +75,10 @@ struct PendingStart {
 struct Session {
     code: String,
     host_token: String,
+    /// Member id of whoever joined with the host token.
+    creator_id: Option<String>,
+    /// Resume tokens of removed phones, so their reconnect loop is refused.
+    kicked: HashSet<String>,
     host_id: Option<String>,
     queue: Vec<GroupTrack>,
     playback: PlaybackSnapshot,
@@ -252,6 +259,8 @@ impl Hub {
             Session {
                 code: code.clone(),
                 host_token: host_token.clone(),
+                creator_id: None,
+                kicked: HashSet::new(),
                 host_id: None,
                 queue: Vec::new(),
                 playback: PlaybackSnapshot {
@@ -313,9 +322,17 @@ impl Hub {
         let s = self
             .sessions
             .get_mut(code)
-            .ok_or_else(|| HubError::new("not_found", "No session with that code"))?;
+            .ok_or_else(|| HubError::new("session_not_found", "No session with that code"))?;
 
         // Resume an existing slot.
+        if let Some(r) = resume
+            && s.kicked.contains(&r.resume_token)
+        {
+            return Err(HubError::new(
+                "kicked",
+                "The host removed this phone from the session",
+            ));
+        }
         if let Some(r) = resume
             && let Some(m) = s.member_mut(&r.member_id)
             && safe_eq(&m.resume_token, &r.resume_token)
@@ -365,6 +382,9 @@ impl Hub {
             disconnected_at: None,
         });
         s.empty_since = None;
+        if is_creator {
+            s.creator_id = Some(id.clone());
+        }
         if is_creator || s.host_id.is_none() {
             set_host(s, &id);
         }
@@ -412,9 +432,9 @@ impl Hub {
         let s = self
             .sessions
             .get_mut(code)
-            .ok_or_else(|| HubError::new("not_found", "Session ended"))?;
+            .ok_or_else(|| HubError::new("session_not_found", "Session ended"))?;
         if s.member(member_id).is_none() {
-            return Err(HubError::new("not_found", "Session ended"));
+            return Err(HubError::new("session_not_found", "Session ended"));
         }
         if msg.is_host_only() && s.host_id.as_deref() != Some(member_id) {
             return Err(HubError::new("forbidden", "Only the host can do that"));
@@ -430,8 +450,9 @@ impl Hub {
             }
             ClientMessage::Ready { track_id } => {
                 s.member_mut(member_id).unwrap().snap.loaded_track_id = Some(track_id);
-                self.maybe_finish_prepare(code);
-                self.broadcast(code);
+                if !self.maybe_finish_prepare(code) {
+                    self.broadcast(code);
+                }
                 Ok(())
             }
             ClientMessage::Report { error_ms, rtt_ms } => {
@@ -467,7 +488,7 @@ impl Hub {
                 zone,
             } => {
                 if s.member(&target).is_none() {
-                    return Err(HubError::new("not_found", "No such member"));
+                    return Err(HubError::new("member_not_found", "That phone has left"));
                 }
                 if let Some(z) = &zone
                     && !s.zones.iter().any(|x| &x.name == z)
@@ -527,7 +548,15 @@ impl Hub {
                 let Some(t) = s.member_mut(&target) else {
                     return Ok(());
                 };
-                if let Some(p) = t.peer.take() {
+                // Keep it out: its reconnect loop must not come back in as a
+                // new member.
+                let resume_token = t.resume_token.clone();
+                let peer = t.peer.take();
+                s.kicked.insert(resume_token);
+                if s.creator_id.as_deref() == Some(target.as_str()) {
+                    s.host_token = token(18);
+                }
+                if let Some(p) = peer {
                     p.send(&ServerMessage::Kicked);
                     p.close();
                 }
@@ -536,7 +565,10 @@ impl Hub {
             }
             ClientMessage::TransferHost { member_id: target } => {
                 if !s.member(&target).is_some_and(|m| m.snap.connected) {
-                    return Err(HubError::new("not_found", "No such member"));
+                    return Err(HubError::new(
+                        "member_not_found",
+                        "That phone is not connected",
+                    ));
                 }
                 set_host(s, &target);
                 self.broadcast(code);
@@ -572,18 +604,28 @@ impl Hub {
     ) -> HubResult<()> {
         let now = self.now();
         let s = self.sessions.get_mut(code).unwrap();
-        let has_current = s.current().is_some();
+        let current_duration = s.current().map(|t| t.duration_ms);
         let p = &mut s.playback;
         match action {
             CmdAction::Play => {
-                if !has_current {
+                let Some(dur) = current_duration else {
                     return Err(HubError::new("bad_request", "The queue is empty"));
-                }
+                };
                 if p.playing {
                     return Ok(());
                 }
-                let (i, pos) = (p.track_index, p.position_ms);
-                self.prepare(code, i, pos, true);
+                if let Some(ps) = s.pending_start.as_mut() {
+                    ps.play = true;
+                    return Ok(());
+                }
+                // At the very end (queue finished): start the track over.
+                let from = if p.position_ms >= dur - 250 {
+                    0
+                } else {
+                    p.position_ms
+                };
+                let i = p.track_index;
+                self.prepare(code, i, from, true);
             }
             CmdAction::Pause => {
                 if !p.playing {
@@ -607,10 +649,15 @@ impl Hub {
                 let Some(dur) = s.current().map(|t| t.duration_ms) else {
                     return Ok(());
                 };
+                let pos = position_ms.unwrap_or(0).min(dur);
                 let p = &mut s.playback;
-                p.position_ms = position_ms.unwrap_or(0).min(dur);
+                p.position_ms = pos;
                 p.epoch += 1;
-                if p.playing {
+                if let Some(ps) = s.pending_start.as_mut() {
+                    // Still loading: start from the new place once everyone
+                    // is ready.
+                    ps.position_ms = pos;
+                } else if p.playing {
                     p.anchor_server_ms = now + START_LEAD_MS;
                     self.schedule_end(code);
                 } else {
@@ -802,10 +849,11 @@ impl Hub {
                 if s.queue.len() + add.len() > MAX_QUEUE {
                     return Err(HubError::new("bad_request", "The queue is full"));
                 }
+                let was_empty = s.queue.is_empty();
                 let at = index.unwrap_or(s.queue.len()).min(s.queue.len());
                 let n = add.len();
                 s.queue.splice(at..at, add);
-                if at <= s.playback.track_index && s.queue.len() > n {
+                if !was_empty && at <= s.playback.track_index {
                     s.playback.track_index += n;
                 }
                 if s.playback.status == PlaybackStatus::Idle && !s.queue.is_empty() {
@@ -820,16 +868,16 @@ impl Hub {
                 };
                 s.queue.remove(i);
                 let ti = s.playback.track_index;
-                if i < ti {
-                    s.playback.track_index -= 1;
+                if s.queue.is_empty() {
+                    return self.queue_op(code, QueueOp::Set, Some(vec![]), None, None);
                 } else if i == ti {
-                    if s.queue.is_empty() {
-                        return self.queue_op(code, QueueOp::Set, Some(vec![]), None, None);
-                    }
-                    let play = s.playback.playing;
+                    let play = s.playback.playing || s.pending_start.is_some_and(|p| p.play);
                     let next = i.min(s.queue.len() - 1);
                     self.prepare(code, next, 0, play);
                     return Ok(());
+                }
+                if i < ti {
+                    s.playback.track_index -= 1;
                 }
                 self.broadcast(code);
             }

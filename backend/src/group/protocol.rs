@@ -8,7 +8,8 @@ pub const CODE_ALPHABET: &str = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 pub const CODE_LENGTH: usize = 6;
 pub const MAX_MEMBERS: usize = 16;
 pub const MAX_QUEUE: usize = 200;
-pub const MAX_MESSAGE_BYTES: usize = 16 * 1024;
+/// Big enough for a full queue (200 tracks with long signed URLs).
+pub const MAX_MESSAGE_BYTES: usize = 640 * 1024;
 const MAX_TRACK_MS: i64 = 6 * 60 * 60 * 1000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

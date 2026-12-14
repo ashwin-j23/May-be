@@ -210,8 +210,9 @@ The project uses GitHub Actions for continuous integration and deployment:
 2. **Build Android** - APK + AAB with obfuscation
 3. **Build iOS** - Xcode build with TestFlight upload
 4. **Build Web** - Flutter web with CanvasKit renderer
-5. **Backend** - TypeScript build, Prisma generate, tests
-6. **Deploy** - Staging (develop branch) / Production (main branch)
+5. **Backend** - Rust (Axum + SQLx): fmt, clippy, tests against Postgres
+6. **Rust Core** - fmt, clippy, tests for the shared `rust/` crate
+7. **Deploy** - Staging (develop branch) / Production (main branch)
 
 ## Monetization
 

@@ -446,3 +446,180 @@ fn empty_sessions_expire() {
     s.clock.advance(&mut s.hub, 11 * 60_000);
     assert!(!s.hub.exists(&s.code));
 }
+
+// --- ported from the follow-up fixes in PR 28/29 ---------------------------
+
+#[test]
+fn play_after_the_queue_ends_starts_the_track_over() {
+    let mut s = setup();
+    start_playing(&mut s, &[("a", 10_000)]);
+    s.clock.advance(&mut s.hub, START_LEAD_MS + 10_000);
+    assert_eq!(
+        s.hub.snapshot(&s.code).unwrap().playback.status,
+        PlaybackStatus::Paused
+    );
+    s.hub
+        .handle(
+            &s.code,
+            &s.host_id,
+            msg(r#"{"type":"cmd","action":"play"}"#),
+        )
+        .unwrap();
+    // Both phones already hold the track, so it starts straight away.
+    let p = s.hub.snapshot(&s.code).unwrap().playback;
+    assert_eq!(p.status, PlaybackStatus::Playing);
+    assert_eq!(p.position_ms, 0);
+}
+
+#[test]
+fn a_seek_while_phones_are_loading_is_kept() {
+    let mut s = setup();
+    s.hub
+        .handle(&s.code, &s.host_id, set_queue(&[("a", 180_000)]))
+        .unwrap();
+    s.hub
+        .handle(
+            &s.code,
+            &s.host_id,
+            msg(r#"{"type":"cmd","action":"seek","positionMs":120000}"#),
+        )
+        .unwrap();
+    let ready = msg(r#"{"type":"ready","trackId":"a"}"#);
+    s.hub.handle(&s.code, &s.host_id, ready.clone()).unwrap();
+    s.hub.handle(&s.code, &s.guest_id, ready).unwrap();
+    assert_eq!(
+        s.hub.snapshot(&s.code).unwrap().playback.position_ms,
+        120_000
+    );
+}
+
+#[test]
+fn play_while_loading_starts_once_ready() {
+    let mut s = setup();
+    s.hub
+        .handle(&s.code, &s.host_id, set_queue(&[("a", 180_000)]))
+        .unwrap();
+    s.hub
+        .handle(
+            &s.code,
+            &s.host_id,
+            msg(r#"{"type":"cmd","action":"pause"}"#),
+        )
+        .unwrap();
+    s.hub
+        .handle(
+            &s.code,
+            &s.host_id,
+            msg(r#"{"type":"cmd","action":"play"}"#),
+        )
+        .unwrap();
+    let ready = msg(r#"{"type":"ready","trackId":"a"}"#);
+    s.hub.handle(&s.code, &s.host_id, ready.clone()).unwrap();
+    s.hub.handle(&s.code, &s.guest_id, ready).unwrap();
+    assert!(s.hub.snapshot(&s.code).unwrap().playback.playing);
+}
+
+#[test]
+fn a_removed_phone_cannot_come_back_through_its_reconnect_loop() {
+    let mut s = setup();
+    let (_, resume_token, _) = s.guest_peer.welcome();
+    let guest: PeerRef = s.guest_peer.clone();
+    s.hub.disconnect(&s.code, &s.guest_id, &guest);
+    let kick = format!(r#"{{"type":"kick","memberId":"{}"}}"#, s.guest_id);
+    s.hub.handle(&s.code, &s.host_id, msg(&kick)).unwrap();
+    let hello = format!(
+        r#"{{"type":"hello","code":"{}","name":"Guest","resume":{{"memberId":"{}","resumeToken":"{resume_token}"}}}}"#,
+        s.code, s.guest_id
+    );
+    let err = s
+        .hub
+        .join(Arc::new(FakePeer::default()), &msg(&hello))
+        .unwrap_err();
+    assert_eq!(err.code, "kicked");
+    assert_eq!(s.hub.snapshot(&s.code).unwrap().members.len(), 1);
+}
+
+#[test]
+fn kicking_the_creator_retires_the_host_token() {
+    let t = Arc::new(AtomicI64::new(1_000_000));
+    let t2 = t.clone();
+    let mut hub = Hub::new(Arc::new(move || t2.load(Ordering::SeqCst)));
+    let (code, host_token) = hub.create();
+    let hello =
+        format!(r#"{{"type":"hello","code":"{code}","name":"A","hostToken":"{host_token}"}}"#);
+    let a = hub
+        .join(Arc::new(FakePeer::default()), &msg(&hello))
+        .unwrap();
+    let b = hub
+        .join(
+            Arc::new(FakePeer::default()),
+            &msg(&format!(r#"{{"type":"hello","code":"{code}","name":"B"}}"#)),
+        )
+        .unwrap();
+    let transfer = format!(r#"{{"type":"transferHost","memberId":"{b}"}}"#);
+    hub.handle(&code, &a, msg(&transfer)).unwrap();
+    hub.handle(
+        &code,
+        &b,
+        msg(&format!(r#"{{"type":"kick","memberId":"{a}"}}"#)),
+    )
+    .unwrap();
+    // The old host token no longer makes anyone host.
+    let c = hub
+        .join(Arc::new(FakePeer::default()), &msg(&hello))
+        .unwrap();
+    let snap = hub.snapshot(&code).unwrap();
+    assert!(!snap.members.iter().find(|m| m.id == c).unwrap().is_host);
+}
+
+#[test]
+fn acting_on_a_phone_that_left_is_not_reported_as_a_dead_session() {
+    let mut s = setup();
+    s.hub
+        .handle(&s.code, &s.guest_id, msg(r#"{"type":"leave"}"#))
+        .unwrap();
+    let m = format!(
+        r#"{{"type":"member","memberId":"{}","role":"left"}}"#,
+        s.guest_id
+    );
+    let err = s.hub.handle(&s.code, &s.host_id, msg(&m)).unwrap_err();
+    assert_eq!(err.code, "member_not_found");
+    let err = s
+        .hub
+        .handle(&s.code, &s.guest_id, msg(r#"{"type":"ping","t0":1}"#))
+        .unwrap_err();
+    assert_eq!(err.code, "session_not_found");
+}
+
+#[test]
+fn a_full_200_track_queue_fits_in_one_message() {
+    let tracks: Vec<String> = (0..200)
+        .map(|i| {
+            format!(
+                r#"{{"id":"t{i}","title":"Song","artist":"Artist","durationMs":180000,"streamUrl":"https://cdn.example.com/{}{i}.mp3","artUrl":"https://img.example.com/{}"}}"#,
+                "x".repeat(1500),
+                "y".repeat(1000)
+            )
+        })
+        .collect();
+    let m = format!(
+        r#"{{"type":"queue","op":"set","tracks":[{}]}}"#,
+        tracks.join(",")
+    );
+    assert!(m.len() < MAX_MESSAGE_BYTES);
+    assert!(ClientMessage::parse(&m).is_ok());
+}
+
+#[test]
+fn adding_to_an_empty_queue_starts_at_the_first_track() {
+    let mut s = setup();
+    let add = format!(
+        r#"{{"type":"queue","op":"add","tracks":[{},{}]}}"#,
+        track("a", 1000),
+        track("b", 1000)
+    );
+    s.hub.handle(&s.code, &s.host_id, msg(&add)).unwrap();
+    let snap = s.hub.snapshot(&s.code).unwrap();
+    assert_eq!(snap.playback.track_index, 0);
+    assert_eq!(snap.queue[0].id, "a");
+}
