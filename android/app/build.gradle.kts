@@ -56,6 +56,15 @@ flutter {
     source = "../.."
 }
 
+// Pin every external dependency to the versions in gradle.lockfile.
+// Flutter's own engine artifacts follow the Flutter SDK version, so they stay
+// unlocked. After changing dependencies or plugins, refresh the lock with:
+//   cd android && ./gradlew :app:dependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+    ignoredDependencies.add("io.flutter:*")
+}
+
 dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
