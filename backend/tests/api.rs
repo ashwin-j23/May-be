@@ -4,8 +4,11 @@
 use std::net::SocketAddr;
 
 use futures_util::{SinkExt, StreamExt};
-use maybe_backend::{AppState, Config, MIGRATOR, app, routes::webhooks::github_signature};
+use maybe_backend::{
+    AppState, Config, MIGRATOR, app, jwt::generate_app_token, routes::webhooks::github_signature,
+};
 use serde_json::{Value, json};
+use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
 use tokio_tungstenite::tungstenite::Message;
 
@@ -13,6 +16,8 @@ struct Server {
     base: String,
     ws: String,
     http: reqwest::Client,
+    db: PgPool,
+    jwt_secret: String,
 }
 
 async fn start(github_secret: Option<&str>) -> Option<Server> {
@@ -42,7 +47,8 @@ async fn start(github_secret: Option<&str>) -> Option<Server> {
 
     let mut config = Config::for_tests(&scoped);
     config.github_webhook_secret = github_secret.map(str::to_string);
-    let router = app(AppState::new(db, config));
+    let jwt_secret = config.jwt_secret.clone();
+    let router = app(AppState::new(db.clone(), config));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr: SocketAddr = listener.local_addr().unwrap();
     tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
@@ -50,6 +56,8 @@ async fn start(github_secret: Option<&str>) -> Option<Server> {
         base: format!("http://{addr}"),
         ws: format!("ws://{addr}/group/ws"),
         http: reqwest::Client::new(),
+        db,
+        jwt_secret,
     })
 }
 
@@ -76,23 +84,21 @@ impl Server {
             res.json().await.unwrap_or(Value::Null),
         )
     }
+    /// Creates a user straight in the database and returns a token for it.
+    /// Passkey sign-up can't be used for this: it rejects every credential
+    /// until real WebAuthn verification exists.
     async fn register(&self, username: &str) -> String {
-        let (_, start) = self
-            .post(
-                "/auth/register/start",
-                json!({ "username": username }),
-                None,
-            )
-            .await;
-        let (status, done) = self
-            .post(
-                "/auth/register/complete",
-                json!({ "username": username, "challenge": start["challenge"], "credential": { "id": "cred" } }),
-                None,
-            )
-            .await;
-        assert_eq!(status, 200, "{done}");
-        done["token"].as_str().unwrap().to_string()
+        let id = cuid2::create_id();
+        sqlx::query(
+            r#"INSERT INTO app_users (id, username, "passkeyCredential", "createdAt", "updatedAt")
+               VALUES ($1, $2, '{"id":"cred"}', now(), now())"#,
+        )
+        .bind(&id)
+        .bind(username)
+        .execute(&self.db)
+        .await
+        .unwrap();
+        generate_app_token(&self.jwt_secret, &id, username)
     }
 }
 
@@ -129,6 +135,25 @@ async fn passkey_sign_up_sign_in_and_verify() {
         (400, Some("Username already taken"))
     );
 
+    // Passkeys fail closed until real WebAuthn verification exists: neither
+    // sign-up nor sign-in may hand out a token for an unchecked credential.
+    let (status, start) = s
+        .post(
+            "/auth/register/start",
+            json!({ "username": "newuser" }),
+            None,
+        )
+        .await;
+    assert_eq!(status, 200);
+    let (status, body) = s
+        .post(
+            "/auth/register/complete",
+            json!({ "username": "newuser", "challenge": start["challenge"], "credential": { "id": "cred" } }),
+            None,
+        )
+        .await;
+    assert_eq!((status, body["token"].clone()), (400, Value::Null));
+
     let (status, start) = s
         .post("/auth/login/start", json!({ "username": "ajmusic" }), None)
         .await;
@@ -140,8 +165,7 @@ async fn passkey_sign_up_sign_in_and_verify() {
             None,
         )
         .await;
-    assert_eq!(status, 200);
-    assert_eq!(login["user"]["username"], "ajmusic");
+    assert_eq!((status, login["token"].clone()), (401, Value::Null));
 
     let (status, me) = s.post("/auth/verify", json!({}), Some(&token)).await;
     assert_eq!(status, 200);
