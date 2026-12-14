@@ -20,15 +20,6 @@ if ! command -v flutter &> /dev/null; then
     exit 1
 fi
 
-if ! command -v node &> /dev/null; then
-    echo -e "${RED}ERROR: Node.js not found. Install Node.js 22+ first.${NC}"
-    exit 1
-fi
-
-if ! command -v npm &> /dev/null; then
-    echo -e "${RED}ERROR: npm not found. Install npm first.${NC}"
-    exit 1
-fi
 
 echo -e "${GREEN}✓ Prerequisites check passed${NC}"
 echo ""

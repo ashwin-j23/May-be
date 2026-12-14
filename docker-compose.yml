@@ -42,11 +42,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
-      - /app/dist
 
 volumes:
   postgres_data:

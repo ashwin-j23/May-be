@@ -142,37 +142,35 @@ echo -e "${YELLOW}[6/7] Setting up backend...${NC}"
 
 cd "$PROJECT_ROOT/backend"
 
-if [ ! -f "package.json" ]; then
-    echo -e "${RED}ERROR: Backend package.json not found${NC}"
+if [ ! -f "Cargo.toml" ]; then
+    echo -e "${RED}ERROR: Backend Cargo.toml not found${NC}"
     exit 1
 fi
 
-# Install dependencies
-echo "Installing backend dependencies..."
-npm install
+if ! command -v cargo &> /dev/null; then
+    echo -e "${RED}ERROR: Rust (cargo) not found. Install it from https://rustup.rs first.${NC}"
+    exit 1
+fi
 
 # Setup environment file
 if [ ! -f ".env" ]; then
     echo "Creating .env file from template..."
     cp .env.example .env 2>/dev/null || true
-    
+
     # Generate random JWT secret
     RANDOM_SECRET=$(openssl rand -hex 32 2>/dev/null || echo "change-me-in-production")
-    
+
     # Update .env with generated values
     if [ -f ".env" ]; then
-        sed -i "s|DATABASE_URL=.*|DATABASE_URL=\"postgresql://$(whoami)@localhost:5432/maybe_db?schema=public\"|g" .env
+        sed -i "s|DATABASE_URL=.*|DATABASE_URL=\"postgresql://$(whoami)@localhost:5432/maybe_db\"|g" .env
         sed -i "s|JWT_SECRET=.*|JWT_SECRET=\"$RANDOM_SECRET\"|g" .env
     fi
 fi
 
-# Run Prisma migrations
-echo "Running database migrations..."
-npm run prisma:generate
-npm run prisma:migrate || {
-    echo -e "${YELLOW}Migration failed, attempting to reset database...${NC}"
-    npm run prisma:migrate -- --reset
-}
+# Build the Rust backend. Database migrations are embedded in the binary
+# and run automatically when the server starts.
+echo "Building backend (Rust)..."
+cargo build --release
 
 echo -e "${GREEN}✓ Backend setup complete${NC}"
 
@@ -190,7 +188,7 @@ if [ -n "$PORT_PID" ]; then
 fi
 
 echo "Starting backend server on http://localhost:$BACKEND_PORT"
-npm run dev &
+./target/release/maybe-backend &
 BACKEND_PID=$!
 
 echo -e "${GREEN}✓ Backend started with PID: $BACKEND_PID${NC}"
@@ -209,7 +207,7 @@ echo "  - Backend API: http://localhost:$BACKEND_PORT (PID: $BACKEND_PID)"
 echo "  - PostgreSQL: Running"
 echo ""
 echo "To view backend logs:"
-echo "  cd $PROJECT_ROOT/backend && npm run dev"
+echo "  cd $PROJECT_ROOT/backend && cargo run --release"
 echo ""
 echo "To view Flutter logs:"
 echo "  adb logcat -s flutter | grep \"com.maybe.app\""
