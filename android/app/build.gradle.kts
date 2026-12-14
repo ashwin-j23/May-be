@@ -56,12 +56,15 @@ flutter {
     source = "../.."
 }
 
-// Pin every external dependency to the versions in gradle.lockfile.
-// Flutter's own engine artifacts follow the Flutter SDK version, so they stay
-// unlocked. After changing dependencies or plugins, refresh the lock with:
-//   cd android && ./gradlew :app:dependencies --write-locks
+// Pin external dependencies to the versions in gradle.lockfile.
+// Lenient mode: the Flutter tool and plugins add dependencies per build mode
+// and target platform, so one that isn't in the lock yet doesn't fail the
+// build; everything listed stays pinned. Flutter's engine artifacts follow
+// the SDK version and stay unlocked. After changing dependencies or plugins,
+// refresh the lock with:  cd android && ./gradlew :app:dependencies --write-locks
 dependencyLocking {
     lockAllConfigurations()
+    lockMode.set(LockMode.LENIENT)
     ignoredDependencies.add("io.flutter:*")
 }
 
