@@ -131,6 +131,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
+          cache: gradle
 
       - name: Get dependencies
         run: flutter pub get --enforce-lockfile
@@ -138,11 +139,27 @@ jobs:
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
 
+      # Maven Central sometimes answers 429 Too Many Requests to shared
+      # GitHub runners. Gradle then fails the whole build, so retry with backoff.
       - name: Build APK
-        run: flutter build apk --release --obfuscate --split-debug-info=build/app/outputs/symbols
+        run: |
+          for attempt in 1 2 3 4; do
+            flutter build apk --release --obfuscate --split-debug-info=build/app/outputs/symbols && exit 0
+            echo "flutter build apk failed (attempt $attempt), retrying in $((attempt * 45))s..."
+            sleep $((attempt * 45))
+          done
+          echo "::error::flutter build apk failed after 4 attempts"
+          exit 1
 
       - name: Build App Bundle
-        run: flutter build appbundle --release --obfuscate --split-debug-info=build/app/outputs/symbols
+        run: |
+          for attempt in 1 2 3; do
+            flutter build appbundle --release --obfuscate --split-debug-info=build/app/outputs/symbols && exit 0
+            echo "flutter build appbundle failed (attempt $attempt), retrying in $((attempt * 45))s..."
+            sleep $((attempt * 45))
+          done
+          echo "::error::flutter build appbundle failed after 3 attempts"
+          exit 1
 
       - name: Upload artifacts
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
