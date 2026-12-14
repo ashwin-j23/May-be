@@ -19,6 +19,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Read-only by default; jobs that need more ask for it themselves.
+permissions:
+  contents: read
+
 env:
   FLUTTER_VERSION: '3.47.4'
   JAVA_VERSION: '17'
@@ -170,10 +174,36 @@ jobs:
         run: flutter pub run build_runner build --delete-conflicting-outputs
 
       - name: Install CocoaPods
-        run: cd ios && pod install
+        # The CocoaPods CDN (cdn.cocoapods.org) intermittently fails with
+        # "Unable to add a source ... named trunk". Retry with backoff, and
+        # refresh the spec repo on retries.
+        working-directory: ios
+        run: |
+          for attempt in 1 2 3 4; do
+            if [ "$attempt" -eq 1 ]; then
+              pod install && exit 0
+            else
+              pod repo remove trunk >/dev/null 2>&1 || true
+              pod install --repo-update && exit 0
+            fi
+            echo "pod install failed (attempt $attempt), retrying in $((attempt * 15))s..."
+            sleep $((attempt * 15))
+          done
+          echo "::error::pod install failed after 4 attempts"
+          exit 1
 
       - name: Build iOS
-        run: flutter build ios --release --no-codesign --obfuscate --split-debug-info=build/ios/symbols
+        # Xcode fetches Swift packages (e.g. AppAuth-iOS) from GitHub during
+        # the build, and that fetch occasionally fails with a transient 403.
+        # Retry the build up to 3 times before failing.
+        run: |
+          for attempt in 1 2 3; do
+            flutter build ios --release --no-codesign --obfuscate --split-debug-info=build/ios/symbols && exit 0
+            echo "flutter build ios failed (attempt $attempt), retrying in $((attempt * 30))s..."
+            sleep $((attempt * 30))
+          done
+          echo "::error::flutter build ios failed after 3 attempts"
+          exit 1
 
       - name: Upload artifacts
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
@@ -235,25 +265,41 @@ jobs:
       - name: Generate Prisma client
         run: cd backend && npm run prisma:generate
 
-      # No `lint` or `test` script exists in backend/package.json yet, so
-      # there is nothing real to run here. The previous pipeline ran
-      # `npm run lint`/`npm test` piped through `2>/dev/null || true`,
-      # which silently "passed" on the missing-script error every time —
-      # a check that could never fail is worse than no check, so it's
-      # removed rather than kept as decoration. Add real steps here once
-      # those scripts exist.
+      # Type-checks and compiles everything under backend/src.
       - name: Build
         run: cd backend && npm run build
+
+      # node:test suites (src/**/*.test.ts), e.g. the Group Speaker hub.
+      # No lint script exists yet; add a step here once one does.
+      - name: Test
+        run: cd backend && npm test
 
   deploy-android:
     name: Deploy to Firebase App Distribution
     runs-on: ubuntu-latest
     needs: build-android
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    env:
+      FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+      FIREBASE_ANDROID_APP_ID: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
     steps:
+      # Secrets can't be read in a job-level `if`, so check them here and
+      # skip the upload (with a visible notice) until they are configured.
+      - name: Check Firebase credentials
+        id: creds
+        run: |
+          if [ -n "$FIREBASE_TOKEN" ] && [ -n "$FIREBASE_ANDROID_APP_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Firebase App Distribution skipped::Add the FIREBASE_TOKEN and FIREBASE_ANDROID_APP_ID repository secrets to upload release APKs."
+          fi
+
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        if: steps.creds.outputs.ready == 'true'
 
       - name: Download APK artifact
+        if: steps.creds.outputs.ready == 'true'
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           name: android-build
@@ -268,16 +314,16 @@ jobs:
         # same rationale as the backend `npm ci` step above, to satisfy
         # SonarCloud's dependency-locking and lifecycle-script rules for
         # a global install too.
+        if: steps.creds.outputs.ready == 'true'
         run: npm install -g firebase-tools@15.30.0 --ignore-scripts
 
       - name: Deploy to Firebase App Distribution
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        if: steps.creds.outputs.ready == 'true'
         run: |
           firebase appdistribution:distribute ./android-build/flutter-apk/app-release.apk \
-            --app "${{ secrets.FIREBASE_ANDROID_APP_ID }}" \
+            --app "$FIREBASE_ANDROID_APP_ID" \
             --groups "qa-team" \
-            --token "${{ secrets.FIREBASE_TOKEN }}" \
+            --token "$FIREBASE_TOKEN" \
             --release-notes "Build ${{ github.sha }} from ${{ github.ref }}"
 
   deploy-ios:
@@ -285,25 +331,46 @@ jobs:
     runs-on: macos-latest
     needs: build-ios
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    env:
+      APP_STORE_API_KEY_ID: ${{ secrets.APP_STORE_API_KEY_ID }}
+      APP_STORE_API_ISSUER_ID: ${{ secrets.APP_STORE_API_ISSUER_ID }}
+      APP_STORE_API_PRIVATE_KEY: ${{ secrets.APP_STORE_API_PRIVATE_KEY }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      # Build iOS runs with --no-codesign, so it produces an unsigned
+      # Runner.app, not an .ipa TestFlight accepts. Uploading needs code
+      # signing (certificate + provisioning profile) and an App Store
+      # Connect API key. Until those exist this job records a notice and
+      # succeeds instead of failing every push to main.
+      - name: Check App Store Connect credentials
+        id: creds
+        run: |
+          if [ -n "$APP_STORE_API_KEY_ID" ] && [ -n "$APP_STORE_API_ISSUER_ID" ] && [ -n "$APP_STORE_API_PRIVATE_KEY" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=TestFlight upload skipped::Add APP_STORE_API_KEY_ID, APP_STORE_API_ISSUER_ID and APP_STORE_API_PRIVATE_KEY secrets, and code signing, to upload to TestFlight."
+          fi
 
       - name: Download iOS artifact
+        if: steps.creds.outputs.ready == 'true'
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           name: ios-build
           path: ./ios-build/
 
       - name: Upload to TestFlight
-        env:
-          APP_STORE_API_KEY_ID: ${{ secrets.APP_STORE_API_KEY_ID }}
-          APP_STORE_API_ISSUER_ID: ${{ secrets.APP_STORE_API_ISSUER_ID }}
+        if: steps.creds.outputs.ready == 'true'
         run: |
-          xcrun altool --upload-app \
-            --type ios \
-            --file ./ios-build/iphoneos/Runner.app \
-            --apiKey "${{ secrets.APP_STORE_API_KEY_ID }}" \
-            --apiIssuer "${{ secrets.APP_STORE_API_ISSUER_ID }}"
+          ipa=$(find ./ios-build -name '*.ipa' | head -n 1)
+          if [ -z "$ipa" ]; then
+            echo "::error::No signed .ipa in the iOS build. Set up code signing in Build iOS (flutter build ipa) before enabling TestFlight uploads."
+            exit 1
+          fi
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "$APP_STORE_API_PRIVATE_KEY" > ~/.appstoreconnect/private_keys/AuthKey_${APP_STORE_API_KEY_ID}.p8
+          xcrun altool --upload-app --type ios --file "$ipa" \
+            --apiKey "$APP_STORE_API_KEY_ID" \
+            --apiIssuer "$APP_STORE_API_ISSUER_ID"
 
   deploy-staging:
     name: Deploy to Staging
@@ -324,16 +391,22 @@ jobs:
     needs: [build-android, build-ios, build-web, backend-test]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     environment: production
+    # Creating a tag + release needs write access to repository contents;
+    # without it the step fails with "Resource not accessible by integration".
+    permissions:
+      contents: write
     steps:
+      # actions/create-release is archived; the preinstalled gh CLI does the
+      # same thing. --verify-tag is not used because the tag is new.
       - name: Create release
-        uses: actions/create-release@0cb9c9b65d5d1901c1f53e5e66eaf4afd303e70e # v1.1.4
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: v${{ github.run_number }}
-          release_name: Release v${{ github.run_number }}
-          draft: false
-          prerelease: false
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ github.run_number }}" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "Release v${{ github.run_number }}" \
+            --generate-notes
 
       - name: Deploy to production
         run: |
