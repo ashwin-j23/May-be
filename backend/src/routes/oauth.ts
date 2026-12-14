@@ -76,7 +76,7 @@ export function registerOAuthRoutes(fastify: FastifyInstance, prisma: PrismaClie
   });
 
   // Refresh YouTube Music tokens
-  fastify.post('/oauth/youtube/refresh', async (request, reply) => {
+  fastify.post('/oauth/youtube/refresh', (request) => {
     const schema = z.object({
       refresh_token: z.string().min(1),
     });
