@@ -1,6 +1,6 @@
 FROM node:22-alpine AS builder
 
-RUN apk add --no-cache python3 make g++ openssl
+RUN apk add --no-cache g++ make openssl python3
 
 WORKDIR /app
 

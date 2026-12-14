@@ -42,7 +42,7 @@ export function registerOAuthRoutes(fastify: FastifyInstance, prisma: PrismaClie
     }
 
     // Create YouTube Music session
-    const ytmusicTokens = await createYoutubeMusicSession(google_access_token);
+    const ytmusicTokens = createYoutubeMusicSession(google_access_token);
 
     // Upsert platform connection
     await prisma.platformConnection.upsert({
@@ -83,7 +83,7 @@ export function registerOAuthRoutes(fastify: FastifyInstance, prisma: PrismaClie
 
     const { refresh_token } = schema.parse(request.body);
 
-    const ytmusicTokens = await refreshYoutubeMusicToken(refresh_token);
+    const ytmusicTokens = refreshYoutubeMusicToken(refresh_token);
 
     return {
       access_token: ytmusicTokens.access_token,
@@ -120,7 +120,7 @@ export function registerOAuthRoutes(fastify: FastifyInstance, prisma: PrismaClie
     const { user_token, developer_token } = schema.parse(request.body);
 
     // Verify developer token
-    const developerPayload = await verifyAppleDeveloperToken(developer_token);
+    const developerPayload = verifyAppleDeveloperToken(developer_token);
     if (!developerPayload) {
       return reply.status(400).send({ error: 'Invalid Apple developer token' });
     }
@@ -190,21 +190,15 @@ export function registerOAuthRoutes(fastify: FastifyInstance, prisma: PrismaClie
   });
 
   // Get all platform connection statuses
-  fastify.get('/platforms/status', async (request, reply) => {
+  fastify.get('/platforms/status', (request, reply) => {
     const authHeader = request.headers.authorization;
     if (!authHeader?.startsWith('Bearer ')) {
-      return reply.status(401).send({ error: 'Missing or invalid token' });
+      reply.status(401).send({ error: 'Missing or invalid token' });
+      return;
     }
 
-    // `token` isn't decoded yet — this handler returns a hardcoded mock
-    // regardless of who's asking, same as the comment below already says.
-    // A previous version of this line called generateAppToken(user.id, ...)
-    // with a `user` that was never defined anywhere in this function — dead,
-    // non-compiling code, not a real per-user lookup that got removed.
-    const token = authHeader.slice(7);
-
-    // For demo, return mock status
-    // In production, decode JWT and query PlatformConnection
+    // The bearer token isn't decoded yet: this returns a hardcoded mock for
+    // every caller. In production, decode the JWT and query PlatformConnection.
     return {
       platforms: [
         { platform: 'SPOTIFY', connected: false },
@@ -235,7 +229,7 @@ async function verifyGoogleIdToken(idToken: string): Promise<any> {
 }
 
 // Helper: Verify Apple developer token
-async function verifyAppleDeveloperToken(developerToken: string): Promise<any> {
+function verifyAppleDeveloperToken(developerToken: string): any {
   try {
     const parts = developerToken.split('.');
     if (parts.length !== 3) return null;
@@ -248,7 +242,7 @@ async function verifyAppleDeveloperToken(developerToken: string): Promise<any> {
 }
 
 // Helper: Create YouTube Music session
-async function createYoutubeMusicSession(googleAccessToken: string) {
+function createYoutubeMusicSession(_googleAccessToken: string) {
   // In production, use ytmusicapi or headless browser
   // For demo, return mock tokens
   return {
@@ -259,7 +253,7 @@ async function createYoutubeMusicSession(googleAccessToken: string) {
 }
 
 // Helper: Refresh YouTube Music token
-async function refreshYoutubeMusicToken(refreshToken: string) {
+function refreshYoutubeMusicToken(refreshToken: string) {
   // In production, call YouTube Music refresh endpoint
   return {
     access_token: `ytm_${Date.now()}`,

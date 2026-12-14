@@ -14,7 +14,7 @@ export interface AppTokenPayload {
   exp: number;
 }
 
-export async function generateAppToken(userId: string, username: string): Promise<string> {
+export function generateAppToken(userId: string, username: string): Promise<string> {
   return new SignJWT({ userId, username })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()

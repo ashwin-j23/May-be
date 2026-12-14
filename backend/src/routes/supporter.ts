@@ -1,26 +1,29 @@
-import { FastifyInstance } from 'fastify';
+import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { z } from 'zod';
+import { verifyAppToken } from '../utils/jwt.js';
+
+// Rejects the request unless it carries a valid app token, and puts the
+// token's payload on request.user for the handler.
+async function requireAppToken(request: FastifyRequest, reply: FastifyReply) {
+  const authHeader = request.headers.authorization;
+  if (!authHeader?.startsWith('Bearer ')) {
+    return reply.status(401).send({ error: 'Missing or invalid token' });
+  }
+
+  const payload = await verifyAppToken(authHeader.slice(7));
+  if (!payload) {
+    return reply.status(401).send({ error: 'Invalid or expired token' });
+  }
+
+  (request as any).user = payload;
+}
 
 export function registerSupporterRoutes(fastify: FastifyInstance, prisma: PrismaClient) {
   // Get supporter status
   fastify.get('/supporter/status', {
-    preHandler: async (request, reply) => {
-      const authHeader = request.headers.authorization;
-      if (!authHeader?.startsWith('Bearer ')) {
-        return reply.status(401).send({ error: 'Missing or invalid token' });
-      }
-
-      const token = authHeader.slice(7);
-      const payload = verifyAppToken(token);
-      
-      if (!payload) {
-        return reply.status(401).send({ error: 'Invalid or expired token' });
-      }
-
-      (request as any).user = payload;
-    },
-  }, async (request, reply) => {
+    preHandler: requireAppToken,
+  }, async (request) => {
     const userId = (request as any).user.userId;
 
     const status = await prisma.supporterStatus.findUnique({
@@ -38,7 +41,7 @@ export function registerSupporterRoutes(fastify: FastifyInstance, prisma: Prisma
   });
 
   // Get available tiers
-  fastify.get('/supporter/tiers', async () => {
+  fastify.get('/supporter/tiers', () => {
     return {
       tiers: [
         {
@@ -67,22 +70,8 @@ export function registerSupporterRoutes(fastify: FastifyInstance, prisma: Prisma
 
   // Create checkout session (for Stripe/Paddle/etc integration)
   fastify.post('/supporter/checkout', {
-    preHandler: async (request, reply) => {
-      const authHeader = request.headers.authorization;
-      if (!authHeader?.startsWith('Bearer ')) {
-        return reply.status(401).send({ error: 'Missing or invalid token' });
-      }
-
-      const token = authHeader.slice(7);
-      const payload = verifyAppToken(token);
-      
-      if (!payload) {
-        return reply.status(401).send({ error: 'Invalid or expired token' });
-      }
-
-      (request as any).user = payload;
-    },
-  }, async (request, reply) => {
+    preHandler: requireAppToken,
+  }, (request) => {
     const schema = z.object({
       tier: z.enum(['supporter', 'patron']),
       provider: z.enum(['stripe', 'paddle', 'patreon']),
@@ -92,9 +81,9 @@ export function registerSupporterRoutes(fastify: FastifyInstance, prisma: Prisma
     const userId = (request as any).user.userId;
 
     // In a real implementation, this would create a checkout session
-    // with the payment provider and return a session URL
+    // with the chosen payment provider and return its session URL
     return {
-      checkoutUrl: `https://payment-provider.com/checkout?user=${userId}&tier=${tier}`,
+      checkoutUrl: `https://payment-provider.com/checkout?user=${userId}&tier=${tier}&provider=${provider}`,
       sessionId: 'session_' + Date.now(),
     };
   });
@@ -130,6 +119,3 @@ function getBenefitsForTier(tier: string, active: boolean): string[] {
       ];
   }
 }
-
-// Need to import verifyAppToken
-import { verifyAppToken } from '../utils/jwt.js';

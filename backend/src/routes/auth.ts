@@ -43,7 +43,7 @@ export function registerAuthRoutes(fastify: FastifyInstance, prisma: PrismaClien
     const { username, credential, challenge } = schema.parse(request.body);
 
     // Verify the passkey registration
-    const verified = await verifyPasskeyRegistration(credential, challenge);
+    const verified = verifyPasskeyRegistration(credential, challenge);
     
     if (!verified) {
       return reply.status(400).send({ error: 'Invalid passkey registration' });
@@ -81,7 +81,7 @@ export function registerAuthRoutes(fastify: FastifyInstance, prisma: PrismaClien
       where: { username },
     });
 
-    if (!user || !user.passkeyCredential) {
+    if (!user?.passkeyCredential) {
       return reply.status(400).send({ error: 'User not found or no passkey registered' });
     }
 
@@ -103,11 +103,11 @@ export function registerAuthRoutes(fastify: FastifyInstance, prisma: PrismaClien
       where: { username },
     });
 
-    if (!user || !user.passkeyCredential) {
+    if (!user?.passkeyCredential) {
       return reply.status(400).send({ error: 'User not found' });
     }
 
-    const verified = await verifyPasskeyAuthentication(
+    const verified = verifyPasskeyAuthentication(
       credential,
       challenge,
       JSON.parse(user.passkeyCredential)

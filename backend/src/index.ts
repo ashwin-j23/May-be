@@ -19,7 +19,7 @@ const fastify = Fastify({
 
 const prisma = new PrismaClient();
 
-(async () => {
+async function main(): Promise<void> {
   // Register plugins
   await fastify.register(cors, {
     origin: true,
@@ -36,7 +36,7 @@ const prisma = new PrismaClient();
   });
 
   // Health check
-  fastify.get('/health', async () => ({
+  fastify.get('/health', () => ({
     status: 'ok',
     timestamp: Date.now(),
     version: '1.0.0',
@@ -81,7 +81,7 @@ const prisma = new PrismaClient();
   const start = async () => {
     try {
       await fastify.listen({
-        port: parseInt(process.env.PORT || '3000'),
+        port: Number.parseInt(process.env.PORT || '3000', 10),
         host: process.env.HOST || '0.0.0.0',
       });
       console.log(`Server listening on port ${process.env.PORT || 3000}`);
@@ -91,5 +91,10 @@ const prisma = new PrismaClient();
     }
   };
 
-  start();
-})();
+  await start();
+}
+
+main().catch((err) => {
+  fastify.log.error(err);
+  process.exit(1);
+});

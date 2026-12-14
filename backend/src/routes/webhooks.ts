@@ -1,7 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { PrismaClient } from '@prisma/client';
-import { z } from 'zod';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 
 // `crypto.timingSafeEqual` throws on a length mismatch instead of just
 // returning false, and a naive `!==` string compare leaks timing
@@ -261,7 +260,7 @@ async function handleOpenCollectiveOrder(data: any, prisma: PrismaClient) {
   if (!email) return;
 
   const amount = data.totalAmount?.valueInCents || 0;
-  const tier = amount >= 1000 ? 'patron' : amount >= 300 ? 'supporter' : 'free';
+  const tier = tierForAmount(amount);
 
   let user = await prisma.appUser.findUnique({ where: { email } });
   if (!user) {
@@ -347,4 +346,11 @@ function getBenefitsForTier(tier: string, active: boolean): string[] {
         'adaptive_theming',
       ];
   }
+}
+
+// Open Collective amounts are in cents: $10+ is Patron, $3+ is Supporter.
+function tierForAmount(amountInCents: number): 'patron' | 'supporter' | 'free' {
+  if (amountInCents >= 1000) return 'patron';
+  if (amountInCents >= 300) return 'supporter';
+  return 'free';
 }
