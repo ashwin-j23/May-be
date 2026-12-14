@@ -54,6 +54,7 @@ dependencies:
   # UI & Theming
   cached_network_image: ^3.4.1
   qr_flutter: ^4.1.0
+  wakelock_plus: ^1.3.0
 
   # Utilities
   logger: ^2.7.0

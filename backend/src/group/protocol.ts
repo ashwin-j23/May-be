@@ -5,7 +5,8 @@ export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE_LENGTH = 6;
 export const MAX_MEMBERS = 16;
 export const MAX_QUEUE = 200;
-export const MAX_MESSAGE_BYTES = 16 * 1024;
+/** Big enough for a full queue (200 tracks with long signed URLs). */
+export const MAX_MESSAGE_BYTES = 640 * 1024;
 
 export const ROLES = ['stereo', 'left', 'right', 'center', 'bass', 'muted'] as const;
 export type SpeakerRole = (typeof ROLES)[number];

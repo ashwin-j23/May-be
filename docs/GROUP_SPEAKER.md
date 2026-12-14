@@ -126,7 +126,7 @@ multi-room use.
 * Codes are random (31^6 ≈ 887 million); join attempts are rate limited per IP.
 * Stream URLs must be `https`. The server never fetches them, so it cannot be
   used to reach internal hosts.
-* Messages are validated with zod and capped at 16 KB.
+* Messages are validated with zod and capped at 640 KB (a full 200-track queue).
 
 ## 10. Limits and next steps
 

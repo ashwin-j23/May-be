@@ -27,6 +27,7 @@ export const MEMBER_GRACE_MS = 60_000;
 export const HOST_GRACE_MS = 30_000;
 /** An empty session is deleted after this long. */
 export const EMPTY_SESSION_TTL_MS = 10 * 60_000;
+const MAX_ZONES = 8;
 
 export interface Clock {
   now(): number;
@@ -57,8 +58,12 @@ interface Member extends MemberSnapshot {
 }
 
 interface Session {
-  code: string;
+  readonly code: string;
   hostToken: string;
+  /** Member id of whoever created the session with the host token. */
+  creatorId: string | null;
+  /** Resume tokens of removed phones, so their reconnect loop is refused. */
+  readonly kicked: Set<string>;
   hostId: string | null;
   createdAt: number;
   queue: GroupTrack[];
@@ -100,9 +105,9 @@ export function generateCode(): string {
  * holds the playback anchor; phones schedule their own audio from it.
  */
 export class SessionHub {
-  private sessions = new Map<string, Session>();
+  private readonly sessions = new Map<string, Session>();
 
-  constructor(private clock: Clock = systemClock) {}
+  constructor(private readonly clock: Clock = systemClock) {}
 
   get size(): number {
     return this.sessions.size;
@@ -115,6 +120,8 @@ export class SessionHub {
     const session: Session = {
       code,
       hostToken: token(),
+      creatorId: null,
+      kicked: new Set(),
       hostId: null,
       createdAt: now,
       queue: [],
@@ -165,23 +172,12 @@ export class SessionHub {
    */
   join(peer: Peer, msg: Extract<ClientMessage, { type: 'hello' }>): string {
     const s = this.sessions.get(msg.code);
-    if (!s) throw new HubError('not_found', 'No session with that code');
+    if (!s) throw new HubError('session_not_found', 'No session with that code');
     const now = this.clock.now();
 
-    // Resume an existing slot.
     if (msg.resume) {
-      const m = s.members.get(msg.resume.memberId);
-      if (m && safeEqual(m.resumeToken, msg.resume.resumeToken)) {
-        m.peer?.close();
-        m.peer = peer;
-        m.connected = true;
-        m.disconnectedAt = null;
-        s.emptySince = null;
-        if (s.hostId === null) this.promoteHost(s);
-        this.welcome(s, m);
-        this.broadcast(s);
-        return m.id;
-      }
+      const resumed = this.resume(s, peer, msg.resume);
+      if (resumed) return resumed;
     }
 
     if (s.members.size >= MAX_MEMBERS) throw new HubError('full', 'This session is full');
@@ -207,6 +203,7 @@ export class SessionHub {
     };
     s.members.set(m.id, m);
     s.emptySince = null;
+    if (isCreator) s.creatorId = m.id;
     if (isCreator || s.hostId === null) this.setHost(s, m.id);
     this.welcome(s, m);
     // A late joiner needs the current track loaded.
@@ -218,11 +215,29 @@ export class SessionHub {
     return m.id;
   }
 
+  /** Rebinds a returning phone to its old slot. Returns null if the token doesn't match. */
+  private resume(s: Session, peer: Peer, r: { memberId: string; resumeToken: string }): string | null {
+    if (s.kicked.has(r.resumeToken)) {
+      throw new HubError('kicked', 'The host removed this phone from the session');
+    }
+    const m = s.members.get(r.memberId);
+    if (!m || !safeEqual(m.resumeToken, r.resumeToken)) return null;
+    m.peer?.close();
+    m.peer = peer;
+    m.connected = true;
+    m.disconnectedAt = null;
+    s.emptySince = null;
+    if (s.hostId === null) this.promoteHost(s);
+    this.welcome(s, m);
+    this.broadcast(s);
+    return m.id;
+  }
+
   /** Called when a socket closes without a "leave". */
   disconnect(code: string, memberId: string, peer: Peer): void {
     const s = this.sessions.get(code);
     const m = s?.members.get(memberId);
-    if (!s || !m || m.peer !== peer) return;
+    if (!s || m?.peer !== peer || !m) return;
     m.peer = null;
     m.connected = false;
     m.disconnectedAt = this.clock.now();
@@ -234,27 +249,29 @@ export class SessionHub {
   handle(code: string, memberId: string, msg: ClientMessage): void {
     const s = this.sessions.get(code);
     const m = s?.members.get(memberId);
-    if (!s || !m) throw new HubError('not_found', 'Session ended');
+    if (!s || !m) throw new HubError('session_not_found', 'Session ended');
     if (HOST_ONLY.has(msg.type) && s.hostId !== memberId) {
       throw new HubError('forbidden', 'Only the host can do that');
     }
-    const now = this.clock.now();
+    this.dispatch(s, m, msg);
+  }
 
+  private dispatch(s: Session, m: Member, msg: ClientMessage): void {
     switch (msg.type) {
       case 'hello':
         throw new HubError('bad_request', 'Already joined');
       case 'ping':
-        m.peer?.send({ type: 'pong', t0: msg.t0, ts: now });
+        m.peer?.send({ type: 'pong', t0: msg.t0, ts: this.clock.now() });
         return;
       case 'ready':
         m.loadedTrackId = msg.trackId;
-        this.maybeFinishPrepare(s);
-        this.broadcast(s);
+        if (!this.maybeFinishPrepare(s)) this.broadcast(s);
         return;
       case 'report':
+        // Sent out with the next broadcast; no need to flood.
         m.syncErrorMs = Math.round(msg.errorMs);
         m.rttMs = Math.round(msg.rttMs);
-        return; // Sent in the next broadcast; no need to flood.
+        return;
       case 'self':
         m.latencyMs = msg.latencyMs;
         this.broadcast(s);
@@ -268,47 +285,24 @@ export class SessionHub {
       case 'queue':
         this.queueOp(s, msg);
         return;
-      case 'member': {
-        const target = s.members.get(msg.memberId);
-        if (!target) throw new HubError('not_found', 'No such member');
-        if (msg.role) target.role = msg.role;
-        if (msg.volume !== undefined) target.volume = msg.volume;
-        if (msg.zone !== undefined) {
-          if (!s.zones.has(msg.zone)) {
-            if (s.zones.size >= 8) throw new HubError('bad_request', 'Too many zones');
-            s.zones.set(msg.zone, { name: msg.zone, volume: 1, delayMs: 0 });
-          }
-          target.zone = msg.zone;
-        }
-        this.broadcast(s);
+      case 'member':
+        this.updateMember(s, msg);
         return;
-      }
       case 'autoArrange':
         this.autoArrange(s);
         this.broadcast(s);
         return;
       case 'zone':
-        if (!s.zones.has(msg.name) && s.zones.size >= 8) {
-          throw new HubError('bad_request', 'Too many zones');
-        }
+        this.ensureZone(s, msg.name);
         s.zones.set(msg.name, { name: msg.name, volume: msg.volume, delayMs: msg.delayMs });
         this.broadcast(s);
         return;
-      case 'kick': {
-        const target = s.members.get(msg.memberId);
-        if (!target || target.id === m.id) return;
-        target.peer?.send({ type: 'kicked' });
-        target.peer?.close();
-        this.removeMember(s, target.id);
+      case 'kick':
+        this.kick(s, m, msg.memberId);
         return;
-      }
-      case 'transferHost': {
-        const target = s.members.get(msg.memberId);
-        if (!target || !target.connected) throw new HubError('not_found', 'No such member');
-        this.setHost(s, target.id);
-        this.broadcast(s);
+      case 'transferHost':
+        this.transferHost(s, msg.memberId);
         return;
-      }
     }
   }
 
@@ -320,72 +314,68 @@ export class SessionHub {
   }
 
   closeAll(): void {
-    for (const s of [...this.sessions.values()]) this.end(s);
+    for (const s of Array.from(this.sessions.values())) this.end(s);
   }
 
   // ---------------------------------------------------------------------------
+  // Members
+
+  private updateMember(s: Session, msg: Extract<ClientMessage, { type: 'member' }>): void {
+    const target = s.members.get(msg.memberId);
+    if (!target) throw new HubError('member_not_found', 'That phone has left');
+    if (msg.role) target.role = msg.role;
+    if (msg.volume !== undefined) target.volume = msg.volume;
+    if (msg.zone !== undefined) {
+      this.ensureZone(s, msg.zone);
+      target.zone = msg.zone;
+    }
+    this.broadcast(s);
+  }
+
+  private ensureZone(s: Session, name: string): void {
+    if (s.zones.has(name)) return;
+    if (s.zones.size >= MAX_ZONES) throw new HubError('bad_request', 'Too many zones');
+    s.zones.set(name, { name, volume: 1, delayMs: 0 });
+  }
+
+  private kick(s: Session, by: Member, targetId: string): void {
+    const target = s.members.get(targetId);
+    if (!target || target.id === by.id) return;
+    // Keep it out: its reconnect loop must not come back in as a new member.
+    s.kicked.add(target.resumeToken);
+    if (target.id === s.creatorId) s.hostToken = token();
+    target.peer?.send({ type: 'kicked' });
+    target.peer?.close();
+    this.removeMember(s, target.id);
+  }
+
+  private transferHost(s: Session, targetId: string): void {
+    const target = s.members.get(targetId);
+    if (!target?.connected) throw new HubError('member_not_found', 'That phone is not connected');
+    this.setHost(s, target.id);
+    this.broadcast(s);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Playback commands
 
   private command(s: Session, msg: Extract<ClientMessage, { type: 'cmd' }>): void {
-    const now = this.clock.now();
-    const p = s.playback;
-    const current = s.queue[p.trackIndex];
     switch (msg.action) {
-      case 'play': {
-        if (!current) throw new HubError('bad_request', 'The queue is empty');
-        if (p.playing) return;
-        // After the last track ended the position sits at its end; replay
-        // from the start instead of seeking every phone to EOF.
-        const from = p.positionMs >= current.durationMs ? 0 : p.positionMs;
-        this.prepare(s, p.trackIndex, from, true);
+      case 'play':
+        this.play(s);
         return;
-      }
-      case 'pause': {
-        if (!p.playing) {
-          // Cancel a pending start.
-          if (s.pendingStart) s.pendingStart.play = false;
-          return;
-        }
-        const at = now + PAUSE_LEAD_MS;
-        p.positionMs = Math.max(0, p.positionMs + (at - p.anchorServerMs));
-        p.anchorServerMs = at;
-        p.playing = false;
-        p.status = 'paused';
-        p.epoch++;
-        this.clearEndTimer(s);
-        this.broadcast(s);
+      case 'pause':
+        this.pause(s);
         return;
-      }
-      case 'seek': {
-        if (!current) return;
-        const pos = Math.min(msg.positionMs ?? 0, current.durationMs);
-        if (p.playing) {
-          p.positionMs = pos;
-          p.anchorServerMs = now + START_LEAD_MS;
-          p.epoch++;
-          this.scheduleEnd(s);
-        } else {
-          p.positionMs = pos;
-          p.anchorServerMs = now;
-          p.epoch++;
-          // A seek while the track is still preparing must survive
-          // finishPrepare(), which starts from pendingStart.positionMs.
-          if (s.pendingStart) s.pendingStart.positionMs = pos;
-        }
-        this.broadcast(s);
+      case 'seek':
+        this.seek(s, msg.positionMs ?? 0);
         return;
-      }
       case 'next':
-        this.goTo(s, p.trackIndex + 1);
+        this.goTo(s, s.playback.trackIndex + 1);
         return;
-      case 'prev': {
-        // Restart the track if more than 3 s in, like most players.
-        if (this.expectedPosition(s.code) > 3000 || p.trackIndex === 0) {
-          this.prepare(s, p.trackIndex, 0, p.playing || !!s.pendingStart?.play);
-        } else {
-          this.goTo(s, p.trackIndex - 1);
-        }
+      case 'prev':
+        this.previous(s);
         return;
-      }
       case 'jump':
         if (msg.index === undefined) throw new HubError('bad_request', 'index is required');
         this.goTo(s, msg.index, true);
@@ -393,11 +383,72 @@ export class SessionHub {
     }
   }
 
-  private goTo(s: Session, index: number, forcePlay = false): void {
-    if (index < 0 || index >= s.queue.length) {
-      if (index >= s.queue.length) this.stopAtEnd(s);
+  private play(s: Session): void {
+    const p = s.playback;
+    const current = s.queue[p.trackIndex];
+    if (!current) throw new HubError('bad_request', 'The queue is empty');
+    if (p.playing) return;
+    if (s.pendingStart) {
+      s.pendingStart.play = true;
       return;
     }
+    // At the very end (queue finished): start the track over.
+    const from = p.positionMs >= current.durationMs - 250 ? 0 : p.positionMs;
+    this.prepare(s, p.trackIndex, from, true);
+  }
+
+  private pause(s: Session): void {
+    const p = s.playback;
+    if (!p.playing) {
+      if (s.pendingStart) s.pendingStart.play = false; // Cancel a pending start.
+      return;
+    }
+    const at = this.clock.now() + PAUSE_LEAD_MS;
+    p.positionMs = Math.max(0, p.positionMs + (at - p.anchorServerMs));
+    p.anchorServerMs = at;
+    p.playing = false;
+    p.status = 'paused';
+    p.epoch++;
+    this.clearEndTimer(s);
+    this.broadcast(s);
+  }
+
+  private seek(s: Session, positionMs: number): void {
+    const p = s.playback;
+    const current = s.queue[p.trackIndex];
+    if (!current) return;
+    const pos = Math.min(positionMs, current.durationMs);
+    p.positionMs = pos;
+    p.epoch++;
+    if (s.pendingStart) {
+      // Still loading: start from the new place once everyone is ready.
+      s.pendingStart.positionMs = pos;
+    } else if (p.playing) {
+      p.anchorServerMs = this.clock.now() + START_LEAD_MS;
+      this.scheduleEnd(s);
+    } else {
+      p.anchorServerMs = this.clock.now();
+    }
+    this.broadcast(s);
+  }
+
+  private previous(s: Session): void {
+    const p = s.playback;
+    const play = p.playing || !!s.pendingStart?.play;
+    // Restart the track if more than 3 s in, like most players.
+    if (this.expectedPosition(s.code) > 3000 || p.trackIndex === 0) {
+      this.prepare(s, p.trackIndex, 0, play);
+    } else {
+      this.goTo(s, p.trackIndex - 1);
+    }
+  }
+
+  private goTo(s: Session, index: number, forcePlay = false): void {
+    if (index >= s.queue.length) {
+      this.stopAtEnd(s);
+      return;
+    }
+    if (index < 0) return;
     const play = forcePlay || s.playback.playing || !!s.pendingStart?.play;
     this.prepare(s, index, 0, play);
   }
@@ -431,10 +482,9 @@ export class SessionHub {
   private maybeFinishPrepare(s: Session): boolean {
     if (!s.pendingStart) return false;
     const track = s.queue[s.playback.trackIndex];
-    const waiting = [...s.members.values()].some(
-      (m) => m.connected && m.loadedTrackId !== track?.id,
-    );
-    if (waiting) return false;
+    for (const m of s.members.values()) {
+      if (m.connected && m.loadedTrackId !== track?.id) return false;
+    }
     this.finishPrepare(s);
     return true;
   }
@@ -486,64 +536,76 @@ export class SessionHub {
     this.broadcast(s);
   }
 
+  // ---------------------------------------------------------------------------
+  // Queue
+
   private queueOp(s: Session, msg: Extract<ClientMessage, { type: 'queue' }>): void {
-    const p = s.playback;
-    const currentId = s.queue[p.trackIndex]?.id;
     switch (msg.op) {
-      case 'set': {
-        s.queue = (msg.tracks ?? []).slice(0, MAX_QUEUE);
-        const start = Math.min(msg.index ?? 0, Math.max(0, s.queue.length - 1));
-        if (s.queue.length === 0) {
-          this.clearEndTimer(s);
-          s.pendingStart = null;
-          Object.assign(p, { status: 'idle', trackIndex: 0, positionMs: 0, playing: false });
-          p.epoch++;
-          this.broadcast(s);
-        } else {
-          this.prepare(s, start, 0, true);
-        }
+      case 'set':
+        this.setQueue(s, msg.tracks ?? [], msg.index ?? 0);
         return;
-      }
-      case 'add': {
-        const add = msg.tracks ?? [];
-        if (s.queue.length + add.length > MAX_QUEUE) {
-          throw new HubError('bad_request', 'The queue is full');
-        }
-        const at = Math.min(msg.index ?? s.queue.length, s.queue.length);
-        s.queue.splice(at, 0, ...add);
-        if (at <= p.trackIndex && s.queue.length > add.length) p.trackIndex += add.length;
-        if (p.status === 'idle' && s.queue.length > 0) this.prepare(s, 0, 0, false);
-        else this.broadcast(s);
+      case 'add':
+        this.addToQueue(s, msg.tracks ?? [], msg.index);
         return;
-      }
-      case 'remove': {
-        const i = msg.index;
-        if (i === undefined || i >= s.queue.length) return;
-        s.queue.splice(i, 1);
-        if (i < p.trackIndex) p.trackIndex--;
-        else if (i === p.trackIndex) {
-          if (s.queue.length === 0) {
-            this.queueOp(s, { type: 'queue', op: 'set', tracks: [] });
-            return;
-          }
-          this.prepare(s, Math.min(i, s.queue.length - 1), 0, p.playing);
-          return;
-        }
-        this.broadcast(s);
+      case 'remove':
+        if (msg.index !== undefined) this.removeFromQueue(s, msg.index);
         return;
-      }
-      case 'move': {
-        const from = msg.index;
-        const to = msg.to;
-        if (from === undefined || to === undefined) return;
-        if (from >= s.queue.length || to >= s.queue.length) return;
-        const [t] = s.queue.splice(from, 1);
-        s.queue.splice(to, 0, t);
-        p.trackIndex = Math.max(0, s.queue.findIndex((x) => x.id === currentId));
-        this.broadcast(s);
+      case 'move':
+        if (msg.index !== undefined && msg.to !== undefined) this.moveInQueue(s, msg.index, msg.to);
         return;
-      }
     }
+  }
+
+  private setQueue(s: Session, tracks: GroupTrack[], index: number): void {
+    s.queue = tracks.slice(0, MAX_QUEUE);
+    if (s.queue.length === 0) {
+      this.clearQueue(s);
+      return;
+    }
+    this.prepare(s, Math.min(index, s.queue.length - 1), 0, true);
+  }
+
+  private clearQueue(s: Session): void {
+    const p = s.playback;
+    this.clearEndTimer(s);
+    s.pendingStart = null;
+    Object.assign(p, { status: 'idle', trackIndex: 0, positionMs: 0, playing: false });
+    p.epoch++;
+    this.broadcast(s);
+  }
+
+  private addToQueue(s: Session, add: GroupTrack[], index: number | undefined): void {
+    const p = s.playback;
+    if (s.queue.length + add.length > MAX_QUEUE) throw new HubError('bad_request', 'The queue is full');
+    const wasEmpty = s.queue.length === 0;
+    const at = Math.min(index ?? s.queue.length, s.queue.length);
+    s.queue.splice(at, 0, ...add);
+    if (!wasEmpty && at <= p.trackIndex) p.trackIndex += add.length;
+    if (p.status === 'idle' && s.queue.length > 0) this.prepare(s, 0, 0, false);
+    else this.broadcast(s);
+  }
+
+  private removeFromQueue(s: Session, i: number): void {
+    const p = s.playback;
+    if (i >= s.queue.length) return;
+    s.queue.splice(i, 1);
+    if (s.queue.length === 0) {
+      this.clearQueue(s);
+    } else if (i === p.trackIndex) {
+      this.prepare(s, Math.min(i, s.queue.length - 1), 0, p.playing || !!s.pendingStart?.play);
+    } else {
+      if (i < p.trackIndex) p.trackIndex--;
+      this.broadcast(s);
+    }
+  }
+
+  private moveInQueue(s: Session, from: number, to: number): void {
+    if (from >= s.queue.length || to >= s.queue.length) return;
+    const currentId = s.queue[s.playback.trackIndex]?.id;
+    const [t] = s.queue.splice(from, 1);
+    s.queue.splice(to, 0, t);
+    s.playback.trackIndex = Math.max(0, s.queue.findIndex((x) => x.id === currentId));
+    this.broadcast(s);
   }
 
   /** Alternates left and right across phones in join order. */
@@ -561,7 +623,8 @@ export class SessionHub {
       m.role = pattern[i % pattern.length];
     });
     // With 5 or more phones, the last one carries the bass.
-    if (active.length >= 5) active[active.length - 1].role = 'bass';
+    const last = active.at(-1);
+    if (active.length >= 5 && last) last.role = 'bass';
   }
 
   private setHost(s: Session, id: string): void {
@@ -601,7 +664,7 @@ export class SessionHub {
       if (!this.sessions.has(s.code)) return;
       const now = this.clock.now();
       let changed = false;
-      for (const m of [...s.members.values()]) {
+      for (const m of Array.from(s.members.values())) {
         if (m.connected || m.disconnectedAt === null) continue;
         const gone = now - m.disconnectedAt;
         if (gone > MEMBER_GRACE_MS) {

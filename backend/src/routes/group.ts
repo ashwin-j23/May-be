@@ -26,12 +26,15 @@ const MAX_MESSAGES_PER_SECOND = 30;
  * phone for clock sync and playback control. Needs @fastify/websocket.
  */
 export function registerGroupRoutes(fastify: FastifyInstance, hub = new SessionHub()) {
-  fastify.addHook('onClose', async () => hub.closeAll());
+  fastify.addHook('onClose', (_instance, done) => {
+    hub.closeAll();
+    done();
+  });
 
   fastify.post(
     '/group/sessions',
     { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
-    async (_request, reply) => {
+    (_request, reply) => {
       const { code, hostToken } = hub.create();
       const base = process.env.PUBLIC_APP_URL || 'https://maybe.app';
       return reply.status(201).send({
@@ -46,12 +49,12 @@ export function registerGroupRoutes(fastify: FastifyInstance, hub = new SessionH
   fastify.get(
     '/group/sessions/:code',
     { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } },
-    async (request, reply) => {
+    (request, reply) => {
       const parsed = codeParam.safeParse(request.params);
       if (!parsed.success) return reply.status(400).send({ error: 'invalid_code' });
       const info = hub.info(parsed.data.code);
       if (!info) return reply.status(404).send({ error: 'not_found' });
-      return info;
+      return reply.send(info);
     },
   );
 

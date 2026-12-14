@@ -1051,7 +1051,9 @@ class _MySyncCard extends ConsumerWidget {
                   divisions: 60,
                   value: state.latencyMs.clamp(-200, 400).toDouble(),
                   label: '${state.latencyMs} ms',
-                  onChanged: (v) => controller.setLatency(v.round()),
+                  onChanged: (v) =>
+                      controller.setLatency(v.round(), commit: false),
+                  onChangeEnd: (v) => controller.setLatency(v.round()),
                 ),
               ),
               IconButton(

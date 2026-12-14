@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../shared/models/unified.dart';
 import '../../shared/providers/player_providers.dart';
@@ -96,12 +98,24 @@ class GroupDeps {
   /// move the schedule, so the default is a stopwatch.
   final int Function() now;
 
+  /// Keeps the screen on during a session so the phone keeps playing.
+  final void Function(bool on) keepAwake;
+
+  /// This phone's saved speaker delay, kept between sessions.
+  final Future<int?> Function() loadLatency;
+  final Future<void> Function(int ms) saveLatency;
+
   GroupDeps({
     required this.api,
     required this.transport,
     required this.engine,
     required this.now,
-  });
+    void Function(bool on)? keepAwake,
+    Future<int?> Function()? loadLatency,
+    Future<void> Function(int ms)? saveLatency,
+  })  : keepAwake = keepAwake ?? ((_) {}),
+        loadLatency = loadLatency ?? (() async => null),
+        saveLatency = saveLatency ?? ((_) async {});
 
   factory GroupDeps.live() {
     final watch = Stopwatch()..start();
@@ -111,9 +125,28 @@ class GroupDeps {
       transport: WebSocketGroupTransport.new,
       engine: SoLoudGroupEngine(),
       now: () => base + watch.elapsedMilliseconds,
+      keepAwake: (on) {
+        (on ? WakelockPlus.enable() : WakelockPlus.disable())
+            .catchError((_) {});
+      },
+      loadLatency: () async {
+        try {
+          return int.tryParse(await _storage.read(key: _latencyKey) ?? '');
+        } catch (_) {
+          return null;
+        }
+      },
+      saveLatency: (ms) async {
+        try {
+          await _storage.write(key: _latencyKey, value: '$ms');
+        } catch (_) {}
+      },
     );
   }
 }
+
+const _storage = FlutterSecureStorage();
+const _latencyKey = 'group_speaker_latency_ms';
 
 final groupDepsProvider = Provider<GroupDeps>((ref) => GroupDeps.live());
 
@@ -137,6 +170,10 @@ class GroupController extends Notifier<GroupState> {
   String? _hostToken;
   String? _resumeToken;
   bool _leaving = false;
+
+  /// Bumped on every leave or new session, so a connect that finishes late
+  /// for an old session closes itself instead of rejoining.
+  int _generation = 0;
   int _reconnectAttempt = 0;
   int? _disconnectedAt;
 
@@ -198,6 +235,7 @@ class GroupController extends Notifier<GroupState> {
 
   Future<void> leave() async {
     _leaving = true;
+    _generation++;
     _transport?.send({'type': 'leave'});
     await _teardown();
     state = const GroupState();
@@ -221,6 +259,10 @@ class GroupController extends Notifier<GroupState> {
       final handler = await ref.read(audioHandlerProvider.future);
       await handler.pause();
     } catch (_) {/* Not fatal. */}
+    _generation++;
+    _deps.keepAwake(true);
+    final saved = await _deps.loadLatency();
+    if (saved != null) state = state.copyWith(latencyMs: saved);
     await _deps.engine.init();
     await _connect();
     _tickTimer?.cancel();
@@ -228,9 +270,14 @@ class GroupController extends Notifier<GroupState> {
   }
 
   Future<void> _connect() async {
+    final generation = _generation;
     final transport = _deps.transport();
-    _transport = transport;
     final stream = await transport.connect(_deps.api.socketUri);
+    if (generation != _generation || _leaving) {
+      await transport.close();
+      return;
+    }
+    _transport = transport;
     _sub = stream.listen(_onMessage,
         onDone: _onClosed, onError: (_) => _onClosed());
     transport.send({
@@ -290,6 +337,7 @@ class GroupController extends Notifier<GroupState> {
   }
 
   Future<void> _teardown() async {
+    _deps.keepAwake(false);
     for (final t in [_pingTimer, _tickTimer, _startTimer, _reconnectTimer]) {
       t?.cancel();
     }
@@ -351,7 +399,9 @@ class GroupController extends Notifier<GroupState> {
             GroupTrack.fromJson(Map<String, dynamic>.from(m['track'] as Map)));
       case 'error':
         state = state.copyWith(error: m['message'] as String?);
-        if (m['code'] == 'not_found') _end('This session has ended.');
+        if (m['code'] == 'session_not_found') _end('This session has ended.');
+        if (m['code'] == 'kicked')
+          _end('The host removed you from the session.');
       case 'kicked':
         _end('The host removed you from the session.');
       case 'ended':
@@ -386,7 +436,9 @@ class GroupController extends Notifier<GroupState> {
     state = state.copyWith(loading: true, clearLoadError: true);
     try {
       await _deps.engine.load(track);
-      if (_loadingTrackId != track.id) return; // Superseded.
+      // Superseded by a newer track, or the engine skipped this load.
+      if (_loadingTrackId != track.id || _deps.engine.loadedTrackId != track.id)
+        return;
       _send({'type': 'ready', 'trackId': track.id});
       state = state.copyWith(loading: false);
       _appliedEpoch = -1;
@@ -504,12 +556,17 @@ class GroupController extends Notifier<GroupState> {
   // ---------------------------------------------------------------------------
   // This phone's settings
 
-  void setLatency(int ms) {
+  /// Changes the speaker delay on this phone. With [commit] false (while a
+  /// slider is being dragged) only the screen updates; the audio and the
+  /// server follow on commit.
+  void setLatency(int ms, {bool commit = true}) {
     final v = ms.clamp(-500, 1000);
     state = state.copyWith(latencyMs: v);
+    if (!commit) return;
     _appliedEpoch = -1;
     if (state.session != null) _applySession(state.session!);
     _send({'type': 'self', 'latencyMs': v});
+    unawaited(_deps.saveLatency(v));
   }
 
   // ---------------------------------------------------------------------------
