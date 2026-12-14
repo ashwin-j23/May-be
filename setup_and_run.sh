@@ -31,14 +31,14 @@ cd "$PROJECT_ROOT"
 echo -e "${YELLOW}[1/7] Verifying ADB device connectivity...${NC}"
 
 if ! command -v adb &> /dev/null; then
-    echo -e "${RED}ERROR: ADB is not installed. Please install android-tools.${NC}"
+    echo -e "${RED}ERROR: ADB is not installed. Please install android-tools.${NC}" >&2
     exit 1
 fi
 
 # Check if any device is connected
 DEVICE_COUNT=$(adb devices | grep -c "device" || true)
-if [ "$DEVICE_COUNT" -eq 0 ]; then
-    echo -e "${RED}ERROR: No Android device/emulator found.${NC}"
+if [[ "$DEVICE_COUNT" -eq 0 ]]; then
+    echo -e "${RED}ERROR: No Android device/emulator found.${NC}" >&2
     echo "Please ensure:"
     echo "  1. USB debugging is enabled on your device"
     echo "  2. Device is connected via USB or WiFi"
@@ -65,7 +65,7 @@ else
     echo -e "${YELLOW}System PostgreSQL not available. Starting local PostgreSQL instance...${NC}"
     
     # Initialize local PostgreSQL cluster if needed
-    if [ ! -d "$HOME/postgres_data" ]; then
+    if [[ ! -d "$HOME/postgres_data" ]]; then
         echo "Initializing local PostgreSQL data directory..."
         mkdir -p "$HOME/postgres_data"
         initdb -D "$HOME/postgres_data" --auth=trust --encoding=UTF8 2>&1 | tail -5
@@ -94,7 +94,7 @@ echo -e "${YELLOW}[3/7] Checking port $BACKEND_PORT...${NC}"
 
 # Check if port is in use
 PORT_PID=$(lsof -ti :$BACKEND_PORT 2>/dev/null || true)
-if [ -n "$PORT_PID" ]; then
+if [[ -n "$PORT_PID" ]]; then
     echo -e "${YELLOW}Port $BACKEND_PORT is in use by PID(s): $PORT_PID${NC}"
     echo "Killing existing process(es)..."
     kill -9 $PORT_PID 2>/dev/null || true
@@ -109,8 +109,8 @@ fi
 # ==========================================
 echo -e "${YELLOW}[4/7] Installing Flutter dependencies...${NC}"
 
-if [ ! -f "pubspec.yaml" ]; then
-    echo -e "${RED}ERROR: pubspec.yaml not found. Are you in the project root?${NC}"
+if [[ ! -f "pubspec.yaml" ]]; then
+    echo -e "${RED}ERROR: pubspec.yaml not found. Are you in the project root?${NC}" >&2
     exit 1
 fi
 
@@ -124,8 +124,8 @@ echo -e "${YELLOW}[5/7] Building release APK...${NC}"
 
 flutter build apk --release --obfuscate --split-debug-info=build/app/outputs/symbols
 
-if [ ! -f "$APK_PATH" ]; then
-    echo -e "${RED}ERROR: APK build failed${NC}"
+if [[ ! -f "$APK_PATH" ]]; then
+    echo -e "${RED}ERROR: APK build failed${NC}" >&2
     exit 1
 fi
 
@@ -142,18 +142,18 @@ echo -e "${YELLOW}[6/7] Setting up backend...${NC}"
 
 cd "$PROJECT_ROOT/backend"
 
-if [ ! -f "Cargo.toml" ]; then
-    echo -e "${RED}ERROR: Backend Cargo.toml not found${NC}"
+if [[ ! -f "Cargo.toml" ]]; then
+    echo -e "${RED}ERROR: Backend Cargo.toml not found${NC}" >&2
     exit 1
 fi
 
 if ! command -v cargo &> /dev/null; then
-    echo -e "${RED}ERROR: Rust (cargo) not found. Install it from https://rustup.rs first.${NC}"
+    echo -e "${RED}ERROR: Rust (cargo) not found. Install it from https://rustup.rs first.${NC}" >&2
     exit 1
 fi
 
 # Setup environment file
-if [ ! -f ".env" ]; then
+if [[ ! -f ".env" ]]; then
     echo "Creating .env file from template..."
     cp .env.example .env 2>/dev/null || true
 
@@ -161,7 +161,7 @@ if [ ! -f ".env" ]; then
     RANDOM_SECRET=$(openssl rand -hex 32 2>/dev/null || echo "change-me-in-production")
 
     # Update .env with generated values
-    if [ -f ".env" ]; then
+    if [[ -f ".env" ]]; then
         sed -i "s|DATABASE_URL=.*|DATABASE_URL=\"postgresql://$(whoami)@localhost:5432/maybe_db\"|g" .env
         sed -i "s|JWT_SECRET=.*|JWT_SECRET=\"$RANDOM_SECRET\"|g" .env
     fi
@@ -181,7 +181,7 @@ echo -e "${YELLOW}[7/7] Starting backend server...${NC}"
 
 # Check if port is still available
 PORT_PID=$(lsof -ti :$BACKEND_PORT 2>/dev/null || true)
-if [ -n "$PORT_PID" ]; then
+if [[ -n "$PORT_PID" ]]; then
     echo -e "${YELLOW}Port $BACKEND_PORT still in use. Killing process $PORT_PID...${NC}"
     kill -9 $PORT_PID 2>/dev/null || true
     sleep 2
@@ -218,7 +218,7 @@ echo "Press Ctrl+C to stop all services"
 cleanup() {
     echo ""
     echo "Stopping services..."
-    if [ -n "$BACKEND_PID" ]; then
+    if [[ -n "$BACKEND_PID" ]]; then
         kill $BACKEND_PID 2>/dev/null || true
     fi
     echo "Done."

@@ -3,6 +3,13 @@ buildscript {
         google()
         mavenCentral()
     }
+    configurations.classpath {
+        resolutionStrategy.activateDependencyLocking()
+    }
+}
+
+dependencyLocking {
+    lockAllConfigurations()
 }
 
 allprojects {
@@ -25,6 +32,8 @@ subprojects {
 }
 
 tasks.register<Delete>("clean") {
+    group = "build"
+    description = "Deletes the shared Flutter/Android build directory."
     delete(rootProject.layout.buildDirectory)
 }
 

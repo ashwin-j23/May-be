@@ -16,7 +16,7 @@ NC='\033[0m' # No Color
 echo "Checking prerequisites..."
 
 if ! command -v flutter &> /dev/null; then
-    echo -e "${RED}ERROR: Flutter not found. Install Flutter 3.24+ first.${NC}"
+    echo -e "${RED}ERROR: Flutter not found. Install Flutter 3.24+ first.${NC}" >&2
     exit 1
 fi
 
@@ -42,7 +42,7 @@ case $choice in
         echo "--- Backend Setup ---"
         cd backend
         
-        if [ ! -f .env ]; then
+        if [[ ! -f .env ]]; then
             echo "Creating backend/.env from .env.example..."
             cp .env.example .env
             echo -e "${YELLOW}⚠ Please edit backend/.env with your credentials${NC}"
@@ -76,12 +76,12 @@ case $choice in
         echo "Setting up backend with Docker..."
         
         if ! command -v docker &> /dev/null; then
-            echo -e "${RED}ERROR: Docker not found. Install Docker first.${NC}"
+            echo -e "${RED}ERROR: Docker not found. Install Docker first.${NC}" >&2
             exit 1
         fi
         
         if ! command -v docker-compose &> /dev/null && ! docker compose version &> /dev/null; then
-            echo -e "${RED}ERROR: Docker Compose not found. Install Docker Compose first.${NC}"
+            echo -e "${RED}ERROR: Docker Compose not found. Install Docker Compose first.${NC}" >&2
             exit 1
         fi
         

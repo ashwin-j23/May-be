@@ -56,9 +56,21 @@ flutter {
     source = "../.."
 }
 
+// Pin external dependencies to the versions in gradle.lockfile.
+// Lenient mode: the Flutter tool and plugins add dependencies per build mode
+// and target platform, so one that isn't in the lock yet doesn't fail the
+// build; everything listed stays pinned. Flutter's engine artifacts follow
+// the SDK version and stay unlocked. After changing dependencies or plugins,
+// refresh the lock with:  cd android && ./gradlew :app:dependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+    lockMode.set(LockMode.LENIENT)
+    ignoredDependencies.add("io.flutter:*")
+}
+
 dependencies {
-    implementation("androidx.media3:media3-exoplayer:1.2.0")
-    implementation("androidx.media3:media3-ui:1.2.0")
-    implementation("androidx.work:work-runtime-ktx:2.9.0")
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.ui)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.security.crypto)
 }
