@@ -131,6 +131,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
+          cache: gradle
 
       - name: Get dependencies
         run: flutter pub get --enforce-lockfile
@@ -138,11 +139,40 @@ jobs:
       - name: Generate code
         run: flutter pub run build_runner build --delete-conflicting-outputs
 
+      # Maven Central sometimes answers 429 Too Many Requests to shared
+      # GitHub runners. Gradle then fails the whole build, so retry with backoff,
+      # but only when the log shows a network error.
       - name: Build APK
-        run: flutter build apk --release --obfuscate --split-debug-info=build/app/outputs/symbols
+        run: |
+          for attempt in $(seq 1 4); do
+            flutter build apk --release --obfuscate --split-debug-info=build/app/outputs/symbols 2>&1 | tee build.log && exit 0
+            if ! grep -qE "status code 429|Too Many Requests|Could not GET|Could not HEAD|Connection reset|Read timed out|downloading artifacts from the network" build.log; then
+              echo "::error::flutter build apk failed with a non-network error, not retrying"
+              exit 1
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              echo "flutter build apk hit a network error (attempt $attempt), retrying in $((attempt * 45))s..."
+              sleep $((attempt * 45))
+            fi
+          done
+          echo "::error::flutter build apk failed after 4 attempts"
+          exit 1
 
       - name: Build App Bundle
-        run: flutter build appbundle --release --obfuscate --split-debug-info=build/app/outputs/symbols
+        run: |
+          for attempt in $(seq 1 3); do
+            flutter build appbundle --release --obfuscate --split-debug-info=build/app/outputs/symbols 2>&1 | tee build.log && exit 0
+            if ! grep -qE "status code 429|Too Many Requests|Could not GET|Could not HEAD|Connection reset|Read timed out|downloading artifacts from the network" build.log; then
+              echo "::error::flutter build appbundle failed with a non-network error, not retrying"
+              exit 1
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "flutter build appbundle hit a network error (attempt $attempt), retrying in $((attempt * 45))s..."
+              sleep $((attempt * 45))
+            fi
+          done
+          echo "::error::flutter build appbundle failed after 3 attempts"
+          exit 1
 
       - name: Upload artifacts
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
