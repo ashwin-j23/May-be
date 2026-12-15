@@ -26,7 +26,15 @@ impl Config {
         );
         let jwt_secret = non_empty("JWT_SECRET").unwrap_or_else(|| {
             if production {
-                panic!("JWT_SECRET must be set in production");
+                // Never fall back to a guessable key in production. A random
+                // per-boot key keeps the service up (so deploys don't fail on
+                // a missing setting) at the cost of signing everyone out on
+                // each restart, until JWT_SECRET is set.
+                tracing::error!(
+                    "JWT_SECRET is not set; using a random key for this run. \
+                     Every restart will sign all users out. Set JWT_SECRET."
+                );
+                return hex::encode(rand::random::<[u8; 32]>());
             }
             "maybe-dev-secret-change-in-production".to_string()
         });
