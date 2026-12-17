@@ -1,6 +1,6 @@
 use std::{net::SocketAddr, sync::Arc, time::Duration};
 
-use maybe_backend::{AppState, Config, MIGRATOR, app};
+use maybe_backend::{AppState, Config, DbReadiness, DbStatus, MIGRATOR, app, readiness};
 use sqlx::postgres::PgPoolOptions;
 use tower_governor::{
     GovernorLayer, governor::GovernorConfigBuilder, key_extractor::SmartIpKeyExtractor,
@@ -27,7 +27,10 @@ async fn main() -> anyhow_free::Result {
         .max_connections(10)
         .acquire_timeout(Duration::from_secs(10))
         .connect_lazy(&config.database_url)?;
-    tokio::spawn(migrate_with_retry(db.clone()));
+    let state = AppState::new(db.clone(), config.clone());
+    // Database-backed routes answer 503 until the migrations are applied.
+    state.db_status.set(DbStatus::Starting);
+    tokio::spawn(migrate_with_retry(db, state.db_status.clone()));
 
     // 100 requests per minute per client IP, like @fastify/rate-limit before.
     let governor = Arc::new(
@@ -40,7 +43,7 @@ async fn main() -> anyhow_free::Result {
     );
 
     let addr: SocketAddr = format!("{}:{}", config.host, config.port).parse()?;
-    let router = app(AppState::new(db, config)).layer(GovernorLayer::new(governor));
+    let router = app(state).layer(GovernorLayer::new(governor));
     let listener = tokio::net::TcpListener::bind(addr).await?;
     tracing::info!("Server listening on {addr}");
     axum::serve(
@@ -51,14 +54,24 @@ async fn main() -> anyhow_free::Result {
     Ok(())
 }
 
-/// Runs the embedded migrations, retrying with backoff until the database
-/// is reachable. Failures are logged, never fatal.
-async fn migrate_with_retry(db: sqlx::PgPool) {
+/// Runs the embedded migrations, retrying with backoff while the database is
+/// unreachable. A migration error that retrying can't fix marks the database
+/// as failed (so /health answers 503) and stops retrying.
+async fn migrate_with_retry(db: sqlx::PgPool, status: Arc<DbReadiness>) {
     let mut delay = Duration::from_secs(2);
     loop {
         match MIGRATOR.run(&db).await {
             Ok(()) => {
+                status.set(DbStatus::Ready);
                 tracing::info!("Database migrations applied");
+                return;
+            }
+            Err(err) if !readiness::is_transient(&err) => {
+                status.set(DbStatus::Failed);
+                tracing::error!(
+                    "Database migrations failed and will not be retried: {err}. \
+                     /health now reports 503; fix the migration or schema and redeploy."
+                );
                 return;
             }
             Err(err) => {
